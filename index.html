@@ -354,7 +354,7 @@ body.touch #win-trade .trcols{flex-wrap:nowrap}body.touch #win-trade .trside{min
 .gp-item{padding-right:4px}.gp-item .tt-name{font-size:16px}
 .gp-soul{background:rgba(120,70,190,.18);border:1px solid rgba(201,160,255,.4);border-radius:9px;padding:8px 10px;color:#ecdfff}
 .sp-h{font-weight:800;font-size:14px;margin-bottom:6px}
-.sp-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+.sp-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:6px}
 .sp-c{display:flex;flex-direction:column;align-items:center;padding:5px 3px;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid rgba(201,160,255,.2);opacity:.72;line-height:1.15;text-align:center}
 .sp-c.cur{opacity:1;border-color:#c9a0ff;box-shadow:0 0 10px rgba(201,160,255,.45)}
 .sp-c img{width:30px;height:30px}.sp-c b{font-size:17px;color:#fff}.sp-c span{font-size:11px}.sp-c small{font-size:10px;color:#c9b6e6}
@@ -363,7 +363,7 @@ body.touch #win-trade .trcols{flex-wrap:nowrap}body.touch #win-trade .trside{min
 .sp-g{color:#7dff8a;font-weight:700;text-align:right}.gp-soul .bad{color:#ff9b9b}
 .gp-card .acts{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}.gp-card .gp-close{margin-left:auto}
 body.touch .gp-card{padding:8px 10px;font-size:12px;width:calc(100% - 10px);max-height:calc(100% - 10px)}
-body.touch .gp-body{gap:8px}body.touch .sp-c img{width:24px;height:24px}body.touch .sp-c b{font-size:14px}body.touch .sp-r{font-size:11.5px}body.touch .gp-card .btn.sm{padding:5px 9px;font-size:12px}
+body.touch .gp-body{gap:8px}body.touch .sp-c img{width:24px;height:24px}body.touch .sp-c b{font-size:14px}body.touch .sp-c span{font-size:10px}body.touch .sp-c small{font-size:9px}body.touch .sp-c{padding:3px 2px}body.touch .sp-r{font-size:11.5px}body.touch .gp-card .btn.sm{padding:5px 9px;font-size:12px}
 @media (max-width:560px){ .gp-body{grid-template-columns:1fr} }
 .soulbox{margin:6px 0 2px;padding:5px 7px;border-radius:7px;background:rgba(120,70,190,.18);border:1px solid rgba(201,160,255,.35);font-size:11.5px;color:#e6d6ff;line-height:1.45}
 .soulbox .sbal{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.soulbox .sbal span{display:inline-flex;align-items:center;gap:2px;font-weight:800;opacity:.7}.soulbox .sbal span.cur{opacity:1;color:#fff;text-shadow:0 0 6px #c9a0ff}
@@ -858,6 +858,12 @@ const RARITIES = [
   {id:'legendary', name:'Legendary', color:'#ff9d2b', chance:0.5,  flat:4, pct:25, sell:100},
 ];
 const RAR = Object.fromEntries(RARITIES.map(r=>[r.id,r]));
+const HI_DROP_LVL = 15, HI_RAR = [['legendary',.5],['epic',2],['rare',7.5],['uncommon',22.5]];   // level 15+: ingen Common, Uncommon och Rare ×1,5
+function rollRarityHi(maxRar){   // null = ingen utrustning den här gången (där det förut blev Common)
+  let r=Math.random()*100, id=null; for(const [x,c] of HI_RAR){ if(r<c){ id=x; break; } r-=c; } if(!id) return null;
+  if(maxRar){ const o=RARITIES.map(x=>x.id); if(o.indexOf(id)>o.indexOf(maxRar)) id=maxRar; } return id;
+}
+const hiDropF = d => d.lvl>=HI_DROP_LVL ? HI_RAR.reduce((a,[,c])=>a+c,0)/100 : 1;   // andel av utrustningsdragningarna som blir en drop
 function rollRarity(boost, maxRar){
   let r=Math.random()*100, id='common';
   if(boost){   // silvermonster: aldrig Common, 3x chans till Rare/Epic/Legendary, resten Uncommon
@@ -965,6 +971,13 @@ BASES.mantelAska = {id:'mantelAska', slot:'mantel',   name:'Askdrakens mantel', 
 BASES.tassvantar = {id:'tassvantar', slot:'handskar', name:'Tassvantar', req:4,  armor:3, fixed:{str:1,int:1,agi:3}, atk:1, aspd:3,  look:'paw'};       // kissekatt & vildhund
 BASES.vargkangor = {id:'vargkangor', slot:'skor',     name:'Vargkängor', req:8,  armor:5, fixed:{str:5,int:1,agi:1}, atk:1, hpreg:3, look:'wolfB'};     // varg
 BASES.bjornplad  = {id:'bjornplad',  slot:'mantel',   name:'Björnpläd',  req:12, armor:8, fixed:{str:2,int:7,agi:2}, atk:1, cdr:5,   look:'plaid'};     // björn
+BASES.barkbalte   = {id:'barkbalte',  slot:'balte',    name:'Barkbältet', req:15, armor:9,  fixed:{str:5,int:5,agi:5}, atk:2, hpreg:3, look:'bark'};       // pinne & stock
+BASES.stenvantar  = {id:'stenvantar', slot:'handskar', name:'Stenvantarna', req:17, armor:13, fixed:{str:8,int:2,agi:3}, atk:3,          look:'stone2'};   // stenkula
+BASES.banditbindel= {id:'banditbindel',slot:'hjalm',   name:'Banditens ögonbindel', req:19, armor:12, fixed:{str:3,int:3,agi:9}, atk:2, cdmg:8, look:'banditB'};  // bandit
+BASES.odlesprint  = {id:'odlesprint', slot:'skor',     name:'Ödlesprinters', req:22, armor:13, fixed:{str:3,int:3,agi:10}, atk:2, move:8, look:'lizard'};  // ödla
+BASES.stralmantel = {id:'stralmantel',slot:'mantel',   name:'Strålmanteln', req:23, armor:14, fixed:{str:4,int:10,agi:4}, atk:3, cdr:5,  look:'sunD'};    // solstråle
+BASES.krokvast    = {id:'krokvast',   slot:'brost',    name:'Krokodilskinnsvästen', req:25, armor:20, fixed:{str:10,int:4,agi:4}, atk:3, hpreg:5, look:'croc'};   // krokodil
+BASES.giftring    = {id:'giftring',   slot:'ring',     name:'Krokomans giftring', req:27, armor:2, fixed:{str:6,int:6,agi:6}, atk:4, cdmg:5, look:'kman'};   // krokoman
 BASES.fjaderhatt = {id:'fjaderhatt', slot:'hjalm',    name:'Fjäderhatt', req:13, armor:8, fixed:{str:4,int:4,agi:4}, atk:2,          look:'featherR'};  // skata & hök
 function gearBase(id, slot, name, L, wtype){
   if(slot==='vapen' && wtype==='nave') return BASES[id]={id, slot, wtype, name, req:L, atk:[Math.round(L*.75),Math.round(L*1.0+.5)]};   // nävar: lite lägre skada än yxa, men snabbare
@@ -1001,8 +1014,19 @@ gearBase('hjalm23','hjalm','Strålkrona',23); gearBase('axel23','axel','Strålax
 gearBase('yxa23','vapen','Strålyxa',23,'yxa'); gearBase('bage23','vapen','Strålbåge',23,'bage'); gearBase('stav23','vapen','Strålstav',23,'stav'); gearBase('kniv23','vapen','Strålkniv',23,'kniv'); gearBase('nave23','vapen','Strålnävar',23,'nave');
 BASES.hjalmSol = {id:'hjalmSol', slot:'hjalm', name:'Solkransen', req:21, armor:13, fixed:{str:6,int:6,agi:6}, atk:3, xp:3, look:'sunC'};
 CRB('crCloakSol','mantel','Solrosmantel',22,14,{str:9,int:9,agi:9},{look:'sun2',move:4});
+// Nyare hantverk (level 22–27): solstoft, krokodilfjäll, krokodiltänder, giftkörtlar och draktårar – kräver mycket material
+CRB('crHalsTar','halsband','Draktårshänget',22,5,{str:9,int:9,agi:9},{look:'tear',cdmg:6});
+CRB('crGlovSol','handskar','Solstoftshandskar',23,15,{str:10,int:10,agi:10},{look:'sunD',atk:3});
+CRB('crBeltSol','balte','Strålbältet',23,14,{str:10,int:10,agi:10},{look:'sunD',move:4});
+CRB('crChestKrok','brost','Krokodilfjällsrustning',26,22,{str:12,int:12,agi:12},{look:'croc'});
+CRB('crBootKrok','skor','Träskvandrarna',26,18,{str:11,int:11,agi:11},{look:'croc',move:6});
+CRB('crHatKman','hjalm','Krokomanhuvan',27,20,{str:12,int:12,agi:12},{look:'kman',cdmg:6});
+// Epic-hantverk med malm från minibossar
+CRB('crEpicHat','hjalm','Titanhjälmen',26,26,{str:15,int:15,agi:15},{look:'titan',atk:4,cdmg:8});
+CRB('crEpicCloak','mantel','Guldvävda manteln',24,20,{str:14,int:14,agi:14},{look:'goldW',atk:3,move:6,cdr:5});
+CRB('crEpicChest','brost','Silverfjällsbrynjan',27,28,{str:16,int:16,agi:16},{look:'silverS',atk:3,hpreg:6});
 const CR_MAIN = {yxa:'str', bage:'agi', stav:'int', kniv:'agi', nave:'str'};
-for(const [tier,L,names,mv,ov] of [[1,8,['Vargtandsyxa','Kattsvansbåge','Vargbensstav','Vargtandskniv','Vargtandsknogar'],3,1],[2,15,['Björnklösyxa','Fjäderbåge','Klippstav','Björnklokniv','Björnklohandskar'],6,2],[3,19,['Drakfjällsyxa','Drakfjällsbåge','Drakfjällsstav','Drakfjällskniv','Drakfjällsknogar'],9,3]])
+for(const [tier,L,names,mv,ov] of [[1,8,['Vargtandsyxa','Kattsvansbåge','Vargbensstav','Vargtandskniv','Vargtandsknogar'],3,1],[2,15,['Björnklösyxa','Fjäderbåge','Klippstav','Björnklokniv','Björnklohandskar'],6,2],[3,19,['Drakfjällsyxa','Drakfjällsbåge','Drakfjällsstav','Drakfjällskniv','Drakfjällsknogar'],9,3],[4,27,['Träskfjällsyxa','Giftsenebåge','Träskrotsstav','Krokodiltandskniv','Fjällknogar'],12,4],[5,28,['Titanklyvaren','Silverstrålebågen','Guldgrenstaven','Titanstiletten','Titanknogarna'],18,6]])
   ['yxa','bage','stav','kniv','nave'].forEach((wt,i)=>{ const id='cr'+wt+tier; gearBase(id,'vapen',names[i],L,wt); Object.assign(BASES[id],{craft:true, fixed:{str:ov,int:ov,agi:ov,[CR_MAIN[wt]]:mv}}); });
 // Gamla Leatherworker-föremål (kan inte längre tillverkas, men finns kvar i väskor)
 for(const [id,slot,name,req,armor,smin,smax,look] of [
@@ -1047,7 +1071,9 @@ const LW_PAL = {dragon:{main:'#3a6aa8',dark:'#1a3460',trim:'#9ad0ff',stitch:'#e8
   wolfB:{main:'#5a6068',dark:'#262a30',trim:'#f0f0f2',stitch:'#c8342a'}, plaid:{main:'#a83a2a',dark:'#4a1a12',trim:'#e8c34a',stitch:'#2a3a1a'},
   sun:{main:'#f2c43a',dark:'#9a6a10',trim:'#6ab84a',stitch:'#fff2a0'}, sunC:{main:'#ffd23f',dark:'#c87a10',trim:'#5aa83a',stitch:'#fff6c0'}, sun2:{main:'#f08a2a',dark:'#8a3a10',trim:'#ffe066',stitch:'#ffffff'},
   ash:{main:'#5a2a20',dark:'#220c08',trim:'#ff8a3a',stitch:'#ffd23f'}, bear2:{main:'#5a3a24',dark:'#26140a',trim:'#e8d8b0',stitch:'#d8b04a',like:'bear'},
-  dragonL:{main:'#2e8a86',dark:'#0e3e3c',trim:'#a8f0e0',stitch:'#e8fff8',like:'dragon'}, banditB:{main:'#2e2a2c',dark:'#121012',trim:'#f2ece0',stitch:'#c8342a'}};
+  dragonL:{main:'#2e8a86',dark:'#0e3e3c',trim:'#a8f0e0',stitch:'#e8fff8',like:'dragon'},
+  lizard:{main:'#6aa83a',dark:'#2e5a1a',trim:'#e8702a',stitch:'#ffd23f'}, titan:{main:'#7a9ab8',dark:'#2a3a52',trim:'#e8f4ff',stitch:'#ffd23f'}, goldW:{main:'#e8b830',dark:'#7a5210',trim:'#fff2c0',stitch:'#c8342a'}, silverS:{main:'#c8d0dc',dark:'#5a6478',trim:'#ffffff',stitch:'#4a86d8'},
+  tear:{main:'#5ab0e8',dark:'#1a4a7a',trim:'#e8f6ff',stitch:'#ffd23f'}, sunD:{main:'#f8d870',dark:'#a86a14',trim:'#fff6d8',stitch:'#ff9a2a'}, croc:{main:'#4f8a32',dark:'#1e3a12',trim:'#e8e2a0',stitch:'#c8342a'}, kman:{main:'#3e6a3a',dark:'#16301a',trim:'#9aff6a',stitch:'#e8e2a0'}, banditB:{main:'#2e2a2c',dark:'#121012',trim:'#f2ece0',stitch:'#c8342a'}};
 const lkShape = lk => (LW_PAL[lk] && LW_PAL[lk].like) || lk;   // varianter ritas med samma form som originalet
 const gearLook = it => { const b=it && BASES[it.base]; return !b ? null : b.look || (b.theme==='sten' && b.slot!=='vapen' ? 'stone' : null); };
 // Vapen: färgade lindningar och en sten per level (ikon + på gubben), så att t.ex. level 8 och 12 inte ser likadana ut
@@ -1065,14 +1091,17 @@ const stackMax = base => CONS[base] && CONS[base].soul ? SOUL_STACK : CONS[base]
 const CONS = {
   hpPot: {kind:'pot',    name:'HP-dryck',    price:10, sell:2, hp:75, desc:'Återställer 75 HP.'},
   mpPot: {kind:'pot',    name:'Mana-dryck',  price:10, sell:2, mp:50, desc:'Återställer 50 mana.'},
-  scrStr:{kind:'scroll', name:'Scroll: Str +1',        price:100, target:'gear',   stat:'str', amt:1, desc:'Utrustning (ej vapen): 60% chans till +1 Str.'},
-  scrInt:{kind:'scroll', name:'Scroll: Int +1',        price:100, target:'gear',   stat:'int', amt:1, desc:'Utrustning (ej vapen): 60% chans till +1 Int.'},
-  scrAgi:{kind:'scroll', name:'Scroll: Agi +1',        price:100, target:'gear',   stat:'agi', amt:1, desc:'Utrustning (ej vapen): 60% chans till +1 Agi.'},
-  scrAtk:{kind:'scroll', name:'Scroll: Vapenskada +2', price:100, target:'weapon', stat:'atk', amt:2, desc:'Vapen: 60% chans till +2 attack.'},
+  scrStr:{kind:'scroll', name:'Scroll: Str +2',        price:100, target:'gear',   stat:'str', amt:2, desc:'Utrustning (ej vapen): 60% chans till +2 Str.'},
+  scrInt:{kind:'scroll', name:'Scroll: Int +2',        price:100, target:'gear',   stat:'int', amt:2, desc:'Utrustning (ej vapen): 60% chans till +2 Int.'},
+  scrAgi:{kind:'scroll', name:'Scroll: Agi +2',        price:100, target:'gear',   stat:'agi', amt:2, desc:'Utrustning (ej vapen): 60% chans till +2 Agi.'},
+  scrAtk:{kind:'scroll', name:'Scroll: Vapenskada +1', price:100, target:'weapon', stat:'atk', amt:1, desc:'Vapen: 60% chans till +1 attack.'},
   scrGlov:{kind:'scroll', name:'Scroll: Handskar attack +2', rarity:'rare', target:'handskar', stat:'atk', amt:2, sell:60, desc:'Handskar: 60% chans till +2 attack. Faller ibland från banditer.'},
 };
 const isCons = it => !!(it && CONS[it.base]);
 const SCROLL_IDS = ['scrStr','scrInt','scrAgi','scrAtk'];
+// Scrolls som monster droppar: tier 2 (+3 stat / +3 attack), 3 (+4 / +4), 4 (+5 / +4). Butikens chans (tidigare tier 1) ligger nu i tier 2.
+const scrDropTiers = lvl => lvl>=16 ? [['2',.018],['3',.003],['4',.0008]] : lvl>=7 ? [['2',.02],['3',.0015]] : [['2',.017]];
+const SCR_DROP_TXT = {'2':'+3 stat/+3 atk', '3':'+4 stat/+4 atk', '4':'+5 stat/+4 atk'};
 // Material (staplas som drycker, kan säljas i butiken och används till hantverk)
 Object.assign(CONS, {
   bar:      {kind:'mat', name:'Bär',       sell:5,  desc:'Saftiga bär från blåbären. Används av Potionärer till HP-drycker.'},
@@ -1103,28 +1132,36 @@ Object.assign(CONS, {
   drakfjall:{kind:'mat', name:'Drakfjäll',  sell:15, desc:'Glänsande röda fjäll från drakar. Används av Crafting.'},
   fosfor:   {kind:'mat', name:'Vit fosfor', sell:15, desc:'Glödande vit fosfor från drakarnas eldsvalg. Används av Potionärer till de finaste elixiren.'},
   smasten:  {kind:'mat', name:'Småsten',    sell:8,  desc:'Släta småstenar från stenkulorna. Används av Potionärer och Crafting.'},
-  draktar:  {kind:'mat', qitem:true, name:'Draktår',    sell:25, desc:'En stelnad tår från en drake. Drakvakten Dagny på Drakslätten vill ha dem.'},
+  draktar:  {kind:'mat', qitem:true, name:'Draktår',    sell:25, desc:'En stelnad tår från en drake. Drakvakten Dagny på Drakslätten vill ha dem, och Crafting gör Draktårshänget av 5 stycken.'},
   fjader:   {kind:'mat', name:'Fjäder', sell:6, desc:'En lätt fjäder från fåglarna på Vindklippan. Kanske användbar för hantverkare i framtiden.'},
   solfro:   {kind:'mat', name:'Solrosfrö', sell:12, desc:'Randiga frön från solrosorna i Solrosängen. Används av Crafting och Potionärer.'},
   kronblad: {kind:'mat', name:'Kronblad',  sell:14, desc:'Gyllene kronblad från solrosorna i Solrosängen. Används av Crafting och Potionärer.'},
+  malmGuld:  {kind:'mat', rarity:'epic', name:'Guldmalm',   sell:150, desc:'En tung klump guldmalm. Minibossar tappar ibland malm (30 %). Används av Crafting till epic-utrustning.'},
+  malmSilver:{kind:'mat', rarity:'epic', name:'Silvermalm', sell:150, desc:'Glänsande silvermalm. Minibossar tappar ibland malm (30 %). Används av Crafting till epic-utrustning.'},
+  malmTitan: {kind:'mat', rarity:'epic', name:'Titanmalm',  sell:150, desc:'Blågrå, nästan oförstörbar titanmalm. Minibossar tappar ibland malm (30 %). Används av Crafting till epic-utrustning.'},
+  krokfjall:{kind:'mat', name:'Krokodilfjäll', sell:18, desc:'Tjocka, gröna pansarfjäll från krokodilerna i Träskregionen. Används av Crafting.'},
+  krokland: {kind:'mat', name:'Krokodiltand', sell:24, desc:'En vass, böjd tand från krokodiler och krokomän. Används av Crafting.'},
+  giftkortel:{kind:'mat', name:'Giftkörtel', sell:22, desc:'En pulserande grön körtel från krokomännen – det är här giftspottet kommer ifrån. Används av Crafting.'},
+  solstoft: {kind:'mat', name:'Solstoft', sell:18, desc:'Gnistrande gyllene stoft från solstrålarna på Solstrålehöjden. Används av Crafting.'},
   banditprylar:{kind:'mat', name:'Banditprylar', sell:12, desc:'Stöldgods, rostiga spännen och skrot från banditerna i Bandittornet (10 % chans). Används av Crafting.'},
   silvernyckel:{kind:'key', name:'Silvernyckel', sell:0, desc:'Öppnar arenan vid Arenaporten. Alla monster har 0,1 % chans att tappa en, och Arenamästaren Torvald säljer dem för 1 000 guld.'},
   sjal1:    {kind:'mat', soul:1, up:'sjal2', name:'Liten själ',  sell:4,  desc:'En liten fladdrande själ från svaga monster (level 1–5). Ger själ åt utrustning på level 1–5 (klicka på föremålet i väskan). 3 små själar kan slås ihop till en mellansjäl (10 guld).'},
   sjal2:    {kind:'mat', soul:2, up:'sjal3', down:'sjal1', name:'Mellansjäl',  sell:12, desc:'En själ från monster på level 6–15. Ger själ åt utrustning på level 6–15. 3 mellansjälar kan slås ihop till en stor själ (30 guld), och en mellansjäl kan delas till 3 små gratis.'},
-  sjal3:    {kind:'mat', soul:3, down:'sjal2', name:'Stor själ',   sell:36, desc:'En mäktig själ från monster på level 16 och uppåt. Används av Potionärer till de finaste elixiren.'},
+  sjal3:    {kind:'mat', soul:3, up:'sjal4', down:'sjal2', name:'Stor själ',   sell:36, desc:'En mäktig själ från monster på level 16–30. Ger själ åt utrustning på level 16–30. 3 stora själar kan slås ihop till en gigantisk själ (90 guld), och en stor själ kan delas till 3 mellansjälar gratis. Används också av Potionärer till de finaste elixiren.'},
+  sjal4:    {kind:'mat', soul:4, down:'sjal3', name:'Gigantisk själ', sell:108, desc:'En gigantisk, pulserande själ från monster på level 31 och uppåt (3 % chans). Ger själ åt utrustning på level 31+. En gigantisk själ kan delas till 3 stora själar gratis.'},
   stenbit:  {kind:'mat', qitem:true, name:'Mystisk stenbit', sell:10, desc:'En stenbit med en inristad skalle. Kanske vet någon i Lövbyn vad den är? Startar ett uppdrag.'},
-  scrStr4:{kind:'scroll', rarity:'epic', name:'Scroll: Str +4',        target:'gear',   stat:'str', amt:4, desc:'Utrustning (ej vapen): 60% chans till +4 Str.'},
-  scrInt4:{kind:'scroll', rarity:'epic', name:'Scroll: Int +4',        target:'gear',   stat:'int', amt:4, desc:'Utrustning (ej vapen): 60% chans till +4 Int.'},
-  scrAgi4:{kind:'scroll', rarity:'epic', name:'Scroll: Agi +4',        target:'gear',   stat:'agi', amt:4, desc:'Utrustning (ej vapen): 60% chans till +4 Agi.'},
+  scrStr4:{kind:'scroll', rarity:'epic', name:'Scroll: Str +5',        target:'gear',   stat:'str', amt:5, desc:'Utrustning (ej vapen): 60% chans till +5 Str.'},
+  scrInt4:{kind:'scroll', rarity:'epic', name:'Scroll: Int +5',        target:'gear',   stat:'int', amt:5, desc:'Utrustning (ej vapen): 60% chans till +5 Int.'},
+  scrAgi4:{kind:'scroll', rarity:'epic', name:'Scroll: Agi +5',        target:'gear',   stat:'agi', amt:5, desc:'Utrustning (ej vapen): 60% chans till +5 Agi.'},
   scrAtk4:{kind:'scroll', rarity:'epic', name:'Scroll: Vapenskada +5', target:'weapon', stat:'atk', amt:5, desc:'Vapen: 60% chans till +5 attack.'},
   // Starkare scrolls (droppas av monster)
-  scrStr2:{kind:'scroll', rarity:'uncommon', name:'Scroll: Str +2',        target:'gear',   stat:'str', amt:2, desc:'Utrustning (ej vapen): 60% chans till +2 Str.'},
-  scrInt2:{kind:'scroll', rarity:'uncommon', name:'Scroll: Int +2',        target:'gear',   stat:'int', amt:2, desc:'Utrustning (ej vapen): 60% chans till +2 Int.'},
-  scrAgi2:{kind:'scroll', rarity:'uncommon', name:'Scroll: Agi +2',        target:'gear',   stat:'agi', amt:2, desc:'Utrustning (ej vapen): 60% chans till +2 Agi.'},
+  scrStr2:{kind:'scroll', rarity:'uncommon', name:'Scroll: Str +3',        target:'gear',   stat:'str', amt:3, desc:'Utrustning (ej vapen): 60% chans till +3 Str.'},
+  scrInt2:{kind:'scroll', rarity:'uncommon', name:'Scroll: Int +3',        target:'gear',   stat:'int', amt:3, desc:'Utrustning (ej vapen): 60% chans till +3 Int.'},
+  scrAgi2:{kind:'scroll', rarity:'uncommon', name:'Scroll: Agi +3',        target:'gear',   stat:'agi', amt:3, desc:'Utrustning (ej vapen): 60% chans till +3 Agi.'},
   scrAtk2:{kind:'scroll', rarity:'uncommon', name:'Scroll: Vapenskada +3', target:'weapon', stat:'atk', amt:3, desc:'Vapen: 60% chans till +3 attack.'},
-  scrStr3:{kind:'scroll', rarity:'rare',     name:'Scroll: Str +3',        target:'gear',   stat:'str', amt:3, desc:'Utrustning (ej vapen): 60% chans till +3 Str.'},
-  scrInt3:{kind:'scroll', rarity:'rare',     name:'Scroll: Int +3',        target:'gear',   stat:'int', amt:3, desc:'Utrustning (ej vapen): 60% chans till +3 Int.'},
-  scrAgi3:{kind:'scroll', rarity:'rare',     name:'Scroll: Agi +3',        target:'gear',   stat:'agi', amt:3, desc:'Utrustning (ej vapen): 60% chans till +3 Agi.'},
+  scrStr3:{kind:'scroll', rarity:'rare',     name:'Scroll: Str +4',        target:'gear',   stat:'str', amt:4, desc:'Utrustning (ej vapen): 60% chans till +4 Str.'},
+  scrInt3:{kind:'scroll', rarity:'rare',     name:'Scroll: Int +4',        target:'gear',   stat:'int', amt:4, desc:'Utrustning (ej vapen): 60% chans till +4 Int.'},
+  scrAgi3:{kind:'scroll', rarity:'rare',     name:'Scroll: Agi +4',        target:'gear',   stat:'agi', amt:4, desc:'Utrustning (ej vapen): 60% chans till +4 Agi.'},
   scrAtk3:{kind:'scroll', rarity:'rare',     name:'Scroll: Vapenskada +4', target:'weapon', stat:'atk', amt:4, desc:'Vapen: 60% chans till +4 attack.'},
 });
 const itemName = it => isCons(it) ? CONS[it.base].name : it.name + (it.plus ? ` (+${it.plus})` : '') + (it.soul ? ` ✦${it.soul}` : '');
@@ -1472,7 +1509,7 @@ Object.assign(MOBS, {
 });
 // Solön (level 21): glada solrosor som laddar upp en solexplosion runt sig när en spelare kommer nära
 Object.assign(MOBS, {
-  solstrale: mobDefine({lvl:23, name:'Solstråle', speed:62, w:44, h:58, drop:0.025, pool:['brost23','byxor23','handskar23','skor23','balte23','hjalm23','axel23','yxa23','bage23','stav23','kniv23','nave23'], maxRar:'rare', map:22, beam:true}),
+  solstrale: mobDefine({lvl:23, name:'Solstråle', speed:62, w:44, h:58, drop:0.025, pool:['brost23','byxor23','handskar23','skor23','balte23','hjalm23','axel23','yxa23','bage23','stav23','kniv23','nave23'], maxRar:'rare', map:22, beam:true, mat:'solstoft', matP:.15}),
   solros: mobDefine({lvl:21, name:'Solros', speed:50, w:40, h:84, drop:0.02, pool:['brost21','byxor21','handskar21','skor21','balte21','yxa21','bage21','stav21','kniv21','nave21'], maxRar:'uncommon', mat:'solfro', matP:.15, map:17, sun:true, extra:[['kronblad',.08]]}),
 });
 // Arenabossar: kan inte bli silver, droppar alltid utrustning eller själar (arenaLoot)
@@ -1510,15 +1547,20 @@ const KMAN_CD = 3.5, KMAN_CHG = .55, KMAN_RANGE = 520;   // Krokoman: laddar 0,5
 const KROK_BOT_CD = 5, POOL_T = 10, POOL_R = 62, POOL_DPS = 50, KROK_POIS = {dps:30, t:5, slow:.2, chance:.2};
 Object.assign(MOBS, {
   odla:     mobDefine({lvl:22, name:'Ödla',     speed:70, w:64,  h:34, drop:0.02, pool:ODLA_POOL, maxRar:'uncommon', map:29, rush:true, extra:[['scrInt5',.01]]}),
-  krokodil: mobDefine({lvl:25, name:'Krokodil', speed:56, w:104, h:44, drop:0.02, pool:KROK_POOL, maxRar:'uncommon', map:30, pois:true, rwpn:.01}),
+  krokodil: mobDefine({lvl:25, name:'Krokodil', speed:56, w:104, h:44, drop:0.02, pool:KROK_POOL, maxRar:'uncommon', map:30, pois:true, rwpn:.01, mat:'krokfjall', matP:.15, extra:[['krokland',.05]]}),
 });
-MOBS.krokoman = mobDefine({lvl:27, name:'Krokoman', speed:54, w:56, h:84, drop:0.02, pool:KROK_POOL, maxRar:'uncommon', map:31, spit:true, rwpn:.01});   /* krokodil på två ben: spottar gift i stället för att bitas */
+MOBS.krokoman = mobDefine({lvl:27, name:'Krokoman', speed:54, w:56, h:84, drop:0.02, pool:KROK_POOL, maxRar:'uncommon', map:31, spit:true, rwpn:.01, mat:'giftkortel', matP:.09, extra:[['krokland',.04],['krokfjall',.04]]});   // definieras efter materialomräkningen: värdena är redan slutliga   /* krokodil på två ben: spottar gift i stället för att bitas */
 MOBS.krokoloco = (()=>{ const b=mobDefine({lvl:25, name:'Krokoloco', speed:46, w:70, h:118, drop:0, pool:[], map:31, boss:true, mini:true, bottles:true,
   miniMsg:'🐊 <b style="color:#9fe08a">Krokoloco</b> har vadat upp ur träsket!'}); b.hp*=12; b.touch=Math.round(b.touch*1.5); b.exp*=8; b.gold*=6; b.book=[1,5,15,40];
   b.oneOf=[['byxorKrok',.2,'rare'],['scrGlov',.4],['balteKrok',.2,'rare'],['scrReset',.2]]; return b; })();   // droppar alltid exakt en av dessa
 // Arenans fjärde boss: lika mycket starkare än Askdraken som Askdraken är starkare än Mossjätten
 MOBS.bbandit = arenaBoss({lvl:23, name:'Banditernas bandit', speed:Math.round(68*68/52), w:120, h:150, map:26, stage:4}, Math.round(7000*7000/4000), Math.round(1700*1700/1000), Math.round(500*500/320));
 MOBS.bbandit.touch = Math.round(MOBS.askdrake.touch*MOBS.askdrake.touch/MOBS.mossjatte.touch);
+// Starka Rare-föremål (0,2 %) för vanliga monster som saknade ett – ALLA nya vanliga monster ska ha ett sådant
+for(const [t,b] of [['pinne','barkbalte'],['stock','barkbalte'],['sten','stenvantar'],['bandit','banditbindel'],['odla','odlesprint'],['solstrale','stralmantel'],['krokodil','krokvast'],['krokoman','giftring']]) MOBS[t].loot=[[b,.002,'rare'], ...(MOBS[t].loot||[])];
+// Minibossar: 30 % chans till en malm (guld, silver eller titan) som används till epic-hantverk
+const ORE_P = .30, ORES = ['malmGuld','malmSilver','malmTitan'];
+const oreMob = t => !!(MOBS[t] && (MOBS[t].mini || t==='stenappa'));
 const MOB_ORDER = ['flugsvamp','blabar','mossa','kissekatt','vildhund','varg','bjorn','skata','hok','pinne','stock','drake','sten','bandit','banditboss','stenappa','jattebar','mossjatte','askdrake','solros','solstrale','eldtunga','stockholm','odla','krokodil','krokoloco','bbandit','krokoman'];
 /* Silvermonster: 1% chans vid varje spawn. Dubbelt så stort, 5x HP och skada, 3x EXP, droppar alltid ett föremål. */
 const RARE_CHANCE = 0.01;
@@ -1907,57 +1949,136 @@ function genCroc2Deco(){ TORCHES=[]; DECO.back.push({t:'tree',x:150,y:900,s:1.15
 function genCrocDeco(){ TORCHES=[]; DECO.back.push({t:'tree',x:200,y:900,s:1},{t:'mush',x:700,y:900,s:.8},{t:'bones',x:1300,y:900,s:.9},{t:'tree',x:1600,y:900,s:1.1},{t:'mush',x:2100,y:900,s:.8},{t:'bones',x:2450,y:900,s:.8},{t:'tree',x:2900,y:900,s:.95}); }
 // Själva huset (ritas en gång till en egen canvas och sedan bakom plattformarna)
 let SWHOUSE_CV=null;
-const SWH = {x:940, y:300, w:800, h:606};
-function paintSwHouse(c){
-  const R=seeded(2727), ol='rgba(24,14,6,.85)';
-  const planks=(x1,y1,x2,y2,base)=>{ c.save(); c.beginPath(); c.rect(x1,y1,x2-x1,y2-y1); c.clip(); c.fillStyle=base; c.fillRect(x1,y1,x2-x1,y2-y1);
-    for(let y=y1;y<y2;y+=13){ const v=R(); c.fillStyle=v<.25?'rgba(0,0,0,.18)':v<.45?'rgba(255,230,190,.08)':'rgba(0,0,0,0)'; c.fillRect(x1,y,x2-x1,13); c.strokeStyle='rgba(20,10,4,.45)'; c.lineWidth=1.2; c.beginPath(); c.moveTo(x1,y); c.lineTo(x2,y+(R()-.5)*2); c.stroke();
-      if(R()<.5){ const xx=x1+R()*(x2-x1); c.beginPath(); c.moveTo(xx,y); c.lineTo(xx,y+13); c.stroke(); } }
-    for(let k=0;k<(x2-x1)*(y2-y1)/9000;k++){ c.fillStyle=R()<.5?'rgba(74,106,42,.55)':'rgba(120,150,70,.4)'; c.beginPath(); c.ellipse(x1+R()*(x2-x1), y2-R()*R()*(y2-y1), 6+R()*14, 3+R()*5, 0, 0, 7); c.fill(); }   // mossa nertill
+const SWH = {x:860, y:150, w:960, h:756};
+function paintSwHouse(c){   // Träskhuset: ett snett, väderbitet trädhus i flera våningar (inspirerat av ett gammalt trädhus vid en damm)
+  const R=seeded(2727), ol='rgba(24,14,6,.85)', TAU2=Math.PI*2;
+  const nail=(x,y)=>{ c.fillStyle='#2a1c10'; c.beginPath(); c.arc(x,y,1.1,0,TAU2); c.fill(); };
+  // stående bräder med flagnande färg, kvistar, glipor och mossa
+  const boards=(x1,y1,x2,y2,base,o={})=>{ const bw=o.bw||12; c.save(); c.beginPath(); c.rect(x1,y1,x2-x1,y2-y1); c.clip(); c.fillStyle=base; c.fillRect(x1,y1,x2-x1,y2-y1);
+    for(let x=x1;x<x2;x+=bw){ const v=R(); c.fillStyle=v<.18?'rgba(0,0,0,.22)':v<.34?'rgba(255,224,180,.09)':v<.48?'rgba(150,150,135,.28)':'rgba(0,0,0,0)'; c.fillRect(x,y1,bw,y2-y1);
+      c.strokeStyle='rgba(18,8,2,.55)'; c.lineWidth=1.3; c.beginPath(); c.moveTo(x,y1); c.lineTo(x+(R()-.5)*1.5,y2); c.stroke();
+      c.strokeStyle='rgba(255,230,200,.07)'; c.lineWidth=1; c.beginPath(); c.moveTo(x+2,y1); c.lineTo(x+2,y2); c.stroke();
+      if(R()<.35){ c.fillStyle='rgba(30,14,4,.45)'; c.beginPath(); c.ellipse(x+bw/2,y1+R()*(y2-y1),1.6,3,0,0,TAU2); c.fill(); }   // kvist
+      if(R()<.06){ const yy=y1+R()*(y2-y1-20); c.fillStyle='#1a0e06'; c.fillRect(x+1,yy,bw-2,10+R()*14); }   // glipa
+      nail(x+bw/2,y1+4); nail(x+bw/2,y2-4); }
+    for(let k=0;k<(x2-x1)*(y2-y1)/2600;k++){ const px=x1+R()*(x2-x1), py=y1+R()*(y2-y1); c.fillStyle='rgba(158,148,128,.42)'; c.beginPath(); c.moveTo(px,py); for(let i=0;i<6;i++){ const a=i/6*TAU2; c.lineTo(px+Math.cos(a)*(3+R()*7),py+Math.sin(a)*(2+R()*4)); } c.closePath(); c.fill(); }   // flagnad färg
+    for(let k=0;k<(x2-x1)/14;k++){ c.fillStyle=R()<.5?'rgba(74,106,42,.6)':'rgba(120,150,70,.45)'; c.beginPath(); c.ellipse(x1+R()*(x2-x1), y2-R()*R()*(y2-y1)*.5, 5+R()*13, 3+R()*5, 0, 0, TAU2); c.fill(); }   // mossa nertill
+    const g=c.createLinearGradient(0,y1,0,y1+26); g.addColorStop(0,'rgba(0,0,0,.45)'); g.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=g; c.fillRect(x1,y1,x2-x1,26);   // skugga under takfoten
     c.restore(); c.strokeStyle=ol; c.lineWidth=2.5; c.strokeRect(x1,y1,x2-x1,y2-y1); };
-  const patch=(x,y,w,h,col)=>{ c.fillStyle=col; c.fillRect(x,y,w,h); c.strokeStyle='rgba(20,10,4,.6)'; c.lineWidth=1.2; c.strokeRect(x,y,w,h); c.fillStyle='#c9b8a0'; for(const [a,b] of [[2,2],[w-3,2],[2,h-3],[w-3,h-3]]){ c.beginPath(); c.arc(x+a,y+b,1.1,0,7); c.fill(); } };
-  const win=(x,y,w,h,round)=>{ c.fillStyle='#3a2414'; if(round){ c.beginPath(); c.arc(x+w/2,y+h/2,w/2+4,0,7); c.fill(); } else c.fillRect(x-4,y-4,w+8,h+8);
-    const g=c.createRadialGradient(x+w/2,y+h/2,2,x+w/2,y+h/2,w); g.addColorStop(0,'#fff0b0'); g.addColorStop(1,'#e8902a'); c.fillStyle=g;
-    if(round){ c.beginPath(); c.arc(x+w/2,y+h/2,w/2,0,7); c.fill(); } else c.fillRect(x,y,w,h);
-    c.strokeStyle='#3a2414'; c.lineWidth=2.5; c.beginPath(); c.moveTo(x+w/2,y); c.lineTo(x+w/2,y+h); c.moveTo(x,y+h/2); c.lineTo(x+w,y+h/2); c.stroke();
-    c.fillStyle='rgba(255,220,140,.12)'; c.beginPath(); c.ellipse(x+w/2,y+h/2,w*1.4,h*1.2,0,0,7); c.fill(); };
-  const post=(x,y1,y2)=>{ c.fillStyle='#4a3220'; c.fillRect(x-5,y1,10,y2-y1); c.strokeStyle=ol; c.lineWidth=2; c.strokeRect(x-5,y1,10,y2-y1); };
+  const beam=(x1,x2,y,h,col)=>{ c.fillStyle=col||'#4a3020'; c.fillRect(x1,y,x2-x1,h); c.fillStyle='rgba(255,220,180,.12)'; c.fillRect(x1,y,x2-x1,2); c.strokeStyle=ol; c.lineWidth=2; c.strokeRect(x1,y,x2-x1,h); for(let x=x1+10;x<x2;x+=46) nail(x,y+h/2); };
+  const glass=(x,y,w,h)=>{ const g=c.createRadialGradient(x+w/2,y+h/2,2,x+w/2,y+h/2,Math.max(w,h)); g.addColorStop(0,'#fff2b8'); g.addColorStop(.6,'#f0a83a'); g.addColorStop(1,'#a85a1a'); return g; };
+  const halo=(x,y,r)=>{ const g=c.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,'rgba(255,214,130,.22)'); g.addColorStop(1,'rgba(255,214,130,0)'); c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,TAU2); c.fill(); };
+  // fönster: 'rect', 'arch' eller 'round', med spröjsar och ev. fönsterluckor (en kan hänga snett)
+  const win=(x,y,w,h,o={})=>{ const sh=o.shape||'rect'; halo(x+w/2,y+h/2,w*1.3);
+    const path=(p)=>{ c.beginPath(); if(sh==='round') c.arc(x+w/2,y+h/2,w/2+p,0,TAU2); else if(sh==='arch'){ c.moveTo(x-p,y+h+p); c.lineTo(x-p,y+w/2); c.arc(x+w/2,y+w/2,w/2+p,Math.PI,0); c.lineTo(x+w+p,y+h+p); c.closePath(); } else c.rect(x-p,y-p,w+2*p,h+2*p); };
+    c.fillStyle='#3a2414'; path(5); c.fill(); c.strokeStyle=ol; c.lineWidth=2; c.stroke();
+    c.fillStyle=glass(x,y,w,h); path(0); c.fill();
+    c.save(); path(0); c.clip(); c.strokeStyle='#3a2414'; c.lineWidth=2.2; c.beginPath();
+    if(sh==='round'){ for(let i=0;i<4;i++){ const a=i/4*Math.PI; c.moveTo(x+w/2+Math.cos(a)*w,y+h/2+Math.sin(a)*w); c.lineTo(x+w/2-Math.cos(a)*w,y+h/2-Math.sin(a)*w); } c.stroke(); c.beginPath(); c.arc(x+w/2,y+h/2,w*.2,0,TAU2); }
+    else { c.moveTo(x+w/2,y); c.lineTo(x+w/2,y+h); for(let k=1;k<(o.rows||2);k++){ c.moveTo(x,y+h*k/(o.rows||2)); c.lineTo(x+w,y+h*k/(o.rows||2)); } }
+    c.stroke(); c.fillStyle='rgba(255,255,255,.25)'; c.fillRect(x+3,y+3,w*.25,h*.3); if(o.crack){ c.strokeStyle='rgba(40,20,10,.7)'; c.lineWidth=1; c.beginPath(); c.moveTo(x+w*.7,y+h*.2); c.lineTo(x+w*.55,y+h*.45); c.lineTo(x+w*.8,y+h*.6); c.stroke(); } c.restore();
+    if(o.sill!==false && sh!=='round'){ beam(x-8,x+w+8,y+h+4,5,'#5a3a22'); }
+    if(o.shut){ for(const sd of [-1,1]){ const sx=sd<0?x-5-w*.5:x+w+5, broken=o.shut===sd; c.save(); if(broken){ c.translate(sx+(sd<0?w*.5:0),y); c.rotate(sd*.35); c.translate(-(sx+(sd<0?w*.5:0)),-y); }
+      c.fillStyle=o.shutCol||'#4e6a3a'; c.fillRect(sx,y,w*.5,h); c.strokeStyle=ol; c.lineWidth=1.8; c.strokeRect(sx,y,w*.5,h); c.strokeStyle='rgba(0,0,0,.35)'; c.lineWidth=1; for(let yy=y+5;yy<y+h;yy+=5){ c.beginPath(); c.moveTo(sx+2,yy); c.lineTo(sx+w*.5-2,yy+2); c.stroke(); } c.restore(); } } };
+  // räcke med stolpar och rep som hänger i bågar mellan dem (som på bilden)
+  const rail=(x1,x2,y,h)=>{ const n=Math.round((x2-x1)/26);
+    for(let i=0;i<=n;i++){ const x=x1+(x2-x1)*i/n; c.fillStyle='#5a3a24'; c.fillRect(x-3,y-h,6,h); c.strokeStyle=ol; c.lineWidth=1.6; c.strokeRect(x-3,y-h,6,h); c.fillStyle='#6a4a2c'; c.beginPath(); c.arc(x,y-h,4,0,TAU2); c.fill(); c.stroke(); }
+    for(let i=0;i<n;i++){ const xa=x1+(x2-x1)*i/n, xb=x1+(x2-x1)*(i+1)/n; for(let x=xa+4;x<xb-2;x+=4){ c.strokeStyle='rgba(60,40,24,.85)'; c.lineWidth=1.4; c.beginPath(); c.moveTo(x,y-h*.72); c.lineTo(x,y-2); c.stroke(); }
+      c.strokeStyle='#c8b48a'; c.lineWidth=2; c.beginPath(); c.moveTo(xa,y-h+3); c.quadraticCurveTo((xa+xb)/2,y-h*.35,xb,y-h+3); c.stroke(); }
+    beam(x1-4,x2+4,y-h-3,5,'#6a4a2c'); beam(x1-4,x2+4,y-5,5,'#5a3a22'); };
+  // tak med mossiga spån; svängda takfötter som på bilden
+  const shingles=(build,y1,y2,base)=>{ c.save(); c.beginPath(); build(); c.closePath(); c.fillStyle=base; c.fill(); c.clip();
+    for(let y=y1;y<y2;y+=10) for(let x=880+((y/10)%2)*8;x<1800;x+=16){ const v=R(); c.fillStyle=v<.14?'#6a8a3a':v<.28?'#4e6e2e':v<.55?shadeC(base,-.18):shadeC(base,.08); c.beginPath(); c.roundRect(x,y,15,11,[0,0,4,4]); c.fill(); c.strokeStyle='rgba(10,6,2,.45)'; c.lineWidth=1; c.stroke(); }
+    for(let k=0;k<20;k++){ c.fillStyle=R()<.5?'rgba(110,150,60,.55)':'rgba(70,110,40,.55)'; c.beginPath(); c.ellipse(900+R()*880, y1+R()*(y2-y1), 8+R()*16, 4+R()*6, 0, 0, TAU2); c.fill(); }
+    c.restore(); c.save(); c.beginPath(); build(); c.closePath(); c.strokeStyle=ol; c.lineWidth=3; c.stroke(); c.restore(); };
+  const flared=(x1,x2,yb,yt,inset,lift)=>()=>{ c.moveTo(x1-14,yb-lift); c.quadraticCurveTo(x1+6,yb+4,x1+inset*.5,yb-4); c.lineTo(x1+inset,yt); c.lineTo(x2-inset,yt); c.lineTo(x2-inset*.5,yb-4); c.quadraticCurveTo(x2-6,yb+4,x2+14,yb-lift); c.lineTo(x2-inset*.5+6,yb-2); };
+  const mossDrape=(x1,x2,y)=>{ for(let x=x1;x<x2;x+=8+R()*10){ const L=8+R()*26; c.strokeStyle=R()<.5?'rgba(110,140,80,.85)':'rgba(150,170,110,.75)'; c.lineWidth=1.4+R(); c.beginPath(); c.moveTo(x,y); c.quadraticCurveTo(x+(R()-.5)*8,y+L*.5,x+(R()-.5)*6,y+L); c.stroke(); } };
+  const post=(x,y1,y2,w)=>{ w=w||10; const g=c.createLinearGradient(x-w/2,0,x+w/2,0); g.addColorStop(0,'#3a2616'); g.addColorStop(.5,'#5a4028'); g.addColorStop(1,'#2e1e10'); c.fillStyle=g; c.fillRect(x-w/2,y1,w,y2-y1); c.strokeStyle=ol; c.lineWidth=2; c.strokeRect(x-w/2,y1,w,y2-y1); };
+  const branch=(x,y,a,len,w,d)=>{ if(d<=0||len<6) return; const x2=x+Math.cos(a)*len, y2=y+Math.sin(a)*len, mx=(x+x2)/2+(R()-.5)*len*.25, my=(y+y2)/2+(R()-.5)*len*.25;
+    c.strokeStyle='#3a3226'; c.lineWidth=w; c.lineCap='round'; c.beginPath(); c.moveTo(x,y); c.quadraticCurveTo(mx,my,x2,y2); c.stroke();
+    c.strokeStyle='rgba(200,190,160,.18)'; c.lineWidth=w*.35; c.beginPath(); c.moveTo(x-w*.2,y-w*.2); c.quadraticCurveTo(mx-w*.2,my-w*.2,x2,y2); c.stroke();
+    if(d<=2 && R()<.6){ c.fillStyle=R()<.5?'rgba(90,130,60,.75)':'rgba(130,160,80,.7)'; c.beginPath(); c.ellipse(x2,y2,6+R()*8,4+R()*5,a,0,TAU2); c.fill(); }
+    if(R()<.5) mossDrape(x2-4,x2+4,y2);
+    branch(x2,y2,a-.35-R()*.35,len*(.62+R()*.15),w*.66,d-1); branch(x2,y2,a+.3+R()*.35,len*(.58+R()*.15),w*.62,d-1); };
+
+  // rep och ribbor ut mot träden (som på bilden)
+  c.strokeStyle='#5a4028'; c.lineWidth=7; c.beginPath(); c.moveTo(870,652); c.lineTo(1146,660); c.moveTo(1494,642); c.lineTo(1812,630); c.stroke();
+  c.strokeStyle='#c8b48a'; c.lineWidth=1.4; for(const [xa,ya,xb,yb] of [[880,560,1140,640],[1500,620,1800,540],[1460,500,1790,420]]){ c.beginPath(); c.moveTo(xa,ya); c.quadraticCurveTo((xa+xb)/2,(ya+yb)/2+22,xb,yb); c.stroke(); }
+  // trädet som växer genom huset (stam bakom, grenar över taket)
+  { const g=c.createLinearGradient(1236,0,1296,0); g.addColorStop(0,'#2a2218'); g.addColorStop(.45,'#4e4234'); g.addColorStop(1,'#241c14'); c.fillStyle=g;
+    c.beginPath(); c.moveTo(1226,906); c.quadraticCurveTo(1246,600,1240,330); c.quadraticCurveTo(1262,250,1272,200); c.lineTo(1290,200); c.quadraticCurveTo(1300,300,1302,330); c.quadraticCurveTo(1296,600,1320,906); c.closePath(); c.fill(); c.strokeStyle=ol; c.lineWidth=2.5; c.stroke();
+    branch(1268,300,-2.2,70,9,4); branch(1284,240,-1.2,64,8,4); branch(1250,340,-2.7,60,7,3); branch(1296,330,-.45,70,8,4); branch(1278,210,-1.7,50,6,3); }
   // styltor under utbyggena
   for(const x of [1012,1088]) post(x,620,900); c.strokeStyle='#4a3220'; c.lineWidth=6; c.beginPath(); c.moveTo(1012,700); c.lineTo(1088,820); c.moveTo(1088,700); c.lineTo(1012,820); c.stroke();
-  for(const x of [1552,1628]) post(x,760,900);
-  // nedersta våningen
-  planks(1085,770,1535,900,'#6a5236');
-  c.fillStyle='#22160c'; c.beginPath(); c.moveTo(1272,900); c.lineTo(1272,822); c.quadraticCurveTo(1300,796,1328,822); c.lineTo(1328,900); c.closePath(); c.fill();   // dörr
-  c.fillStyle='rgba(255,200,110,.25)'; c.fillRect(1280,830,40,70); c.strokeStyle='#8a6a40'; c.lineWidth=3; c.stroke();
-  win(1150,800,34,30); win(1430,796,34,30); patch(1200,850,26,20,'#8a6a48'); patch(1380,780,22,30,'#5a4430');
-  // andra våningen (lite sned)
+  for(const x of [1552,1628]) post(x,760,900); c.beginPath(); c.moveTo(1552,790); c.lineTo(1628,880); c.stroke();
+
+  // ---------- nedersta våningen: tegelsockel, rödbruna bräder, dörr och fönster ----------
+  boards(1085,770,1535,900,'#6e4230');
+  c.save(); c.beginPath(); c.rect(1085,856,450,44); c.clip(); for(let r=0;r<4;r++) for(let i=0;i<20;i++){ const x=1085+i*26-(r%2)*13, y=856+r*11, v=R(); if(v<.25) continue; c.fillStyle=v<.5?'#8a4a3a':v<.75?'#7a3e30':'#9a5a42'; c.fillRect(x+1,y+1,24,9); c.strokeStyle='rgba(30,14,8,.55)'; c.lineWidth=1; c.strokeRect(x+1,y+1,24,9); } c.restore();   // halvt raserad tegelsockel
+  for(const x of [1100,1520]) post(x,770,900,14); post(1310,770,900,12);
+  c.fillStyle='#22160c'; c.beginPath(); c.moveTo(1258,900); c.lineTo(1258,812); c.quadraticCurveTo(1285,786,1312,812); c.lineTo(1312,900); c.closePath(); c.fill(); c.strokeStyle='#5a3a22'; c.lineWidth=5; c.stroke();   // dörr på glänt
+  c.fillStyle='rgba(255,200,110,.28)'; c.fillRect(1266,822,22,78); c.fillStyle='#5a3a24'; c.beginPath(); c.moveTo(1288,816); c.lineTo(1306,822); c.lineTo(1306,900); c.lineTo(1288,900); c.closePath(); c.fill(); c.strokeStyle=ol; c.lineWidth=1.6; c.stroke(); c.fillStyle='#c8a040'; c.beginPath(); c.arc(1294,860,2,0,TAU2); c.fill();
+  win(1150,796,34,32,{shut:-1,shutCol:'#5e7a4a'}); win(1420,794,36,34,{rows:3,crack:true}); win(1358,808,18,18,{shape:'round'});
+  c.fillStyle='#e8d8b0'; c.font='bold 11px Georgia,serif'; c.textAlign='center'; beam(1202,1252,820,18,'#7a5a36'); c.fillStyle='#2a1a0a'; c.fillText('MYRAS',1227,833);
+  // ---------- balkongen runt andra våningen ----------
   c.save(); c.translate(1320,700); c.rotate(-.025); c.translate(-1320,-700);
-  planks(1145,630,1497,772,'#7a5a3a'); win(1205,660,30,34); win(1405,664,30,30); patch(1320,700,30,22,'#5e4a2e'); patch(1160,735,24,18,'#9a7a50');
+  boards(1145,632,1497,772,'#7a5a4a',{bw:11});
+  win(1205,656,32,38,{shape:'arch',rows:3}); win(1406,660,32,32,{shut:1,shutCol:'#7a3a2a'});
+  // runt burspråk till vänster (som på bilden)
+  { const bx=1150, by=702; c.fillStyle='#4a3020'; c.beginPath(); c.moveTo(bx-46,by+28); c.quadraticCurveTo(bx-30,by+64,bx+6,by+70); c.lineTo(bx+6,by+28); c.closePath(); c.fill(); c.strokeStyle=ol; c.lineWidth=2; c.stroke();
+    c.fillStyle='#3a2414'; c.beginPath(); c.moveTo(bx+6,by-44); c.lineTo(bx-30,by-44); c.quadraticCurveTo(bx-52,by-10,bx-46,by+30); c.lineTo(bx+6,by+30); c.closePath(); c.fill();
+    c.save(); c.clip(); c.fillStyle=glass(bx-46,by-44,52,74); c.fillRect(bx-56,by-50,64,84); c.strokeStyle='#3a2414'; c.lineWidth=2.4; for(let i=1;i<5;i++){ const x=bx-46+i*11; c.beginPath(); c.moveTo(x,by-46); c.lineTo(x-(4-i)*1.5,by+30); c.stroke(); } for(let k=1;k<4;k++){ c.beginPath(); c.moveTo(bx-60,by-44+k*18); c.lineTo(bx+8,by-44+k*18); c.stroke(); } c.restore();
+    c.strokeStyle=ol; c.lineWidth=2.5; c.beginPath(); c.moveTo(bx+6,by-44); c.lineTo(bx-30,by-44); c.quadraticCurveTo(bx-52,by-10,bx-46,by+30); c.lineTo(bx+6,by+30); c.stroke();
+    c.fillStyle='#4e3626'; c.beginPath(); c.moveTo(bx+8,by-44); c.lineTo(bx-34,by-46); c.quadraticCurveTo(bx-44,by-62,bx-24,by-62); c.lineTo(bx+8,by-62); c.closePath(); c.fill(); c.stroke(); halo(bx-20,by-6,60); }
   c.restore();
-  // tredje våningen (sned åt andra hållet)
+  rail(1104,1516,770,30);
+  // lykta på en arm till höger
+  c.strokeStyle='#2a1a0e'; c.lineWidth=4; c.beginPath(); c.moveTo(1497,640); c.lineTo(1540,640); c.lineTo(1540,652); c.stroke();
+  { const lx=1540, ly=670; halo(lx,ly,46); c.fillStyle='#2a2018'; c.beginPath(); c.moveTo(lx-10,ly-14); c.lineTo(lx+10,ly-14); c.lineTo(lx+7,ly-20); c.lineTo(lx-7,ly-20); c.closePath(); c.fill();
+    c.fillStyle=glass(lx-9,ly-14,18,26); c.fillRect(lx-9,ly-14,18,26); c.strokeStyle='#2a2018'; c.lineWidth=2.2; c.strokeRect(lx-9,ly-14,18,26); c.beginPath(); c.moveTo(lx,ly-14); c.lineTo(lx,ly+12); c.stroke(); c.fillStyle='#2a2018'; c.fillRect(lx-11,ly+12,22,5); }
+  // takskägg mellan våning 2 och 3
+  shingles(()=>{ c.moveTo(1120,646); c.lineTo(1150,624); c.lineTo(1490,620); c.lineTo(1520,642); c.lineTo(1500,648); c.lineTo(1140,652); },618,652,'#4e3a2c');
+  // ---------- tredje våningen (sned åt andra hållet) ----------
   c.save(); c.translate(1290,560); c.rotate(.03); c.translate(-1290,-560);
-  planks(1138,490,1440,632,'#6e4e30'); win(1272,530,36,36,true); win(1180,520,24,28); patch(1390,520,24,40,'#8a6a48');
+  boards(1150,492,1440,630,'#5e4a3c',{bw:13});
+  win(1270,528,38,38,{shape:'round'}); win(1180,520,26,32,{shut:-1,shutCol:'#4e6a3a',crack:true}); win(1396,524,22,30,{shape:'arch'});
   c.restore();
-  // utbyggen: vänster (taket är plattformen b3) och höger (taket är plattformen b2)
-  planks(1004,562,1096,622,'#5e4630'); win(1036,576,24,22);
-  planks(1544,702,1636,762,'#6a5236'); win(1576,716,24,22);
-  // taket
-  c.fillStyle='#3e2a1e'; c.beginPath(); c.moveTo(1110,494); c.lineTo(1300,352); c.lineTo(1470,494); c.closePath(); c.fill();
-  c.save(); c.clip(); for(let y=360;y<500;y+=11) for(let x=1110+(y%22?0:9);x<1470;x+=18){ c.fillStyle=R()<.15?'#6a7a3a':R()<.5?'#4e3626':'#5a4030'; c.fillRect(x,y,17,10); c.strokeStyle='rgba(10,6,2,.5)'; c.lineWidth=1; c.strokeRect(x,y,17,10); }
-  c.restore(); c.strokeStyle=ol; c.lineWidth=3; c.beginPath(); c.moveTo(1104,496); c.lineTo(1300,348); c.lineTo(1476,496); c.stroke();
-  // skorstenar (sneda)
-  for(const [x,y,h,a] of [[1200,392,58,-.12],[1395,372,80,.1]]){ c.save(); c.translate(x,y+h); c.rotate(a); c.fillStyle='#6a5a4e'; c.fillRect(-12,-h,24,h); c.strokeStyle=ol; c.lineWidth=2; c.strokeRect(-12,-h,24,h);
-    for(let yy=-h+6;yy<0;yy+=9){ c.strokeStyle='rgba(20,10,4,.45)'; c.lineWidth=1; c.beginPath(); c.moveTo(-12,yy); c.lineTo(12,yy); c.stroke(); } c.fillStyle='#3a3230'; c.fillRect(-15,-h-6,30,8); c.restore(); }
+  // ---------- stora taket med svängda hörn, takkupor och tornet ----------
+  shingles(flared(1100,1480,498,410,60,12),404,500,'#4a3426');
+  for(const [dx,dw] of [[1168,34],[1404,30]]){ c.fillStyle='#5e4a3c'; c.fillRect(dx-dw/2,436,dw,34); c.strokeStyle=ol; c.lineWidth=2; c.strokeRect(dx-dw/2,436,dw,34); win(dx-8,444,16,18,{sill:false});
+    c.fillStyle='#3e2a1e'; c.beginPath(); c.moveTo(dx-dw/2-6,438); c.lineTo(dx,418); c.lineTo(dx+dw/2+6,438); c.closePath(); c.fill(); c.stroke(); }
+  // tornet med runt fönster och spetsigt tak (sned)
+  c.save(); c.translate(1300,410); c.rotate(-.04); c.translate(-1300,-410);
+  boards(1256,320,1346,412,'#6a4a3a',{bw:10}); win(1287,346,28,28,{shape:'round'});
+  shingles(()=>{ c.moveTo(1238,328); c.quadraticCurveTo(1262,318,1272,296); c.lineTo(1300,232); c.lineTo(1328,296); c.quadraticCurveTo(1338,318,1362,328); },228,330,'#3e2c20');
+  c.strokeStyle='#2a1a0e'; c.lineWidth=3; c.beginPath(); c.moveTo(1300,232); c.lineTo(1300,206); c.stroke(); c.fillStyle='#8a7040'; c.beginPath(); c.arc(1300,204,4,0,TAU2); c.fill();
+  c.restore();
+  // sned skorsten
+  { const x=1430, y=470, h=86; c.save(); c.translate(x,y); c.rotate(.12); c.fillStyle='#7a4a3a'; c.fillRect(-12,-h,24,h); c.save(); c.beginPath(); c.rect(-12,-h,24,h); c.clip(); for(let yy=-h;yy<0;yy+=8) for(let xx=-12+((yy/8)%2?6:0);xx<12;xx+=12){ c.fillStyle=R()<.5?'#8a5442':'#6a3e30'; c.fillRect(xx,yy,11,7); } c.restore(); c.strokeStyle=ol; c.lineWidth=2; c.strokeRect(-12,-h,24,h); c.fillStyle='#3a3230'; c.fillRect(-15,-h-6,30,8); c.restore(); }
+  mossDrape(1110,1480,498); mossDrape(1130,1500,650);
+  // ---------- utbyggen: vänster (taket är plattformen b3) och höger (taket är plattformen b2) ----------
+  boards(1004,562,1096,622,'#5a4434'); win(1034,576,24,22,{sill:false}); mossDrape(1004,1096,622);
+  boards(1544,702,1636,762,'#6e4230'); win(1576,714,24,22,{sill:false}); mossDrape(1544,1636,762);
   // tvättlina med strumpor mellan huset och högra utbygget
-  c.strokeStyle='#d8d0b8'; c.lineWidth=1.3; c.beginPath(); c.moveTo(1490,680); c.quadraticCurveTo(1540,694,1600,688); c.stroke();
-  for(const [x,col] of [[1510,'#c84a3a'],[1530,'#e8c34a'],[1556,'#4a7ac8'],[1580,'#c84a3a']]){ c.fillStyle=col; c.fillRect(x,686,7,14); c.fillRect(x,697,11,5); }
+  c.strokeStyle='#d8d0b8'; c.lineWidth=1.3; c.beginPath(); c.moveTo(1498,686); c.quadraticCurveTo(1530,700,1560,694); c.stroke();
+  for(const [x,col] of [[1508,'#c84a3a'],[1522,'#e8c34a'],[1540,'#4a7ac8']]){ c.fillStyle=col; c.fillRect(x,692,7,14); c.fillRect(x,703,11,5); }
+  // ---------- bryggan på marken: tunnor, korgstol och bänk ----------
+  beam(1640,1800,888,12,'#6a5036'); for(let x=1648;x<1800;x+=18){ c.strokeStyle='rgba(20,10,4,.5)'; c.lineWidth=1; c.beginPath(); c.moveTo(x,888); c.lineTo(x,900); c.stroke(); }
+  for(const [x,w,h,col] of [[1672,30,40,'#7a4a2a'],[1704,26,34,'#9a9488']]){ const y=888-h; c.fillStyle=col; c.beginPath(); c.moveTo(x-w/2,y+3); c.quadraticCurveTo(x-w/2-4,y+h/2,x-w/2,y+h); c.lineTo(x+w/2,y+h); c.quadraticCurveTo(x+w/2+4,y+h/2,x+w/2,y+3); c.closePath(); c.fill(); c.strokeStyle=ol; c.lineWidth=2; c.stroke();
+    c.strokeStyle='#3a3a3a'; c.lineWidth=2.5; for(const k of [.2,.8]){ c.beginPath(); c.moveTo(x-w/2-1.5,y+h*k); c.lineTo(x+w/2+1.5,y+h*k); c.stroke(); } c.fillStyle=shadeC(col,-.3); c.beginPath(); c.ellipse(x,y+3,w/2,4,0,0,TAU2); c.fill(); }
+  { const x=1752, y=888; c.strokeStyle='#c8b080'; c.lineWidth=2; c.fillStyle='rgba(200,176,128,.25)'; c.beginPath(); c.moveTo(x-16,y); c.lineTo(x-14,y-22); c.quadraticCurveTo(x-18,y-46,x,y-48); c.quadraticCurveTo(x+18,y-46,x+14,y-22); c.lineTo(x+16,y); c.stroke(); c.fill();
+    for(let i=0;i<5;i++){ c.beginPath(); c.arc(x,y-32,6+i*2.5,Math.PI*1.1,Math.PI*1.9); c.stroke(); } c.beginPath(); c.moveTo(x-16,y-20); c.lineTo(x+16,y-20); c.stroke(); }
+  { const x=920, y=900; beam(x-34,x+34,y-26,7,'#7a5a3a'); for(const sx of [-26,26]) post(x+sx,y-26,y,6); c.fillStyle='#7a5a3a'; c.beginPath(); c.moveTo(x-34,y-27); c.quadraticCurveTo(x-30,y-52,x,y-50); c.quadraticCurveTo(x+30,y-52,x+34,y-27); c.closePath(); c.fill(); c.strokeStyle=ol; c.lineWidth=2; c.stroke();
+    c.strokeStyle='rgba(30,16,6,.5)'; c.lineWidth=1.2; for(let i=-24;i<=24;i+=8){ c.beginPath(); c.moveTo(x+i,y-28); c.lineTo(x+i*.95,y-48); c.stroke(); } }
+  // grenar som sticker ut framför taket
+  branch(1240,404,-2.5,44,5,2); branch(1330,390,-.6,40,5,2);
 }
 function drawSwHouse(){
   if(TERRAIN!=='swhouse') return; const V=G.view;
   if(SWH.x>V.x2 || SWH.x+SWH.w<V.x1) return;
   if(!SWHOUSE_CV){ SWHOUSE_CV=mkCv(SWH.w*2,SWH.h*2); const c=SWHOUSE_CV.getContext('2d'); c.setTransform(2,0,0,2,-SWH.x*2,-SWH.y*2); c.lineJoin='round'; c.lineCap='round'; paintSwHouse(c); }
   ctx.drawImage(SWHOUSE_CV, SWH.x, SWH.y, SWH.w, SWH.h);
-  for(const [x,y] of [[1205,334],[1386,300]]) if(Math.random()<.12) particle(x+rand(-5,5), y, pick(['rgba(200,200,190,.7)','rgba(160,160,150,.6)']), rand(-8,14), rand(-40,-22), 1.6, rand(4,7), -6);
+  for(const [x,y] of [[1441,378]]) if(Math.random()<.16) particle(x+rand(-5,5), y, pick(['rgba(200,200,190,.7)','rgba(160,160,150,.6)']), rand(-8,14), rand(-40,-22), 1.6, rand(4,7), -6);
 }
 // Ödlekällaren: kloak som i MapleStory – tegelvalv, rör, galler och grönt slem
 let SEWER_PAT=null;
@@ -2079,7 +2200,7 @@ MAPS[25] = {name:'Träskstationen', terrain:'swamp', isle:'trask', town:true, st
 // Träskregionen: Träskhuset (bakom den förut stängda portalen på Träskstationen) med hoppbana, ödlekällare och krokodilträsk
 MAPS[25].portals=[{x:2370, y:900, to:27, toX:150, toY:900}];
 MAPS[27] = {name:'Träskhuset', terrain:'swhouse', isle:'trask', town:true, start:{x:200,y:900}, sign:{x:420,y:900}, wm:{x:.68,y:.5}, spawns:[],
-  portals:[{x:70, y:900, to:25, toX:2300, toY:900}, {x:2530, y:900, to:28, toX:150, toY:JQ_GY}, {x:1330, y:630, to:29, toX:120, toY:900}, {x:1300, y:490, to:30, toX:120, toY:900}]};
+  portals:[{x:70, y:900, to:25, toX:2300, toY:900}, {x:2530, y:900, to:28, toX:150, toY:JQ_GY}, {x:1330, y:630, to:29, toX:120, toY:900, frame:'door'}, {x:1300, y:490, to:30, toX:120, toY:900, frame:'door'}]};
 MAPS[28] = {name:'Hoppbanan', terrain:'jq', isle:'trask', jq:true, start:{x:150,y:JQ_GY}, sign:{x:320,y:JQ_GY}, wm:{x:.86,y:.4}, hazards:JQ_HAZ,
   spawns:[['hok','top',[1360]]],   // en hök vaktar flaggan och flyger mot spelaren från plattform 15
   portals:[{x:60, y:JQ_GY, to:27, toX:2450, toY:900}]};
@@ -2091,7 +2212,7 @@ MAPS[30] = {name:'Krokodilträsket', terrain:'croc', isle:'trask', start:{x:120,
   portals:[{x:50, y:900, to:27, toX:1300, toY:490}, {x:2950, y:900, to:31, toX:130, toY:900}]};
 MAPS[31] = {name:'Krokodilträsket 2', terrain:'croc2', isle:'trask', start:{x:130,y:900}, sign:{x:330,y:900}, wm:{x:.4,y:.2},
   mini:{type:'krokoloco', plat:'g1', x:2500, chance:.3},   // Krokoloco flyttad hit från Krokodilträsket
-  spawns:[['krokoman','g1',[560,900,1240,1580,1920,2260,2700,3000]], ['krokoman','a',[480,720,960]], ['krokoman','b',[1450,1780]], ['krokoman','c',[2300,2550,2800]], ['krokoman','d',[950,1300]]],
+  spawns:[['krokodil','g1',[560,1240,1920,2700]], ['krokoman','g1',[900,1580,2260,3000]], ['krokodil','a',[480,960]], ['krokoman','a',[720]], ['krokodil','b',[1450,1780]], ['krokodil','c',[2300,2800]], ['krokoman','c',[2550]], ['krokodil','d',[950,1300]]],   // 12 krokodiler och 6 krokomän
   portals:[{x:50, y:900, to:30, toX:2870, toY:900}]};
 MAPS[11] = {name:'Arenan – Boss 1', terrain:'arena', start:{x:200,y:900}, sign:{x:330,y:900}, arenaStage:1, arenaBoss:'jattebar', spawns:[], portals:[]};
 MAPS[12] = {name:'Arenan – Boss 2', terrain:'arena', start:{x:200,y:900}, sign:{x:330,y:900}, arenaStage:2, arenaBoss:'mossjatte', spawns:[], portals:[]};
@@ -2371,7 +2492,7 @@ function fixAccount(a){
     if(c.qv<3){ for(const [a,b] of [['skr0','skr1'],['vildlw','vild4'],['saga0','saga1'],['gunnar0','gunnar1']]) if(c.quests[b] && !c.quests[a]) c.quests[a]={state:'claimed',prog:{}}; c.qv=3; }
     for(const it of [...c.inv,...Object.values(c.eq)]) if(it && BASES[it.base] && !isCons(it) && !BASES[it.base].fixed) it.name=BASES[it.base].name;
     for(const it of [...c.inv,...Object.values(c.eq)]) nerfFix(it);
-    for(const t of ['sjal1','sjal2','sjal3']){ const st=c.inv.filter(x=>x&&x.base===t); if(st.length>1){ let tot=st.reduce((n,x)=>n+(x.count||0),0); const keep=[]; for(const x of st){ if(tot<=0) break; x.count=Math.min(SOUL_STACK,tot); tot-=x.count; keep.push(x); } c.inv=c.inv.filter(x=>!(x&&x.base===t)||keep.includes(x)); } }   // själar: 1000 per plats
+    for(const t of ['sjal1','sjal2','sjal3','sjal4']){ const st=c.inv.filter(x=>x&&x.base===t); if(st.length>1){ let tot=st.reduce((n,x)=>n+(x.count||0),0); const keep=[]; for(const x of st){ if(tot<=0) break; x.count=Math.min(SOUL_STACK,tot); tot-=x.count; keep.push(x); } c.inv=c.inv.filter(x=>!(x&&x.base===t)||keep.includes(x)); } }   // själar: 1000 per plats
   }
   if(a.bank && Array.isArray(a.bank.items)) for(const it of a.bank.items) nerfFix(it);
   return a;
@@ -2480,6 +2601,8 @@ function calcStats(ch){
   s.manaCost = s.mode==='whisper' ? w.req*0.5*(1-tv('v_tyst')/100) : 0;   // 0,5 mana per stavens level
   if(ch.cls==='psykopat' && tv('k_snabb')){ s.aspd += s.crit/100; s.critToAspd=s.crit; s.crit=0; s.cdr=Math.min(CDR_CAP, s.cdr+(s.eqCdmg||0)); s.cdmg=Math.max(0,(s.cdmg||0)-(s.eqCdmg||0)); }   // Ingen tid att sikta
   s.armor = Math.round(s.armor*ARMOR_EFF);   // armor −40 %
+  s.armorEff = s.armor*AGI_PCT(ch.level);   // armor blir mindre effektiv per level, som Agi → krit (−5 % per level, procent på procent)
+  s.armorRed = Math.round((1-100/(100+s.armorEff))*100);   // % mindre beröringsskada
   return s;
 }
 function recalc(){
@@ -3016,7 +3139,7 @@ function hurtPlayer(dmg, dir, o={}){
   if(T.invT>0 && !o.noDodge) return false;   // Kattens bjällra: osynlig
   if(!o.noDodge && trk()==='bjallra' && G.time>=(T.bjCd||0) && Math.random()<.2){ T.invT=2; T.bjCd=G.time+15; trDeaggro();
     G.fx.push({type:'text',x:p.x,y:p.y-p.h-16,text:'🔔 Puff! Borta.',color:'#e8d8ff',t:0,dur:1,size:14}); for(let i=0;i<14;i++) particle(p.x+rand(-14,14),p.y-rand(5,60),pick(['#e8d8ff','#fff','#c8b0ff']),rand(-50,50),rand(-60,0),.6,3,0); return false; }
-  let real = o.raw ? dmg : dmg*(o.melee?100/(100+s.armor):1)*(1-elixV('def')/100)*(1-tv('s_bark')/100)*(o.melee?1-tv('g_kake')/100:1)*(1-cbtV('def')/100)*(T.drT>0?.7:1)*(T.big>0?.6:1)*(trk()==='rotfaste'&&T.still>=.5?.8:1);   // Järnkäke · Barkhudsbrygd · Hundvisslan   /* armor minskar BARA beröringsskada (o.melee), inte monstrens förmågor, projektiler, gift eller taggbuskar */
+  let real = o.raw ? dmg : dmg*(o.melee?100/(100+(s.armorEff??s.armor)):1)*(1-elixV('def')/100)*(1-tv('s_bark')/100)*(o.melee?1-tv('g_kake')/100:1)*(1-cbtV('def')/100)*(T.drT>0?.7:1)*(T.big>0?.6:1)*(trk()==='rotfaste'&&T.still>=.5?.8:1);   // Järnkäke · Barkhudsbrygd · Hundvisslan   /* armor minskar BARA beröringsskada (o.melee), inte monstrens förmågor, projektiler, gift eller taggbuskar */
   if(T.sh && T.sh.v>0 && T.sh.t>0){ const ab=Math.min(T.sh.v, real); T.sh.v-=ab; real-=ab; addNum(p.x+14, p.y-p.h-14, ab, 'dmg'); if(T.sh.v<=0.01){ T.sh=null; G.fx.push({type:'text',x:p.x,y:p.y-p.h-30,text:'Skölden brast!',color:'#cfe0ff',t:0,dur:.9,size:13}); } if(real<=0.001){ if(!o.noKb) p.inv=Math.max(p.inv,HURT_INV*.5); return true; } }   // sköld tar skadan först
   G.ch.hp -= real; SFX.hurt(); if(real>0) solNoHitReset();
   if(o.melee && o.src && o.src.d && o.src.d.pois && real>0 && Math.random()<KROK_POIS.chance) poisonPlayer(KROK_POIS.dps, KROK_POIS.t, '🐊 Krokodilgift!');   /* krokodilens bett */
@@ -3855,12 +3978,14 @@ function killMonster(m){
   if(d.arena){ const L=(m.arenaN>1 && party) ? netMemberIds().slice(0,m.arenaN) : [killer]; for(const id of L) arenaLoot(m, id); arenaCleared(m); return; }   // en loot-dragning per spelare
   const db = killer===Net.myId ? tv('k_drop') : ((G.others[killer]&&G.others[killer].db)||0);
   if(d.pool.length && (m.rare || Math.random() < d.drop*(1+db/100))){
-    spawnDrop(m, {kind:'item', item:makeItem(pick(d.pool), rollRarity(m.rare, d.maxRar), true), owner:killer});
+    const rar = (m.rare || d.lvl<HI_DROP_LVL) ? rollRarity(m.rare, d.maxRar) : rollRarityHi(d.maxRar);
+    if(rar) spawnDrop(m, {kind:'item', item:makeItem(pick(d.pool), rar, true), owner:killer});
   }
   if(d.mat && (m.rare || Math.random() < d.matP*(1+db/100))) spawnDrop(m, {kind:'item', item:{uid:uid(), base:d.mat, count:m.rare?5:1}, owner:killer});
   if(d.extra) for(const [mat,pp] of d.extra) if(Math.random() < pp*(1+db/100)) spawnDrop(m, {kind:'item', item:{uid:uid(), base:mat, count:1}, owner:killer});
   if(d.loot) for(const [b,pp,r] of d.loot) if(Math.random() < pp*(1+db/100)){ spawnDrop(m, {kind:'item', item:makeItem(b,r), owner:killer}); if(killer===Net.myId) log(`✨ <b style="color:${RAR[r].color}">${BASES[b].name}</b> föll till marken!`,RAR[r].color); }
   if(d.oneOf){ const r=Math.random(); let acc=0; for(const [b,pp,rar] of d.oneOf){ acc+=pp; if(r<acc){ const it=rar?makeItem(b,rar):{uid:uid(), base:b, count:1}; spawnDrop(m,{kind:'item', item:it, owner:killer}); if(killer===Net.myId) log(`✨ <b style="color:${RAR[rar||'rare'].color}">${rar?BASES[b].name:CONS[b].name}</b> föll till marken!`, RAR[rar||'rare'].color); break; } } }   // alltid exakt en sak (Krokoloco)
+  if(oreMob(m.type) && Math.random()<ORE_P){ const o=pick(ORES); spawnDrop(m,{kind:'item', item:{uid:uid(), base:o, count:1}, owner:killer}); if(killer===Net.myId) log(`⛏️ <b style="color:${RAR.epic.color}">${CONS[o].name}</b> föll till marken!`,RAR.epic.color); }
   if(d.rwpn && Math.random()<d.rwpn*(1+db/100)){ const id=pick(['yxa','bage','stav','kniv','nave'])+'Krok'; spawnDrop(m,{kind:'item', item:makeItem(id,'rare'), owner:killer}); if(killer===Net.myId) log(`✨ <b style="color:${RAR.rare.color}">${BASES[id].name}</b> föll till marken!`,RAR.rare.color); }   // krokodilernas giftvapen
   if(m.rare && Math.random()<.10){   // silvermonster: 10 % chans till ett Uncommon-vapen i monstrets level, för klassen som dödade det
     const cls = killer===Net.myId ? G.ch.cls : ((G.others[killer]&&G.others[killer].cls)||'skog'), wid=silverWpn(cls, m.d.lvl);
@@ -3868,16 +3993,17 @@ function killMonster(m){
   }
   if(d.stoneWpn && (m.rare || Math.random() < d.drop*(1+db/100))){   // vapen för den klass som dödade stenkulan
     const cls = killer===Net.myId ? G.ch.cls : ((G.others[killer]&&G.others[killer].cls)||'skog');
-    spawnDrop(m, {kind:'item', item:makeItem(STONE_WPN[cls], rollRarity(m.rare,'rare'), true), owner:killer});
+    const rar = (m.rare || d.lvl<HI_DROP_LVL) ? rollRarity(m.rare,'rare') : rollRarityHi('rare');
+    if(rar) spawnDrop(m, {kind:'item', item:makeItem(STONE_WPN[cls], rar, true), owner:killer});
   }
   if(d.apeLoot){ const r=Math.random(); spawnDrop(m, {kind:'item', item:makeItem(pick(STONE_GEAR), r<.03?'epic':r<.13?'rare':'uncommon', true), owner:killer}); }
   // HP-drycker från alla monster. Från vargarnas level och uppåt även stora HP-drycker (200 HP).
   if(Math.random() < (d.lvl>=7?.03:.05)) spawnDrop(m, {kind:'item', item:{uid:uid(), base:'hpPot', count:1}, owner:killer});
   if(d.lvl>=7 && Math.random() < .03) spawnDrop(m, {kind:'item', item:{uid:uid(), base:'hpPot2', count:1}, owner:killer});
   // själar (till själuppgradering av utrustning): level 1–5 liten (20 %), 6–15 mellan (10 %), 16+ stor (5 %)
-  { const [sj,sp] = d.lvl<=5 ? ['sjal1',.2] : d.lvl<=15 ? ['sjal2',.1] : ['sjal3',.05];
+  { const [sj,sp] = d.lvl<=5 ? ['sjal1',.2] : d.lvl<=15 ? ['sjal2',.1] : d.lvl<=30 ? ['sjal3',.05] : ['sjal4',.03];
     if(m.rare || Math.random() < sp*(1+db/100)) spawnDrop(m, {kind:'item', item:{uid:uid(), base:sj, count:1}, owner:killer}); }
-  { const ST = d.lvl>=16 ? [['',.012],['2',.006],['3',.003],['4',.0008]] : d.lvl>=7 ? [['',.015],['2',.005],['3',.0015]] : [['',.015],['2',.002]];   // scrolls droppas (Scroller finns inte längre)
+  { const ST = scrDropTiers(d.lvl);   // scrolls från monster: aldrig butikens svaga, minst +2 attack eller +3 i stat
     for(const [suf,pp] of ST) if(Math.random()<pp*(1+db/100)){ spawnDrop(m, {kind:'item', item:{uid:uid(), base:'scr'+pick(['Str','Int','Agi','Atk'])+suf, count:1}, owner:killer}); break; } }
   if(Math.random() < SILVER_KEY_P*(1+db/100)){ spawnDrop(m, {kind:'item', item:{uid:uid(), base:'silvernyckel', count:1}, owner:killer}); if(killer===Net.myId) log('🗝️ Något blänker… en <b style="color:#dfe7f2">Silvernyckel</b>!','#dfe7f2'); }
   if(d.ring && Math.random() < d.ringP*(1+db/100)){ spawnDrop(m, {kind:'item', item:makeItem(d.ring,'epic'), owner:killer}); if(killer===Net.myId) log('💍 Något glittrar bland bären… en <b style="color:#c77dff">Blåbärsring</b>!','#e0b0ff'); }
@@ -6057,6 +6183,33 @@ function drawBoat(o){   // båten vid bryggan (byter ö)
   const tw=ctx.measureText(name).width+20; ctx.fillStyle='rgba(24,16,10,.82)'; rr(ctx,o.x-tw/2,y-160,tw,19,6); ctx.fill(); ctx.strokeStyle='rgba(214,170,98,.7)'; ctx.lineWidth=1; ctx.stroke();
   ctx.fillStyle='#ffe2a0'; ctx.fillText(name,o.x,y-146);
 }
+function drawPortalDoorway(o){   // portal inne i Träskhuset: en dörröppning med trasig dörr i stället för stenpelare
+  const x=o.x, y=o.y, w=74, h=112, t=G.time, ol='rgba(24,14,6,.9)';
+  ctx.save();
+  // mörk öppning
+  const g=ctx.createLinearGradient(0,y-h,0,y); g.addColorStop(0,'#0e0906'); g.addColorStop(1,'#1e140c'); ctx.fillStyle=g;
+  ctx.beginPath(); ctx.moveTo(x-w/2,y); ctx.lineTo(x-w/2,y-h+16); ctx.quadraticCurveTo(x,y-h-8,x+w/2,y-h+16); ctx.lineTo(x+w/2,y); ctx.closePath(); ctx.fill();
+  // karm: två stolpar och ett krokigt överstycke
+  for(const sd of [-1,1]){ const px=x+sd*(w/2+5), pg=ctx.createLinearGradient(px-6,0,px+6,0); pg.addColorStop(0,'#3a2616'); pg.addColorStop(.5,'#6a4a2c'); pg.addColorStop(1,'#2e1e10');
+    ctx.fillStyle=pg; ctx.fillRect(px-6,y-h+10,12,h-10); ctx.strokeStyle=ol; ctx.lineWidth=2; ctx.strokeRect(px-6,y-h+10,12,h-10);
+    ctx.strokeStyle='rgba(20,10,4,.5)'; ctx.lineWidth=1; for(let k=0;k<3;k++){ ctx.beginPath(); ctx.moveTo(px-3+k*3,y-h+16); ctx.lineTo(px-3+k*3,y-4); ctx.stroke(); }
+    ctx.fillStyle='rgba(90,130,60,.7)'; ctx.beginPath(); ctx.ellipse(px,y-6,9,5,0,0,7); ctx.fill(); }
+  ctx.save(); ctx.translate(x,y-h+8); ctx.rotate(.04); ctx.fillStyle='#5a3a22'; ctx.beginPath(); ctx.moveTo(-w/2-14,6); ctx.quadraticCurveTo(0,-14,w/2+14,6); ctx.lineTo(w/2+14,14); ctx.quadraticCurveTo(0,-5,-w/2-14,14); ctx.closePath(); ctx.fill(); ctx.strokeStyle=ol; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle='#2a1c10'; for(const dx of [-30,0,30]){ ctx.beginPath(); ctx.arc(dx,dx?4:-3,1.6,0,7); ctx.fill(); } ctx.restore();
+  // trasig dörr som hänger snett i ett gångjärn på vänster sida
+  ctx.save(); ctx.translate(x-w/2-1,y-h+24); ctx.rotate(-.22+Math.sin(t*1.3+x)*.03);
+  ctx.fillStyle='#6a4a30'; ctx.beginPath(); ctx.moveTo(-2,0); ctx.lineTo(-26,4); ctx.lineTo(-28,52); ctx.lineTo(-20,58); ctx.lineTo(-24,70); ctx.lineTo(-10,64); ctx.lineTo(-2,72); ctx.closePath(); ctx.fill(); ctx.strokeStyle=ol; ctx.lineWidth=2; ctx.stroke();
+  ctx.strokeStyle='rgba(20,10,4,.55)'; ctx.lineWidth=1.2; for(const dx of [-9,-17]){ ctx.beginPath(); ctx.moveTo(dx,2); ctx.lineTo(dx-1,64); ctx.stroke(); }
+  ctx.fillStyle='#3a2a1a'; ctx.fillRect(-27,14,26,4); ctx.fillRect(-27,44,24,4); ctx.fillStyle='#8a8a8a'; ctx.fillRect(-4,4,6,6); ctx.fillRect(-4,56,6,6);
+  ctx.restore();
+  // spindelnät i övre högra hörnet
+  ctx.strokeStyle='rgba(230,230,220,.45)'; ctx.lineWidth=.8; const cx0=x+w/2-1, cy0=y-h+18;
+  for(let i=0;i<5;i++){ const a=Math.PI/2+i*Math.PI/8; ctx.beginPath(); ctx.moveTo(cx0,cy0); ctx.lineTo(cx0+Math.cos(a)*-22,cy0+Math.sin(a)*22); ctx.stroke(); }
+  for(const r of [8,14,20]){ ctx.beginPath(); for(let i=0;i<5;i++){ const a=Math.PI/2+i*Math.PI/8; const px=cx0-Math.cos(a)*r, py=cy0+Math.sin(a)*r; i?ctx.lineTo(px,py):ctx.moveTo(px,py); } ctx.stroke(); }
+  // tröskel
+  ctx.fillStyle='#4a3020'; ctx.fillRect(x-w/2-12,y-5,w+24,6); ctx.strokeStyle=ol; ctx.lineWidth=1.5; ctx.strokeRect(x-w/2-12,y-5,w+24,6);
+  ctx.restore();
+}
 function drawPortals(){
   const t=G.time, A=art();
   for(const o of curMap().portals){
@@ -6064,8 +6217,8 @@ function drawPortals(){
     if(o.door){ drawDoor(o); continue; }
     if(o.boat){ drawBoat(o); continue; }
     const cx=o.x, cy=o.y-50;
-    // stående stenar med runor
-    for(const sd of [-1,1]){ const bx=cx+sd*38;
+    if(o.frame==='door') drawPortalDoorway(o);   // inne i Träskhuset: dörröppning i stället för stenar
+    else for(const sd of [-1,1]){   /* stående stenar med runor */ const bx=cx+sd*38;
       const g=ctx.createLinearGradient(bx-9,0,bx+9,0); g.addColorStop(0,A.rock[2]); g.addColorStop(.5,A.rock[0]); g.addColorStop(1,A.rock[1]);
       ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(bx-10,o.y+2); ctx.lineTo(bx-8,o.y-70); ctx.quadraticCurveTo(bx,o.y-84,bx+8,o.y-70); ctx.lineTo(bx+10,o.y+2); ctx.closePath(); ctx.fill(); ctx.strokeStyle='rgba(0,0,0,.45)'; ctx.lineWidth=1.5; ctx.stroke();
       ctx.fillStyle=A.grass[1]; for(let i=0;i<5;i++) leafP(ctx,bx-6+i*3,o.y-74+(i%2)*3,2.6,i,i%2?A.grass[1]:A.grass[2]);
@@ -9379,7 +9532,7 @@ function drawConsIcon(c,id,S){
     c.fillStyle='#8a5a2b'; rr(c,25,8,14,8,2); c.fill(); c.stroke();
     c.fillStyle='#fff'; c.font='bold 13px system-ui'; c.textAlign='center'; c.fillText(d.hp?'HP':'MP',32,49);
   } else if(d.kind==='mat' && d.soul){   // själ: glödande irrbloss med svans
-    const col=[null,['#e8fbff','#7fd8ff','#2a6aa8'],['#f6e8ff','#c08aff','#5a2a9a'],['#fff6d8','#ffcf4a','#a8641a']][d.soul], r=10+d.soul*3;
+    const col=[null,['#e8fbff','#7fd8ff','#2a6aa8'],['#f6e8ff','#c08aff','#5a2a9a'],['#fff6d8','#ffcf4a','#a8641a'],['#ffe8ec','#ff5a72','#8a1030']][d.soul], r=Math.min(20,10+d.soul*3);
     const gl=c.createRadialGradient(32,34,1,32,34,r+12); gl.addColorStop(0,col[1]+'aa'); gl.addColorStop(1,col[1]+'00'); c.fillStyle=gl; circ(c,32,34,r+12);
     c.fillStyle=col[2]; c.globalAlpha=.75; c.beginPath(); c.moveTo(32-r*.8,36); c.quadraticCurveTo(26,54,18,60); c.quadraticCurveTo(34,56,32+r*.8,38); c.closePath(); c.fill(); c.globalAlpha=1;
     const g=c.createRadialGradient(28,29,1,32,34,r); g.addColorStop(0,col[0]); g.addColorStop(.55,col[1]); g.addColorStop(1,col[2]); c.fillStyle=g; circ(c,32,34,r); c.strokeStyle=ol; c.lineWidth=2; c.beginPath(); c.arc(32,34,r,0,7); c.stroke();
@@ -9421,6 +9574,33 @@ function drawConsIcon(c,id,S){
       c.fillStyle='#ffffff'; circ(c,46,14,2); circ(c,16,20,1.5); }
     else if(id==='smasten'){ // hög med småsten
       for(const [x,y,rx,ry,col] of [[22,46,11,8,'#a89a88'],[40,48,12,8,'#8a8478'],[31,36,10,7,'#c8beae'],[46,36,7,5,'#9a9488'],[18,34,6,4.5,'#b4aa9a']]){ const g=c.createRadialGradient(x-3,y-3,1,x,y,rx); g.addColorStop(0,'#f0e8dc'); g.addColorStop(.4,col); g.addColorStop(1,shadeC(col,-.4)); c.fillStyle=g; c.beginPath(); c.ellipse(x,y,rx,ry,0,0,7); c.fill(); c.strokeStyle=ol; c.lineWidth=2; c.stroke(); } }
+    else if(id==='malmGuld'||id==='malmSilver'||id==='malmTitan'){ // malmklump med glänsande ådror
+      const P={malmGuld:['#ffe27a','#d8a020','#7a5210'], malmSilver:['#ffffff','#c8d0dc','#5a6478'], malmTitan:['#e8f4ff','#7a9ab8','#2a3a52']}[id];
+      softBlob(c,32,38,26,P[1],.3);
+      c.fillStyle=mixHex('#4a4440',P[1],.45); c.beginPath(); c.moveTo(12,46); c.lineTo(16,26); c.lineTo(30,14); c.lineTo(46,18); c.lineTo(54,34); c.lineTo(50,50); c.lineTo(30,56); c.closePath(); c.fill(); c.strokeStyle=ol; c.lineWidth=2.4; c.stroke();
+      c.fillStyle='rgba(255,255,255,.12)'; c.beginPath(); c.moveTo(16,26); c.lineTo(30,14); c.lineTo(46,18); c.lineTo(34,28); c.closePath(); c.fill();
+      for(const [x,y,r,a] of [[26,32,7,.3],[40,36,6,-.4],[32,46,5,.1],[44,24,4,.6]]){ const g=c.createLinearGradient(x-r,y-r,x+r,y+r); g.addColorStop(0,P[0]); g.addColorStop(.5,P[1]); g.addColorStop(1,P[2]); c.fillStyle=g;
+        c.beginPath(); for(let i=0;i<6;i++){ const aa=a+i/6*6.283; c.lineTo(x+Math.cos(aa)*r*(i%2?.7:1),y+Math.sin(aa)*r*(i%2?.7:1)); } c.closePath(); c.fill(); c.strokeStyle='rgba(0,0,0,.5)'; c.lineWidth=1.2; c.stroke(); }
+      c.fillStyle='#ffffff'; for(const [x,y,s2] of [[22,28,3],[46,32,2.4]]){ c.beginPath(); for(let i=0;i<8;i++){ const aa=i/8*6.283, rr2=i%2?s2*.3:s2; c.lineTo(x+Math.cos(aa)*rr2,y+Math.sin(aa)*rr2); } c.closePath(); c.fill(); } }
+    else if(id==='krokfjall'){ // gröna pansarfjäll med ryggknöl
+      for(const [x,y,r,a] of [[22,42,13,-.3],[42,42,13,.3],[32,26,14,0]]){ c.save(); c.translate(x,y); c.rotate(a); const g=c.createLinearGradient(-r,-r,r,r); g.addColorStop(0,'#c8f0a0'); g.addColorStop(.5,'#4f8a32'); g.addColorStop(1,'#16300c'); c.fillStyle=g;
+        c.beginPath(); c.roundRect(-r,-r*.8,r*2,r*1.6,r*.45); c.fill(); c.strokeStyle=ol; c.lineWidth=2; c.stroke();
+        c.fillStyle='#2e5420'; c.beginPath(); c.ellipse(0,-1,r*.42,r*.3,0,0,7); c.fill(); c.fillStyle='rgba(230,255,190,.45)'; c.beginPath(); c.ellipse(-r*.15,-r*.2,r*.22,r*.12,0,0,7); c.fill(); c.restore(); } }
+    else if(id==='krokland'){ // två böjda krokodiltänder
+      for(const [x,y,a,s2] of [[24,44,-.35,1],[40,40,.3,1.15]]){ c.save(); c.translate(x,y); c.rotate(a); c.scale(s2,s2); const g=c.createLinearGradient(-6,-22,6,10); g.addColorStop(0,'#ffffff'); g.addColorStop(.7,'#f0e6c8'); g.addColorStop(1,'#c8b080'); c.fillStyle=g;
+        c.beginPath(); c.moveTo(-8,10); c.quadraticCurveTo(-8,-10,6,-24); c.quadraticCurveTo(2,-6,8,10); c.quadraticCurveTo(0,14,-8,10); c.fill(); c.strokeStyle=ol; c.lineWidth=2; c.stroke();
+        c.fillStyle='#b07a5a'; c.beginPath(); c.ellipse(0,10,8,3,0,0,7); c.fill(); c.stroke(); c.fillStyle='rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(-3,-4,1.5,6,.4,0,7); c.fill(); c.restore(); } }
+    else if(id==='giftkortel'){ // pulserande grön körtel med en droppe
+      softBlob(c,32,36,26,'#9aff6a',.35); const g=c.createRadialGradient(26,30,2,32,36,18); g.addColorStop(0,'#eaffc8'); g.addColorStop(.45,'#7ad84a'); g.addColorStop(1,'#1e5a12'); c.fillStyle=g;
+      c.beginPath(); c.moveTo(16,36); c.bezierCurveTo(14,18,38,12,46,24); c.bezierCurveTo(54,36,46,52,32,52); c.bezierCurveTo(22,52,17,46,16,36); c.fill(); c.strokeStyle=ol; c.lineWidth=2.4; c.stroke();
+      c.strokeStyle='rgba(30,80,20,.6)'; c.lineWidth=1.4; c.beginPath(); c.moveTo(24,30); c.quadraticCurveTo(32,36,28,46); c.moveTo(36,24); c.quadraticCurveTo(40,34,38,44); c.stroke();
+      c.fillStyle='#9aff6a'; c.beginPath(); c.moveTo(44,50); c.quadraticCurveTo(49,57,47,59); c.arc(44,58,3.2,.2,Math.PI-.2); c.quadraticCurveTo(40,56,44,50); c.fill(); c.strokeStyle=ol; c.lineWidth=1.4; c.stroke();
+      c.fillStyle='rgba(255,255,255,.8)'; ell(c,26,28,3,4.5,.4); c.fill(); }
+    else if(id==='solstoft'){ // liten hög gyllene stoft med stjärnglimtar
+      softBlob(c,32,40,26,'#ffe680',.4); const g=c.createLinearGradient(0,30,0,54); g.addColorStop(0,'#fff6c8'); g.addColorStop(.5,'#f8c83a'); g.addColorStop(1,'#a8641a'); c.fillStyle=g;
+      c.beginPath(); c.moveTo(10,52); c.quadraticCurveTo(20,30,32,28); c.quadraticCurveTo(44,30,54,52); c.closePath(); c.fill(); c.strokeStyle=ol; c.lineWidth=2.2; c.stroke();
+      c.fillStyle='rgba(255,255,255,.75)'; const r=seeded(77); for(let i=0;i<16;i++){ c.beginPath(); c.arc(16+r()*32,34+r()*16,.8+r()*1.2,0,7); c.fill(); }
+      for(const [x,y,s2] of [[20,18,5],[44,14,6.5],[50,30,4]]){ c.fillStyle='#fff6c0'; c.beginPath(); for(let i=0;i<8;i++){ const a=i/8*6.283, rr2=i%2?s2*.35:s2; c.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2); } c.closePath(); c.fill(); } }
     else if(id==='draktar'){ // blå tårformad kristall
       softBlob(c,32,38,24,'#8fd0ff',.35);
       const g=c.createRadialGradient(27,34,2,32,38,18); g.addColorStop(0,'#ffffff'); g.addColorStop(.35,'#8fd0ff'); g.addColorStop(1,'#1a4aa8'); c.fillStyle=g;
@@ -9561,6 +9741,12 @@ function lookMark(c,lk,P,slot){
   else if(lk==='sun'||lk==='sun2'){ for(let i=0;i<8;i++){ const a=i/8*6.283; c.fillStyle=lk==='sun'?'#ffd23f':'#ff9a2a'; c.beginPath(); c.ellipse(53+Math.cos(a)*5,52+Math.sin(a)*5,3.2,1.8,a,0,7); c.fill(); } c.fillStyle='#7a4a1a'; circ(c,53,52,3.2); }
   else if(lk==='bear2'){ c.fillStyle='#ece4d0'; for(const x of [48,53,58]){ c.beginPath(); c.moveTo(x-2,58); c.quadraticCurveTo(x+1,50,x+3,46); c.lineTo(x+2,58); c.closePath(); c.fill(); } }
   else if(lk==='dragonL'){ c.strokeStyle=P.trim; c.lineWidth=1.3; for(let i=0;i<3;i++){ c.beginPath(); c.arc(48+i*5,54,3,0,Math.PI); c.stroke(); } }
+  else if(lk==='lizard'){ c.fillStyle='#e8702a'; c.strokeStyle='rgba(0,0,0,.5)'; c.lineWidth=1; for(const x of [46,52,58]){ c.beginPath(); c.moveTo(x-3,56); c.lineTo(x,47); c.lineTo(x+3,56); c.closePath(); c.fill(); c.stroke(); } }
+  else if(lk==='titan'||lk==='goldW'||lk==='silverS'){ const P2={titan:['#e8f4ff','#7a9ab8','#2a3a52'],goldW:['#ffe27a','#d8a020','#7a5210'],silverS:['#ffffff','#c8d0dc','#5a6478']}[lk]; const g=c.createLinearGradient(46,44,60,60); g.addColorStop(0,P2[0]); g.addColorStop(.5,P2[1]); g.addColorStop(1,P2[2]); c.fillStyle=g; c.beginPath(); for(let i=0;i<6;i++){ const a=i/6*6.283; c.lineTo(53+Math.cos(a)*7,52+Math.sin(a)*7); } c.closePath(); c.fill(); c.strokeStyle='rgba(0,0,0,.6)'; c.lineWidth=1.2; c.stroke(); c.fillStyle='#fff'; circ(c,51,50,1.6); }
+  else if(lk==='tear'){ const g=c.createRadialGradient(51,50,1,53,52,9); g.addColorStop(0,'#ffffff'); g.addColorStop(.4,'#8fd0ff'); g.addColorStop(1,'#1a4aa8'); c.fillStyle=g; c.beginPath(); c.moveTo(53,40); c.quadraticCurveTo(61,52,59,55); c.arc(53,54,6,.2,Math.PI-.2); c.quadraticCurveTo(45,52,53,40); c.fill(); c.strokeStyle='rgba(0,0,0,.55)'; c.lineWidth=1.2; c.stroke(); }
+  else if(lk==='sunD'){ c.fillStyle='#fff2a0'; for(const [x,y,r] of [[50,50,3.2],[57,47,2.2],[55,56,2.6],[47,57,1.8]]){ c.beginPath(); for(let i=0;i<8;i++){ const a=i/8*6.283, rr2=i%2?r*.4:r; c.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2); } c.closePath(); c.fill(); } }
+  else if(lk==='croc'){ c.fillStyle='#fffbe8'; c.strokeStyle='rgba(0,0,0,.55)'; c.lineWidth=1; for(const x of [47,52,57]){ c.beginPath(); c.moveTo(x-2.4,47); c.lineTo(x,56); c.lineTo(x+2.4,47); c.closePath(); c.fill(); c.stroke(); } }
+  else if(lk==='kman'){ c.fillStyle='#9aff6a'; c.beginPath(); c.moveTo(53,42); c.quadraticCurveTo(60,52,57,56); c.arc(53,55,4.5,.2,Math.PI-.2); c.quadraticCurveTo(46,52,53,42); c.fill(); c.strokeStyle='rgba(0,0,0,.55)'; c.lineWidth=1.2; c.stroke(); c.fillStyle='rgba(255,255,255,.8)'; circ(c,51.5,52,1.4); }
   else if(lk==='banditB'){ c.fillStyle='#f2ece0'; circ(c,53,51,5); c.fillStyle='#2e2a2c'; circ(c,51,50,1.3); circ(c,55,50,1.3); }
 }
 // Egna ikoner för specialföremål
@@ -10632,7 +10818,7 @@ function renderBag(){
   const m=C.main, row=(k,v,cls='')=>`<span class="${cls}">${k}</span><b class="${cls}">${v}</b>`;
   const modeTxt = s.mode==='bow'?'Pilskott':s.mode==='whisper'?`Viskning (${fmtSv(s.manaCost)} mana)`:s.dual?`Två knivar (andra hand ${fmt1(s.oMin*OFF_MULT+s.statAtk*OFF_MULT)}–${fmt1(s.oMax*OFF_MULT+s.statAtk*OFF_MULT)})`:'Närstrid';
   $('#statList').innerHTML = row('Str'+(m==='str'?' ★':''),s.str,m==='str'?'main':'')+row('Int'+(m==='int'?' ★':''),s.int,m==='int'?'main':'')+row('Agi'+(m==='agi'?' ★':''),s.agi,m==='agi'?'main':'')
-    +row('Attack',`${fmt1(s.atkMin)}–${fmt1(s.atkMax)}`)+row('Armor',s.armor+' <span style="opacity:.6;font-size:.8em;font-weight:normal">(mot beröring)</span>')+row('Max HP',s.maxHp)+row('Max mana',s.maxMp>0?s.maxMp:'– (ingen mana)')
+    +row('Attack',`${fmt1(s.atkMin)}–${fmt1(s.atkMax)}`)+row('Armor',s.armor+' <span style="opacity:.6;font-size:.8em;font-weight:normal">(−'+(s.armorRed||0)+' % beröring)</span>')+row('Max HP',s.maxHp)+row('Max mana',s.maxMp>0?s.maxMp:'– (ingen mana)')
     +row('HP-reg',fmt1(s.hpReg)+'/s')+(s.maxMp>0?row('Mana-reg',fmt1(s.mpReg)+'/s'):'')+row('Attackhastighet',Math.round((s.aspd+rageAspd())*100)+'%')+row('Kritisk chans',fmtSv(Math.round(s.crit*10)/10)+'%','agi')+(s.cdmg?row('Kritisk skada',Math.round((CRIT_MULT*100)+s.cdmg)+'%'):'')+(s.xpPct?row('EXP från monster','+'+s.xpPct+'%'):'')+row('Undvikande',fmtSv(Math.round(s.dodge*10)/10)+'%','agi')+row('Kortare nedkylning',fmtSv(Math.round(s.cdr*10)/10)+'%','int')+row('Rörelse',Math.round(s.move*100)+'%')
     +(ch.cls==='hippie'?row('Räckvidd',Math.round(s.range*100)+'%'):'')+row('Basattack',modeTxt)
     +(s.book?row('📖 Monsterbok',`+${s.book} alla stats${s.bookAtk?`, +${s.bookAtk} attack`:''}`):'')
@@ -10687,8 +10873,8 @@ function renderBagDetail(){
 function soulPanelHtml(it){
   if(it.slot==='trinket') return '';
   const c=soulCost(it), have=consCount(c.type), gain=soulGain(it), tut=soulTut()&&it.slot==='vapen';
-  const RNG={sjal1:'Lv 1–5', sjal2:'Lv 6–15', sjal3:'Lv 16+'}, L={atkMin:'Min-attack', atkMax:'Max-attack', armor:'Armor', atk:'Attack', ...STATN};
-  const cards=['sjal1','sjal2','sjal3'].map(t=>`<div class="sp-c ${t===c.type?'cur':''}"><img src="${iconURL({base:t})}" alt=""><b>${consCount(t)}</b><span>${CONS[t].name}</span><small>${t===c.type?'⬅ används här':'för '+RNG[t]}</small></div>`).join('');
+  const RNG={sjal1:'Lv 1–5', sjal2:'Lv 6–15', sjal3:'Lv 16–30', sjal4:'Lv 31+'}, L={atkMin:'Min-attack', atkMax:'Max-attack', armor:'Armor', atk:'Attack', ...STATN};
+  const cards=['sjal1','sjal2','sjal3','sjal4'].map(t=>`<div class="sp-c ${t===c.type?'cur':''}"><img src="${iconURL({base:t})}" alt=""><b>${consCount(t)}</b><span>${CONS[t].name}</span><small>${t===c.type?'⬅ används här':'för '+RNG[t]}</small></div>`).join('');
   const add=Object.entries(it.soulAdd||{}).filter(([k,v])=>v>0);
   const bon=add.length ? add.map(([k,v])=>`<div class="sp-r"><span>${L[k]||k}</span><span>${(it[k]||0)-v} → <b>${it[k]||0}</b> <em>+${v}</em></span></div>`).join('') : `<div class="hintx">Inga bonusar än – ge föremålet en själ.</div>`;
   return `<div class="gp-soul"><div class="sp-h">🔮 Själar${it.soul?` · nivå <b>${it.soul}</b>`:''}</div>
@@ -11088,6 +11274,17 @@ const RECIPES = [
   {id:'c_pant5', prof:'craft', out:'crPantSkugga',  rar:'rare', mats:{banditprylar:14, drakfjall:10, smasten:12, fosfor:4}},
   {id:'c_boot5', prof:'craft', out:'crBootSkugga',  rar:'rare', mats:{banditprylar:12, drakfjall:10, smasten:10, fosfor:4}},
   {id:'c_cloak6',prof:'craft', out:'crCloakSol',    rar:'rare', mats:{solfro:12, kronblad:6, fjader:6}},
+  {id:'c_neck6', prof:'craft', out:'crHalsTar',     rar:'rare', mats:{draktar:5, drakfjall:14, fosfor:6, solstoft:8}, gold:800},
+  {id:'c_glov6', prof:'craft', out:'crGlovSol',     rar:'rare', mats:{solstoft:18, kronblad:10, fosfor:5}},
+  {id:'c_belt6', prof:'craft', out:'crBeltSol',     rar:'rare', mats:{solstoft:16, solfro:16, smasten:10}},
+  {id:'c_chest7',prof:'craft', out:'crChestKrok',   rar:'rare', mats:{krokfjall:24, krokland:8, solstoft:10}, gold:1200},
+  {id:'c_boot7', prof:'craft', out:'crBootKrok',    rar:'rare', mats:{krokfjall:20, giftkortel:8, banditprylar:10}, gold:1000},
+  {id:'c_hat7',  prof:'craft', out:'crHatKman',     rar:'rare', mats:{giftkortel:16, krokfjall:16, krokland:8}, gold:1200},
+  {id:'c_epic1', prof:'craft', out:'crEpicCloak',   rar:'epic', mats:{solstoft:30, kronblad:20, fjader:20, malmGuld:3, malmSilver:1}, gold:3000},
+  {id:'c_epic2', prof:'craft', out:'crEpicHat',     rar:'epic', mats:{krokfjall:30, drakfjall:20, smasten:20, malmTitan:3, malmSilver:1}, gold:3500},
+  {id:'c_epic3', prof:'craft', out:'crEpicChest',   rar:'epic', mats:{krokfjall:36, krokland:12, banditprylar:20, malmSilver:3, malmTitan:1}, gold:4000},
+  {id:'c_epic4', prof:'craft', outCls:{skog:'cryxa5',hippie:'crbage5',viskare:'crstav5',psykopat:'crkniv5',gata:'crnave5'}, rar:'epic', mats:{giftkortel:24, krokland:20, krokfjall:30, solstoft:20, malmTitan:3, malmGuld:2, malmSilver:2}, gold:6000},
+  {id:'c_wpn4',  prof:'craft', outCls:{skog:'cryxa4',hippie:'crbage4',viskare:'crstav4',psykopat:'crkniv4',gata:'crnave4'}, rar:'rare', mats:{giftkortel:14, krokland:12, krokfjall:18, solstoft:8}, gold:2000},
   // Potionär
   {id:'a_hp1',   prof:'alch', out:'hpPot',    n:5, mats:{bar:3}},
   {id:'a_mp1',   prof:'alch', out:'mpPot',    n:5, mats:{mossa:3}},
@@ -11150,7 +11347,7 @@ function renderCraft(){
   const r=RECIPE[G.ui.craftSel], out=recOut(r), gear=!!BASES[out];
   h+=`<div class="rowb" style="justify-content:flex-start"><img class="cbig" src="${iconURL(gear?{base:out,rarity:r.rar}:{base:out})}" alt=""><div>`;
   if(gear){ const it=makeItem(out,r.rar), B=BASES[out];
-    h+=`<div style="font-weight:900;font-size:15px;color:${RAR[r.rar].color}">${B.name}</div><div class="chint">${RAR[r.rar].name} · ${slotLabel({slot:B.slot})} · Kräver level ${B.req}</div></div></div><div class="pstat" style="margin-top:6px">${itemStatsHtml(it)}</div>`; }
+    h+=`<div style="font-weight:900;font-size:15px;color:${RAR[r.rar].color}">${B.name}</div><div class="chint">${RAR[r.rar].name} · ${slotLabel({slot:B.slot, wtype:B.wtype})} · Kräver level ${B.req}</div></div></div><div class="pstat" style="margin-top:6px">${itemStatsHtml(it)}</div>`; }
   else { const c=CONS[out]; h+=`<div style="font-weight:900;font-size:15px">${c.name}${r.n>1?` <small style="color:var(--muted)">× ${r.n}</small>`:''}</div><div class="chint">${c.bomb?'Bomb':c.buff?'Elixir · 30 minuter':c.cbt?'Stridsdryck · 20 s · 2 min nedkylning':'Dryck'}</div></div></div><div class="chint" style="margin-top:6px">${c.desc}</div>`; }
   h+=`<div style="margin:8px 0 4px;font-weight:800">Material</div>`;
   for(const [m,n] of Object.entries(r.mats)){ const have=consCount(m); h+=`<div class="cmat ${have<n?'miss':''}"><img src="${iconURL({base:m})}" alt=""><span>${CONS[m].name}</span><b>${have} / ${n}</b></div>`; }
@@ -11176,7 +11373,7 @@ $('#craftBody').addEventListener('click',e=>{
    den första själen (minst +1 per stat). Själtyp efter föremålets level (som monstren): Lv 1–5 liten, 6–15 mellan, 16+ stor.
    Antal själar = baskostnad × nivå (Common 1, Uncommon 2, Rare 3 …). Chans = 0,9^(nivå−1). Ingen övre gräns. */
 const SOUL_BASE = {common:1, uncommon:2, rare:3, epic:4, legendary:5};
-const soulType = it => it.req<=5 ? 'sjal1' : it.req<=15 ? 'sjal2' : 'sjal3';
+const soulType = it => it.req<=5 ? 'sjal1' : it.req<=15 ? 'sjal2' : it.req<=30 ? 'sjal3' : 'sjal4';   // level 31+ kräver gigantisk själ
 function soulGain(it){   // vad nästa själsnivå lägger till (samma uträkning som soulUp)
   const L={atkMin:'min-attack', atkMax:'max-attack', armor:'armor', atk:'attack', ...STATN}, out=[];
   for(const k of SOUL_KEYS(it)){ const b0=it.sbase?(it.sbase[k]||0):(it[k]||0); if(b0>0) out.push(`+${Math.max(1,Math.round(b0*.1))} ${L[k]||k}`); }
@@ -11221,7 +11418,7 @@ function soulUp(uid){
   if(f.eq) recalc();
   markDirty(true); refreshOpen();
 }
-const SOUL_MERGE = {sjal1:10, sjal2:30};   // guld per ny själ när man slår ihop uppåt (att dela neråt är gratis)
+const SOUL_MERGE = {sjal1:10, sjal2:30, sjal3:90};   // guld per ny själ när man slår ihop uppåt (att dela neråt är gratis)
 function splitSoul(base){
   const c=CONS[base], ch=G.ch; if(!c || !c.down || !consCount(base)) return;
   takeN(base,1); const got=addStack(c.down,3);
@@ -11564,7 +11761,7 @@ const QUESTS = {
     text:'En sista sak innan du ger dig vidare: jaktmarken måste hållas i schack. Gör det här, så smider jag ett riktigt vapen åt dig – ett som håller hela vägen till vargarna.',
     goals:{blabar:20, mossa:12}, exp:12, gold:200, classWpn:5, cons:[['hpPot',4]]},
   bar5:{npc:'berit', name:'Ett vassare vapen', prev:'bar4',
-    text:'Guldet jag gav dig räcker till två vapenscrolls. Öppna butiken (B) och köp 2 "Scroll: Vapenskada +2". Öppna sedan väskan (I) och dra scrollen till ditt vapen. Oroa dig inte – just de här två lyckas garanterat!',
+    text:'Guldet jag gav dig räcker till två vapenscrolls. Öppna butiken (B) och köp 2 "Scroll: Vapenskada +1". Öppna sedan väskan (I) och dra scrollen till ditt vapen. Oroa dig inte – just de här två lyckas garanterat!',
     goals:{buy_scrAtk:2, scroll_wpn:2}, exp:15, cons:[['hpPot',3]]},
   // Örtkvinnan Vera (Jaktmarken II) – lär ut Potionär steg för steg
   pot1:{npc:'vera', name:'Örter och bär', lvl:4,
@@ -12320,7 +12517,7 @@ function renderQuest(){
   h+=`<div style="font-size:17px;font-weight:900">${Q.name}</div><div style="color:var(--muted);font-size:12px;margin-bottom:6px">${MAPS[npc.map].name}${Q.lvl>1?` · kräver level ${Q.lvl}`:''}</div>`;
   if(st==='locked' && Q.lvl && G.ch.level<Q.lvl) h+=`<div class="qlow">🔒 Kräver level ${Q.lvl} – du är level ${G.ch.level}.</div>`;
   h+=`<div class="qshort">“${qShort(id)}”</div>`;
-  if(Q.info) h+=`<div class="qinfo">${Q.info.replace(/SJ([123])/g,(_,n)=>iconURL({base:'sjal'+n}))}</div>`;
+  if(Q.info) h+=`<div class="qinfo">${Q.info.replace(/SJ([1234])/g,(_,n)=>iconURL({base:'sjal'+n}))}</div>`;
   if(Q.how) h+=`<div class="qhow"><b>💡 Så gör du</b><ol>${Q.how.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
   const rewards=[...(Q.pick?[`<b>välj en av</b> ${Q.pick.map(pickName).join(' / ')}`]:[]), ...(Q.choose?[`valfritt vapen (${Q.choose.map(b=>BASES[b].name).join(' / ')}, <span style="color:${RAR[Q.rarity].color}">${RAR[Q.rarity].name}</span>)`]:[]), ...questGive(Q).map(([b,r])=>{ const B=BASES[b]; return `<img src="${iconURL({base:b,rarity:r})}" alt="" style="width:22px;height:22px;vertical-align:middle;margin:0 2px"><span style="color:${RAR[r].color}">${B.name}</span>${B.fixed?` (${[...(Object.values(B.fixed).some(v=>v)?[fixedTxt(B.fixed)]:[]), ...(B.atk&&B.slot!=='vapen'?[`+${B.atk} attack`]:[]), ...(B.cdmg?[`+${B.cdmg}% kritisk skada`]:[]), ...(B.dodge?[`+${B.dodge}% undvikande`]:[])].join(', ')})`:B.slot==='vapen'?` (${WTYPE[B.wtype]}, attack ${B.atk[0]}–${B.atk[1]})`:''}`; }),
     ...(Q.cons||[]).map(([b,n])=>`<img src="${iconURL({base:b})}" alt="" style="width:22px;height:22px;vertical-align:middle;margin:0 2px">${n} ${CONS[b].name}`), ...(Q.gold?[`🪙 ${Q.gold} guld`]:[]), ...(Q.ability==='roll'?['<b style="color:#9fe0ff">🤸 Ny förmåga: Kullerbytta</b>']:[]), `${Q.exp} EXP`];
@@ -12470,15 +12667,16 @@ function mobDropList(t){
   if(d.arena) return ARENA_DROPS[t].map(([n,p,it])=>{ const [b,r]=(it||'').split(':'); return {ic: it?iconURL({base:b,rarity:r}) : n.includes('Silver')?ci('silvernyckel') : ci(n.includes('Mellan')?'sjal2':'sjal3'), it:it?[b,r]:null, col:it?RAR[r].color:null, name:n, info:`${p}%`}; });
   if(d.mat) L.push({ic:ci(d.mat), name:CONS[d.mat].name, info:`Material · ${pct(d.matP*100)}%`});
   for(const [m,p] of d.extra||[]) L.push({ic:ci(m), name:CONS[m].name, col:CONS[m].qitem?'#ffd25a':null, info:`${CONS[m].qitem?'Uppdragsföremål':CONS[m].kind==='scroll'?'Scroll':'Material'} · ${pct(p*100)}%`});
-  const [sj,sp] = d.lvl<=5 ? ['sjal1',.2] : d.lvl<=15 ? ['sjal2',.1] : ['sjal3',.05];
+  const [sj,sp] = d.lvl<=5 ? ['sjal1',.2] : d.lvl<=15 ? ['sjal2',.1] : d.lvl<=30 ? ['sjal3',.05] : ['sjal4',.03];
   L.push({ic:ci(sj), name:CONS[sj].name, info:`Själ · ${pct(sp*100)}%`});
-  const per=d.pool.length?d.drop*100/d.pool.length:0;
+  const per=d.pool.length?d.drop*hiDropF(d)*100/d.pool.length:0;
   for(const id of d.pool) L.push({ic:gi(id), name:BASES[id].name, info:`Lv ${BASES[id].req} · ${pct(per)}%`});
-  if(d.stoneWpn) L.push({ic:gi('stYxa'), it:['stYxa','rare'], name:'Stenvapen för din klass', info:`Lv ${BASES.stYxa.req} · upp till <b style="color:${RAR.rare.color}">Rare</b> · ${pct(d.drop*100)}%`});
+  if(d.stoneWpn) L.push({ic:gi('stYxa'), it:['stYxa','rare'], name:'Stenvapen för din klass', info:`Lv ${BASES.stYxa.req} · upp till <b style="color:${RAR.rare.color}">Rare</b> · ${pct(d.drop*hiDropF(d)*100)}%`});
   for(const [b,p,r] of d.loot||[]) L.push({ic:iconURL({base:b,rarity:r}), it:[b,r], name:BASES[b].name, col:RAR[r].color, info:`${RAR[r].name} · ${pct(p*100)}%`});
+  if(oreMob(t)) L.push({ic:ci('malmTitan'), name:'Malm (guld, silver eller titan)', col:RAR.epic.color, info:`Material · ${pct(ORE_P*100)}%`});
   if(d.ring) L.push({ic:iconURL({base:d.ring,rarity:'epic'}), it:[d.ring,'epic'], name:BASES[d.ring].name, col:RAR.epic.color, info:`Epic · ${pct(d.ringP*100)}%`});
   if(d.apeLoot) L.push({ic:gi(STONE_GEAR[0]), it:[STONE_GEAR[0],'rare'], name:'Stenutrustning (Lv 18)', col:RAR.uncommon.color, info:`alltid · minst Uncommon (10% Rare, 3% Epic)`});
-  L.push({ic:ci('scrStr'), name:'Scroll (slumpad stat)', info: d.lvl>=16 ? '+1 1,2% · +2 0,6% · +3 0,3% · +4 0,08%' : d.lvl>=7 ? '+1 1,5% · +2 0,5% · +3 0,15%' : '+1 1,5% · +2 0,2%'});
+  L.push({ic:ci('scrStr2'), name:'Scroll (slumpad stat)', info: scrDropTiers(d.lvl).map(([suf,p])=>`${SCR_DROP_TXT[suf]} ${pct(p*100)}%`).join(' · ')});
   L.push({ic:ci('silvernyckel'), name:CONS.silvernyckel.name, col:'#dfe7f2', info:'Öppnar arenan · 0,1%'});
   L.push({ic:ci('hpPot'), name:CONS.hpPot.name, info:`${d.lvl>=7?3:5}%`});
   if(d.lvl>=7) L.push({ic:ci('hpPot2'), name:CONS.hpPot2.name, info:'3%'});
@@ -12509,9 +12707,9 @@ function renderBook(){
       <div class="bk">Dödade: <b>${k}</b>${next?` / ${next}`:' (max)'}</div><div class="bprog"><i style="width:${Math.min(100,prog*100)}%"></i></div>
       ${BS!==BOOK_LVLS?`<div class="bk" style="color:#ffcf6a">Sällsynt: nivåer vid ${BS.join(' / ')} dödade</div>`:''}<div class="bk">Level <b>${d.lvl}</b> · EXP-bonus: <b>+${lv*5}%</b> · Finns i: ${MAPS[d.map].name}</div>`;
     if(lv){
-      const per=d.pool.length?d.drop*100/d.pool.length:0;
+      const per=d.pool.length?d.drop*hiDropF(d)*100/d.pool.length:0;
       h+=`<div class="binfo"><div>❤️ HP <b>${d.hp}</b> · ⭐ EXP <b>${d.exp}</b> · 🪙 Guld <b>${d.gold}</b></div><div>💥 Skada vid beröring: <b>${d.touch}</b></div>${d.boss?'':`<div style="color:#dfe7f2">✦ Som silvermonster: <b>${SILV_INFO[SILV_AB(d.lvl)][0]}</b> – ${SILV_INFO[SILV_AB(d.lvl)][1]}.</div>`}
-        <div style="margin-top:4px"><b>Drops</b>${d.pool.length?` (utrustning ${pct(d.drop*100)}% chans totalt${d.maxRar?`, upp till <span style="color:${RAR[d.maxRar].color}">${RAR[d.maxRar].name}</span>`:''})`:''}:</div>
+        <div style="margin-top:4px"><b>Drops</b>${d.pool.length?` (utrustning ${pct(d.drop*hiDropF(d)*100)}% chans totalt${d.lvl>=HI_DROP_LVL?', aldrig Common':''}${d.maxRar?`, upp till <span style="color:${RAR[d.maxRar].color}">${RAR[d.maxRar].name}</span>`:''})`:''}:</div>
         ${mobDropList(t).map(x=>`<div class="bdrop ${x.it?'bkit':''}" ${x.it?`data-bkitem="${x.it.join(':')}"`:''}><img src="${x.ic}" alt=""> <span style="color:${x.col||'inherit'};float:none">${x.name}${x.it?' 🔍':''}</span> <span>${x.info}</span></div>`).join('')}
         <div class="bdrop">🪙 ${d.gold} guld <span>100%</span></div>
         ${sk?`<div style="color:#9fb1cb;font-size:11.5px">Skattjägare ger dig +${sk}% större dropchans.</div>`:''}</div>`;
