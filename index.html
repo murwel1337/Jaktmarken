@@ -929,6 +929,7 @@ const TRINK = {
   bandpung:    {name:'Bandithövdingens pung', req:19, rar:'epic', d:'Ficktjuv: 15 % chans vid varje träff att sno lite guld från fienden. Hjälper inte i strid.', mobs:['banditboss']},
   brandtunga:  {name:'Eldtungans tunga',      req:20, rar:'epic', d:'Var 4:e basattack sprutar en liten eldstråle framåt – 80 % av din basattack till alla fiender i lågan.', mobs:[]},
 };
+TRINK.spridflaska = {name:'Spridflaskan', req:8, rar:'rare', use:true, cd:60, d:'Använd: ta en klunk – du gör 30 % mer skada i 15 sekunder.', mobs:[]};   // belöning från Berit (whiskyleveransen)
 TRINK.hoppgroda = {name:'Hoppgrodan', req:22, rar:'epic', d:'Anfaller du medan du är i luften når basattacken 20 % längre och har +10 % kritisk chans.', mobs:[]};   // belöning från Myra (Hoppbanan)
 for(const id in TRINK) BASES['tr_'+id] = {id:'tr_'+id, slot:'trinket', name:TRINK[id].name, req:TRINK[id].req, trk:id};
 BASES.tr_hoppgroda.move = 10;   // +10 % rörelsehastighet
@@ -1567,8 +1568,8 @@ const RARE_CHANCE = 0.01;
 const RARE_DEFS = {};
 for(const [k,b] of Object.entries(MOBS)) RARE_DEFS[k] = {...b, name:'Silver'+b.name.toLowerCase(), hp:b.hp*5, touch:b.touch*5, exp:b.exp*4.5, w:b.w*2, h:b.h*2, rare:true};
 const mobDef = (type, rare) => rare ? RARE_DEFS[type] : MOBS[type];
-/* Monsterbok: nivå vid 10/100/300/1000 dödade, +5% EXP per nivå, 1 poäng per nivå */
-const BOOK_LVLS = [10,100,300,1000];
+/* Monsterbok: nivå vid 10/100/300/1000/3000/10000 dödade, +5% EXP per nivå, 1 poäng per nivå */
+const BOOK_LVLS = [10,100,300,1000,3000,10000];
 const BOOK_TIERS = [[2,1],[6,2],[10,3],[15,4]];   // [poäng, +alla basstats]; från nivå 4: +5 poäng per nivå (byggs ut nedan när MOB_ORDER finns)
 const bookSteps = t => (MOBS[t]&&MOBS[t].book) || BOOK_LVLS;   // sällsynta monster kräver färre per nivå
 const bookLvl = (k,t) => bookSteps(t).filter(x=>k>=x).length;
@@ -3141,7 +3142,7 @@ function hurtPlayer(dmg, dir, o={}){
     G.fx.push({type:'text',x:p.x,y:p.y-p.h-16,text:'🔔 Puff! Borta.',color:'#e8d8ff',t:0,dur:1,size:14}); for(let i=0;i<14;i++) particle(p.x+rand(-14,14),p.y-rand(5,60),pick(['#e8d8ff','#fff','#c8b0ff']),rand(-50,50),rand(-60,0),.6,3,0); return false; }
   let real = o.raw ? dmg : dmg*(o.melee?100/(100+(s.armorEff??s.armor)):1)*(1-elixV('def')/100)*(1-tv('s_bark')/100)*(o.melee?1-tv('g_kake')/100:1)*(1-cbtV('def')/100)*(T.drT>0?.7:1)*(T.big>0?.6:1)*(trk()==='rotfaste'&&T.still>=.5?.8:1);   // Järnkäke · Barkhudsbrygd · Hundvisslan   /* armor minskar BARA beröringsskada (o.melee), inte monstrens förmågor, projektiler, gift eller taggbuskar */
   if(T.sh && T.sh.v>0 && T.sh.t>0){ const ab=Math.min(T.sh.v, real); T.sh.v-=ab; real-=ab; addNum(p.x+14, p.y-p.h-14, ab, 'dmg'); if(T.sh.v<=0.01){ T.sh=null; G.fx.push({type:'text',x:p.x,y:p.y-p.h-30,text:'Skölden brast!',color:'#cfe0ff',t:0,dur:.9,size:13}); } if(real<=0.001){ if(!o.noKb) p.inv=Math.max(p.inv,HURT_INV*.5); return true; } }   // sköld tar skadan först
-  G.ch.hp -= real; SFX.hurt(); if(real>0) solNoHitReset();
+  G.ch.hp -= real; SFX.hurt(); if(real>0){ solNoHitReset(); whiskyHit(); }
   if(o.melee && o.src && o.src.d && o.src.d.pois && real>0 && Math.random()<KROK_POIS.chance) poisonPlayer(KROK_POIS.dps, KROK_POIS.t, '🐊 Krokodilgift!');   /* krokodilens bett */
   addNum(p.x, p.y-p.h-6, real, 'hurt');
   if(trk()==='bjornhjarta' && G.ch.hp>0 && G.ch.hp<s.maxHp*.3 && G.time>=(T.bhCd||0)){ T.bhCd=G.time+60; T.sh={v:s.maxHp*.3, t:8, max:8}; G.fx.push({type:'text',x:p.x,y:p.y-p.h-34,text:'🐻 Björnhjärta!',color:'#ffb0a0',t:0,dur:1.2,size:14}); }
@@ -3177,6 +3178,7 @@ function trHit(m, dmg, o){   // skademodifierare på dina egna träffar
     if(sp==='gift' && o.basic && Math.random()<KROK_POIS.chance) krokPoison(m);
   }
   if((T.kors||0)>G.time) k*=1.2;   // Korsfararen: +20 % skada
+  if(T.sprit>0) k*=1.3;   // Spridflaskan: +30 % skada
   return k===1 ? dmg : Math.max(1, Math.round(dmg*k));
 }
 /* ---------- Vapnens egenheter (Banditernas bandit och krokodilerna) ---------- */
@@ -3288,6 +3290,7 @@ function trTick(dt){
   if(T.vt && T.vt.t>0) T.vt.t-=dt;
   if(T.haste>0) T.haste-=dt;
   if(T.big>0) T.big-=dt;
+  if(T.sprit>0) T.sprit-=dt;
   if(T.stompT>0) T.stompT-=dt;
   if(p.onGround) T.stompN=0;
   if(id==='rotfaste'){ const was=T.still>=.5; if(p.onGround && Math.abs(p.vx)<5 && !p.climb) T.still=(T.still||0)+dt; else T.still=0;
@@ -3327,6 +3330,8 @@ function useTrinket(){
     G.fx.push({type:'quake', x:p.x, y:p.y, t:0, dur:.5, r:R2, c:'#b8b0a0'}); netFx('quake', p.x, p.y); G.shakeT=.3; G.shakeMag=6; SFX.boom&&SFX.boom();
     for(let i=0;i<26;i++) particle(p.x+rand(-R2,R2)*.6, p.y-2, pick(['#8a847a','#c8c0b0','#5a564e']), rand(-120,120), rand(-320,-120), .7, rand(2.5,5), 900);
     G.fx.push({type:'text',x:p.x,y:p.y-p.h-24,text:'👊 Stenpappans näve!',color:'#e8e0d0',t:0,dur:1,size:14}); }
+  else if(id==='spridflaska'){ S.sprit=15; SFX.pot(); G.fx.push({type:'text',x:p.x,y:p.y-p.h-24,text:'🥃 Skål!',color:'#e8b05a',t:0,dur:1,size:15});
+    for(let i=0;i<14;i++) particle(p.x+p.face*8+rand(-6,6),p.y-50,pick(['#e8a040','#ffd890','#c87a20']),rand(-60,60),rand(-120,-30),.6,rand(2,3.5),300); }
   else if(id==='draktand'){ breathCone(3, 280, true);
     G.fx.push({type:'text',x:p.x,y:p.y-p.h-24,text:'🐉 Drakeld!',color:'#ff9a5a',t:0,dur:1,size:14}); }
   p.cds.trinket=T.cd; p.cdMax=p.cdMax||{}; p.cdMax.trinket=T.cd;
@@ -3401,10 +3406,15 @@ function inFrontMonsters(range, maxN){
   return res.slice(0,maxN).map(a=>a[1]);
 }
 const HIPPIE_UP = 125;   // hippiens pilar når 125 px uppåt (t.ex. från sidoplattformarna upp till toppen i Hidden Bandit lair)
-function rangedTarget(range, down=72, up=72){
+/* Skada som redan är på väg mot ett monster (pilar och bomber i luften som siktar på det). Räcker den för att döda det
+   räknas monstret som "dömt", och nästa pil/bomb väljer ett annat mål. */
+function inboundDmg(m){ let n=0; for(const pr of G.projs) if(pr.target===m && !pr.done && (pr.type==='arrow'||pr.type==='bomb')) n+=pr.dmg||0; for(const q of G.bombQ||[]) if(q.tgt===m) n+=q.dmg||0; return n; }
+const doomed = m => inboundDmg(m) >= m.hp;
+function rangedTarget(range, down=72, up=72, avoidDoomed){
   const p=G.p; let best=null, bd=1e9; const py=p.y-30;
   for(const m of G.monsters){
     if(m.dead || m.spawnT>0 || m.pend) continue;
+    if(avoidDoomed && doomed(m)) continue;
     const dx=(m.x-p.x)*p.face; if(dx<-10 || dx>range) continue;
     const dy=aimY(m,py)-py; if(dy>down || dy<-up) continue;
     if(dx<bd){ bd=dx; best=m; }
@@ -3449,12 +3459,12 @@ function basicAttack(){
   const p=G.p, s=G.stats; tutDone('atk');
   if(s.mode==='bow'){
     startAtkAnim('shoot'); SFX.bow();
-    const range = BOW_RANGE*s.range, t = rangedTarget(range, 115, HIPPIE_UP);   // hippie når lite längre nedåt och uppåt
+    const range = BOW_RANGE*s.range, t = rangedTarget(range, 115, HIPPIE_UP, true) || rangedTarget(range, 115, HIPPIE_UP);   // hippie når lite längre nedåt och uppåt · hoppar över mål som redan kommer att dö
     let dmg=rollAtk(), wfi=false;
     if(p.wfi>0 && rank('n_wait')){ p.wfi--; wfi=true; dmg=Math.round(dmg*(1+tv('n_wait')/100)); G.fx.push({type:'text', x:p.x, y:p.y-p.h-34, text:'⏳ Wait for it!', color:'#ffd23f', t:0, dur:.8, size:13}); }   // Wait for it
     G.projs.push({type:'arrow', x:p.x+p.face*18, y:p.y-33, vx:p.face*900, vy:0, speed:900, homing:1, target:t, dmg, dist:0, maxDist:t?99999:range, life:1.6, hit:new Set(), canBounce:true, chain:0, wfi, critAdd:HIT_AIR?10:0});
     netShot(G.projs[G.projs.length-1]);
-    if(rank('b_extra') && Math.random()*100<tv('b_extra')) fireBomb(t, range, true);   // Extra smällare
+    if(rank('b_extra') && Math.random()*100<tv('b_extra')) (G.bombQ=G.bombQ||[]).push({t:EXTRA_BOMB_DELAY, range});   // Extra smällare: skjuts en kort stund efter pilen, med egen animation
   } else if(s.mode==='whisper' && G.ch.mp>=s.manaCost){
     G.ch.mp -= s.manaCost; startAtkAnim('cast'); SFX.cast();
     const t = whisperTarget();
@@ -3663,8 +3673,8 @@ const ABIL_USE = {
     netFx('roll', p.x, p.y);
   },
   bombpil(){
-    const p=G.p, s=G.stats; startSkillAnim('shoot');
-    const range=BOW_RANGE*s.range, t=rangedTarget(range,115,HIPPIE_UP);
+    const p=G.p, s=G.stats; startSkillAnim('bshoot');
+    const range=BOW_RANGE*s.range, t=rangedTarget(range,115,HIPPIE_UP,true)||rangedTarget(range,115,HIPPIE_UP);
     fireBomb(t, range);
   },
   flower(){ const p=G.p, d=4+tv('h_blomma'); p.buffT=d; p.buffMax=d; recalc(); for(let i=0;i<22;i++) fxPetal(p,true); log(`🌸 Flower power! +100% attackhastighet i ${d} sekunder.`,'#ffb3de'); },
@@ -4754,10 +4764,26 @@ function bounceArrow(from, count, dmg, hitSet){
   const pr={type:'arrow', bounce:true, x:from.x, y:from.y-from.d.h/2, vx:0, vy:0, speed:760, homing:1, target:t, dmg, dist:0, maxDist:99999, life:1.2, hit:hitSet, canBounce:false, chain:count-1};
   G.projs.push(pr); netShot(pr);
 }
+const EXTRA_BOMB_DELAY = .22;   // Extra smällare: sekunder efter basattacken
 function fireBomb(t, range, extra){   // Bombpil (även från Extra smällare)
-  const p=G.p, pr={type:'bomb', x:p.x+p.face*18, y:p.y-(extra?40:33), vx:p.face*820, vy:extra?-30:0, speed:820, homing:1, target:t, dmg:Math.round(rollAtk()*BOMB_MULT), r:BOMB_R*(1+tv('h_radie')/100), dist:0, maxDist:t?99999:range, life:1.6, hit:new Set()};
+  const p=G.p; bombFlash(p, extra);
+  const pr={type:'bomb', x:p.x+p.face*18, y:p.y-(extra?40:33), vx:p.face*820, vy:extra?-30:0, speed:820, homing:1, target:t, dmg:Math.round(rollAtk()*BOMB_MULT), r:BOMB_R*(1+tv('h_radie')/100), dist:0, maxDist:t?99999:range, life:1.6, hit:new Set()};
   G.projs.push(pr); netShot(pr);
   if(extra){ SFX.skill&&SFX.skill('bombpil'); G.fx.push({type:'text', x:p.x, y:p.y-p.h-46, text:'🎆 Extra smällare!', color:'#ffb45a', t:0, dur:.8, size:12}); }
+}
+function bombFlash(p, extra){   // unik effekt när en bombpil skjuts: gnistor och rök från bågen
+  const x=p.x+p.face*24, y=p.y-(extra?46:38);
+  for(let i=0;i<(extra?16:12);i++) particle(x, y, pick(['#ffd23f','#ff7a1a','#fff3b0','#ff4a1a']), p.face*rand(60,260), rand(-160,40), rand(.25,.5), rand(2,3.6), 300);
+  for(let i=0;i<5;i++) particle(x-p.face*8, y, 'rgba(120,110,100,.55)', p.face*rand(-20,30), rand(-40,-10), .7, rand(4,7), -30);
+  G.fx.push({type:'text', x, y:y-6, text:'✦', color:'#ffd23f', t:0, dur:.25, size:22});
+}
+function updateBombQ(dt){   // Extra smällare: väntande bombpilar
+  const Q=G.bombQ; if(!Q || !Q.length) return; const p=G.p;
+  if(!p || p.dead || G.ch.cls!=='hippie'){ Q.length=0; return; }
+  for(let i=Q.length-1;i>=0;i--){ const q=Q[i]; if(q.tgt!==undefined) continue; q.t-=dt; if(q.t>0) continue; Q.splice(i,1);
+    const t=rangedTarget(q.range, 115, HIPPIE_UP, true);   // bara ett mål som inte redan kommer att dö
+    if(!t) continue;   // inget levande mål kvar inom räckhåll: bomben sparas inte och skjuts inte ut i tomma intet
+    startSkillAnim('bshoot'); fireBomb(t, q.range, true); }
 }
 function groundAt(x,y){ const pl=platBelow(x,y-6); return pl ? yAt(pl,x) : y; }
 function addFire(x,y,r,per,cos){   // Brinnande mark (Boomer)
@@ -4765,7 +4791,7 @@ function addFire(x,y,r,per,cos){   // Brinnande mark (Boomer)
   if(!cos) netFx('bfire', x, gy);
 }
 function updateHippie(dt){
-  const p=G.p;
+  const p=G.p; updateBombQ(dt);
   if(p && G.ch && G.ch.cls==='hippie' && !p.dead){   // Wait for it: laddar upp en pil var 5:e sekund
     const mx=rank('n_wait'); if(mx){ if((p.wfi||0)<mx){ p.wfiT=(p.wfiT||0)+dt; if(p.wfiT>=WFI_T){ p.wfiT=0; p.wfi=(p.wfi||0)+1; sparks(p.x, p.y-60, '#ffd23f', 6); } } else p.wfiT=0; } else p.wfi=0;
   }
@@ -6597,6 +6623,11 @@ const ANIM = {
     {t:.12,a:4.6,b:.4,ba:2.3,bb:-.6,l:-.1,s:-1.5,w:.95},
     {t:.32,a:1.35,b:-.05,ba:3.95,bb:-.2,l:.17,s:4.5,w:1.57},
     {t:.72,a:1.5,b:-.12,ba:3.85,bb:-.25,l:.13,s:4.5,w:1.5}],
+  bshoot:[ // bombpil: luta bakåt, bågen snett uppåt, extra lång spänning och kraftig rekyl
+    {t:.08,a:1.95,b:0,ba:1.8,bb:-2.3,l:-.14,s:0,w:-.35,d:1.25},
+    {t:.18,a:1.98,b:0,ba:1.75,bb:-2.45,l:-.18,s:0,w:-.38,d:1.4},
+    {t:.26,a:2.05,b:0,ba:2.95,bb:-.3,l:-.24,s:-2.6,w:-.42,d:0},
+    {t:.72,a:1.7,b:0,ba:2.7,bb:-.5,l:-.06,s:-1,w:-.1,d:0}],
   shoot:[ // spänn bågen, släpp, rekyl
     {t:.07,a:1.62,b:0,ba:1.45,bb:-2.05,l:-.05,s:0,w:-.05,d:1},
     {t:.13,a:1.62,b:0,ba:1.45,bb:-2.2,l:-.06,s:0,w:-.05,d:1.1},
@@ -6633,6 +6664,7 @@ function poseOf(o){
   if(o.pose==='swing') name=wt==='nave' ? ((o.av||0)%2?'cross':'jab') : (o.av||0)%2?(dual?'offstab':'swing1'):'swing0';
   else if(o.pose==='butt') name='butt';
   else if(o.pose==='shoot') name='shoot';
+  else if(o.pose==='bshoot') name=wt==='bage'?'bshoot':'shoot';
   else if(o.pose==='cast') name='cast';
   const P = name && name!=='offstab' ? animAt(name,rest,k) : {...rest};
   if(name==='offstab'){ const q=Math.sin(Math.min(1,k/.7)*Math.PI); P.ba=rest.ba+(1.95-rest.ba)*q; P.bb=.15*q; P.l=(rest.l||0)+.16*q; P.a=rest.a-.9*q; P.b=rest.b+.5*q; P.off=q; name=null; }   // andra handen hugger
@@ -7144,7 +7176,7 @@ function drawChar(c,o){
       c.restore();
     }
   }
-  if(w && w.wtype!=='nave'){ c.save(); c.translate(hand.x,hand.y); c.rotate(w.wtype==='bage'&&P.name!=='shoot'?wA:w.wtype==='bage'?P.w:wA); drawWeapon(c,w,P.d||0,P.g||0);
+  if(w && w.wtype!=='nave'){ c.save(); c.translate(hand.x,hand.y); c.rotate(w.wtype==='bage'&&P.name!=='shoot'&&P.name!=='bshoot'?wA:w.wtype==='bage'?P.w:wA); drawWeapon(c,w,P.d||0,P.g||0);
     if((w.req||0)>=12){ const tw=.6+.4*Math.sin(G.time*5); goldGlint(c,w.wtype==='bage'?-6:w.wtype==='stav'?0:14,w.wtype==='bage'?-29:w.wtype==='stav'?-56:-48,4.5*tw); } c.restore(); }
   const fh=armP(c,sh.x,sh.y,P.a,P.b,L,slCol,skinC,glove,robe);
   if(w && w.wtype==='nave'){ c.save(); c.translate(fh.x,fh.y); c.rotate(fh.a); drawFist(c,w,false);
@@ -8374,6 +8406,7 @@ function drawPerson(c,t,L){
   if(it==='binoc'){ for(const d of [-4,4]){ part(c,()=>{ rr(c,d-3,-46,6,9,2); },'#2a2a2a','#000',{lw:1.2}); } }
   if(it==='shield'){ part(c,()=>{ c.beginPath(); c.moveTo(-28,-46); c.lineTo(-8,-46); c.lineTo(-8,-28); c.quadraticCurveTo(-18,-14,-28,-28); c.closePath(); },'#a83a2a','#3a0a04',{box:[-28,-46,20,32],hi:.3}); c.fillStyle='#e8c25a'; c.beginPath(); c.arc(-18,-34,3.5,0,TAU); c.fill(); }
   if(it==='scroll'){ part(c,()=>{ rr(c,hx-10,hy-4,16,6,3); },'#f0e2c0','#6a5030',{lw:1.2}); }
+  if(it==='mug'){ part(c,()=>{ rr(c,hx-6,hy-10,12,14,3); },'#d8a040','#5a3a10',{lw:1.4}); c.fillStyle='#fff8e0'; ell(c,hx,hy-10,6.5,2.8); c.fill(); c.strokeStyle='#5a3a10'; c.lineWidth=2; c.beginPath(); c.arc(hx+7,hy-3,4,-1.4,1.4); c.stroke(); }   // ölsejdel (Krögaren Knut)
   c.save(); c.translate(0,-74);
   const H=L.hair||'#5a3a1a', hs=L.hs||'short';
   if(hs==='long') part(c,()=>{ c.beginPath(); c.moveTo(-23,-6); c.bezierCurveTo(-27,10,-26,20,-20,24); c.quadraticCurveTo(-12,20,-10,14); c.lineTo(10,14); c.quadraticCurveTo(12,20,20,24); c.bezierCurveTo(26,20,27,10,23,-6); c.closePath(); },H,'#2a1608',{box:[-27,-8,54,34]});
@@ -9141,6 +9174,7 @@ function krokolocoN(c,t,o){
   c.fillStyle='#3e9a2a'; c.strokeStyle='#10300c'; c.lineWidth=1.8; c.beginPath(); c.ellipse(0,0,7,9,0,0,TAU); c.fill(); c.stroke(); c.fillStyle='#8a6a40'; c.fillRect(-2.5,-14,5,7); c.strokeRect(-2.5,-14,5,7);
   c.fillStyle='rgba(220,255,180,.7)'; c.beginPath(); c.ellipse(-2.5,-2,2,4,0,0,TAU); c.fill(); c.fillStyle='#fff'; c.font='bold 8px system-ui'; c.textAlign='center'; c.fillText('☠',0,5); c.restore();
 }
+LOOKS.knut={top:'#f0e8d8',vest:'#6a3a2a',apron:'#e8dcc0',pants:'#3a2a20',shoe:'#2a1a10',hair:'#7a4a2a',hs:'short',beard:'#7a4a2a',item:'mug',belt:'#4a2a1a',eye:'#4a3a2a',rim:'rgba(255,200,150,.4)'};
 LOOKS.myra={top:'#8a3a2a',stripes:'rgba(255,214,120,.35)',apron:'#c8b088',pants:'#4a3a2a',shoe:'#3a2a1a',hair:'#d8541e',hs:'bun',item:'basket',belt:'#5a3a1a',eye:'#3a6a2a',rim:'rgba(255,190,140,.4)'};
 LOOKS.krokoloco={top:'#3e6a2a',fur:'#2a4a1a',pants:'#3a4422',shoe:'#1e2a10',hair:'#3a2a10',beard:'#3a2a10',beardL:26,belt:'#5a3a1a',sash:'#8ae04a',eye:'#c8e040',s:1.25,rim:'rgba(180,255,140,.35)'};
 const BB_LOOK={...BOSS_LOOK, top:['#1e1a22','#0c0a10'], tricorn:['#141018','#ffd23f'], eq:{vapen:{wtype:'yxa',req:24,rarity:'epic'}, axel:{req:20,rarity:'epic'}, mantel:{req:20,rarity:'legendary'}, balte:{req:20,rarity:'epic'}}};
@@ -9905,6 +9939,10 @@ function trinkIcon(c,id,S_,P){
     case 'brandtunga': c.fillStyle=grad(16,10,48,58,'#ffb0a0','#a8141e'); c.beginPath(); c.moveTo(24,8); c.quadraticCurveTo(22,36,28,50); c.lineTo(22,60); c.lineTo(32,54); c.lineTo(42,60); c.lineTo(36,50); c.quadraticCurveTo(42,36,40,8); c.quadraticCurveTo(32,4,24,8); c.closePath(); c.fill(); S_(); c.stroke();
       c.strokeStyle='rgba(90,10,10,.6)'; c.lineWidth=1.5; line(c,32,12,32,46);
       for(const [x,y,r,col] of [[46,30,7,'#ff5a1a'],[47,27,4,'#ffd23f'],[16,40,5,'#ff7a1a']]){ c.fillStyle=col; c.beginPath(); c.moveTo(x,y-r*1.8); c.quadraticCurveTo(x+r,y,x,y+r); c.quadraticCurveTo(x-r,y,x,y-r*1.8); c.fill(); } break;
+    case 'spridflaska': { c.save(); c.translate(32,34); c.rotate(-.25); const g=c.createLinearGradient(-12,0,12,0); g.addColorStop(0,'#6a3a10'); g.addColorStop(.5,'#d8882a'); g.addColorStop(1,'#5a3010'); c.fillStyle=g;
+      c.beginPath(); c.moveTo(-5,-22); c.lineTo(5,-22); c.lineTo(5,-12); c.quadraticCurveTo(14,-8,14,2); c.lineTo(14,20); c.quadraticCurveTo(14,24,10,24); c.lineTo(-10,24); c.quadraticCurveTo(-14,24,-14,20); c.lineTo(-14,2); c.quadraticCurveTo(-14,-8,-5,-12); c.closePath(); c.fill(); S_(); c.stroke();
+      c.fillStyle='#f2e6c8'; c.fillRect(-11,2,22,13); c.strokeRect(-11,2,22,13); c.fillStyle='#8a2a1a'; c.font='bold 9px Georgia,serif'; c.textAlign='center'; c.fillText('XXX',0,12);
+      c.fillStyle='#8a5a30'; c.fillRect(-6,-28,12,7); c.strokeRect(-6,-28,12,7); c.fillStyle='rgba(255,255,255,.45)'; c.fillRect(8,-2,3,18); c.restore(); break; }
     case 'hoppgroda': cord(); c.fillStyle=grad(14,22,50,58,'#9ae05a','#2e6a1a'); c.beginPath(); c.ellipse(32,42,17,13,0,0,7); c.fill(); S_(); c.stroke();
       for(const s of [-1,1]){ c.fillStyle='#7ac84a'; c.beginPath(); c.ellipse(32+s*16,54,8,4,s*.4,0,7); c.fill(); S_(); c.stroke(); c.beginPath(); c.arc(32+s*9,30,6,0,7); c.fill(); c.stroke(); c.fillStyle='#fff'; circ(c,32+s*9,29,3.6); c.fillStyle='#111'; circ(c,32+s*9.5,29.5,1.8); }
       c.strokeStyle='#1a3a0a'; c.lineWidth=1.8; c.beginPath(); c.arc(32,40,7,.2*Math.PI,.8*Math.PI); c.stroke(); c.fillStyle='#ffd23f'; circ(c,32,14,4); break;
@@ -10283,6 +10321,7 @@ function buffList(p){
   if(T.invT>0) L.push({id:'trinv', ic:'🔔', name:'Osynlig (Kattens bjällra)', t:T.invT, max:2});
   if(T.drT>0) L.push({id:'trdr', ic:'📯', name:'Hundvisslan: 30% mindre skada', t:T.drT, max:6});
   if(T.hot && T.hot.t>0) L.push({id:'trhot', ic:'🫐', name:'Blåbärskvist: helar', t:T.hot.t, max:5});
+  if(T.sprit>0) L.push({id:'trsprit', ic:'🥃', name:'Spridflaskan: +30% skada', t:T.sprit, max:15});
   if(T.big>0) L.push({id:'trbig', ic:'🫐', name:'Jättebär: 40% mindre skada, 30% långsammare', t:T.big, max:8});
   if(trk()==='mosstuss' && (T.stunCd||0)>G.time) L.push({id:'trmoss', ic:'🌿', name:'Mosstuss: nedkylning', t:T.stunCd-G.time, max:MOSS_STUN_CD});
   if(trk()==='rotfaste' && T.still>=.5) L.push({id:'trrot', ic:'🌳', name:'Rotfäste: 20% mindre skada, +15% skada'});
@@ -11960,6 +11999,7 @@ const fixedTxt = f => { const v=Object.values(f); return v.every(x=>x===v[0]) ? 
 const QUEST_SHORT = {   // det NPC:n säger – kort och tydligt vad som ska göras
   gl1:'Döda 3 flugsvampar nere på marken, så får du ett riktigt vapen.', gl2:'Döda 8 flugsvampar till.', gl3:'Ge ditt nya vapen en själ – i väskan.',
   bar1:'Döda 5 blåbär här i jaktmarken.', bar2:'Döda blåbär och mossabollar.', bar3:'Döda fler blåbär och mossabollar.', bar4:'Döda blåbär och mossabollar en sista gång.',
+  wh1:'Hämta whiskyn hos Krögaren Knut i Lövbyn och bär hem den till mig. Tar du skada 3 gånger går flaskan sönder!',
   bar5:'Köp 2 vapenscrolls i butiken (B) och dra dem till ditt vapen i väskan (I). De lyckas garanterat.',
   vildsj:'Öppna väskan (I), klicka på vapnet och tryck 🔮 Ge själ – två gånger. Det lyckas garanterat.',
   pot1:'Samla bär (från blåbär) och mossa (från mossabollar) på Jaktmarken I.', pot2:'Öppna Hantverk (H) → ⚗️ Potionär och brygg 2 drycker.',
@@ -11997,6 +12037,9 @@ Object.assign(QUESTS, {
     how:['Klättra hela vägen upp till översta våningen och gå in i portalen.','Krokodilerna kan förgifta dig när de skadar dig: −20 % fart och skada varje sekund i 5 s.','Krokoloco finns i Krokodilträsket 2 (portalen längst till höger i krokodilträsket) och dyker upp ibland (30 % chans varje minut). Gå ur hans giftpölar!'],
     goals:{krokodil:80, krokoloco:1}, exp:100, gold:1500, cons:[['hpPot3',10],['scrAtk4',1]]},
 });
+QUESTS.wh1 = {npc:'berit', name:'En flaska för själen', lvl:8, prev:'bar5',
+  text:'Psst… Krögaren Knut i Lövbyn har en flaska av den goda whiskyn undanställd åt mig. Hämta den och bär hem den hit till lägret! Men akta dig: tar du skada tre gånger på vägen tappar du flaskan, och då går den i kras.',
+  goals:{whisky:1}, exp:60, gold:300, give:[['tr_spridflaska','rare']], how:'Prata med Krögaren Knut i Lövbyn, gå sedan tillbaka till Berit på Jaktmarken I. Tar du skada 3 gånger går flaskan sönder och du får hämta en ny.'};
 for(const id in QUESTS) QUESTS[id].exp=Math.round(QUESTS[id].exp*1.2*2);   // uppdrag ger 20 % mer EXP – och sedan dubbelt
 /* EXP-kurva för uppdrag från level 8: ungefär lika mycket som 16–60 vanliga monster på uppdragets level (mer jobb = mer EXP),
    precis som de tidiga uppdragen. Uppdragen under level 8 är orörda. */
@@ -12020,6 +12063,7 @@ const QUEST_CHAINS = [ {npc:'berit', name:'Bärplockarens besvär'}, {npc:'sigva
 // Yrkesuppdragen och yrkes-NPC:erna är borttagna – Hantverkaren Siri på Jaktmarken I lär ut Crafting
 for(const id of ['skr0','skr1','skr2','skr3','saga0','saga1','saga2','saga3','gunnar0','gunnar1','gunnar2','gunnar3','vildlw','vild4','pot1','pot2','pot3','pot4','pot5']) delete QUESTS[id];
 for(const k of ['sigvard','saga','gunnar','vera']) delete NPCS[k];
+NPCS.knut = {name:'Krögaren Knut', map:5, x:1620, y:900};   // Lövbyns krog: lämnar ut Berits whisky (uppdraget wh1)
 NPCS.bengt = {name:'Bankiren Bengt', map:5, x:1290, y:900, bank:true};   // banken: delas av alla gubbar på kontot
 NPCS.siri = {name:'Hantverkaren Siri', map:1, x:1560, y:780};   // NPC:erna i lägret står isär så att namnen inte krockar
 Object.assign(QUESTS, {
@@ -12029,6 +12073,7 @@ Object.assign(QUESTS, {
 Object.assign(QUEST_SHORT, {cr1:'Samla 3 bär och 4 mossa och gör en Blåbärsmossamössa: Hantverk (H) → 🧵 Crafting.', cr2:'Samla 5 mossa och 2 bär och gör ett par Mossatofflor (H).'});
 for(let i=QUEST_ORDER.length-1;i>=0;i--) if(!QUESTS[QUEST_ORDER[i]]) QUEST_ORDER.splice(i,1);
 QUEST_ORDER.splice(QUEST_ORDER.indexOf('bar5')+1, 0, 'cr1', 'cr2');
+QUEST_ORDER.push('wh1');   // Berits whiskyleverans
 QUEST_ORDER.splice(QUEST_ORDER.indexOf('vild2')+1, 0, 'vildcr');
 QUEST_ORDER.push('trj1','trj2','tro1','tro2');   // Myra i Träskhuset
 Object.assign(QUEST_SHORT, {trj1:'Riv dig på 7 olika taggbuskar på hoppbanan (portalen längst till höger).', trj2:'Ta dig upp till flaggan högst upp på hoppbanan.', tro1:'Fäll 80 ödlor och 1 silverödla i källaren (portalen på mellanvåningen).', tro2:'Fäll 80 krokodiler i krokodilträsket (portalen högst upp i huset) och Krokoloco i Krokodilträsket 2 (längst till höger).'});   // Ylva: hantverk mellan Flocken växer och Alfahannen
@@ -12346,8 +12391,8 @@ function drawMerchProps(id,n){   // Bobs vagn och Solveigs solstånd
 const chainQuests = npc => QUEST_ORDER.filter(id=>QUESTS[id].npc===npc);
 const npcsOn = mapId => Object.keys(NPCS).filter(k=>NPCS[k].map===mapId);
 const CRAFT_GOAL = {craft_handskar:['par handskar','Gör handskar','par handskar'], craft_hjalm:['mössor','Gör en mössa','mössa'], craft_skor:['par skor','Gör skor','par skor'], craft_vapen:['vapen','Gör ett vapen','vapen'], craft_pot:['drycker eller elixir','Brygg drycker','dryck'], craft_elix:['elixir','Brygg elixir','elixir']};
-const goalName = (t,n) => t==='jq_bush' ? `Riv dig på ${n} olika taggbuskar på hoppbanan` : t==='jq_top' ? 'Nå flaggan högst upp på hoppbanan' : t==='sol_eclipse' ? `Fäll ${SOL_N} solstrålar inom ${SOL_N} sekunder${G.solBest?` (bästa: ${G.solBest}/${SOL_N})`:''}` : t==='sol_nohit' ? `Fäll ${n} solstrålar i rad utan att ta skada` : t==='soul_wpn' ? `Ge ditt vapen själ (${n} ${n===1?'nivå':'nivåer'}) i väskan` : t==='jump_bark' ? `Hoppa över ${n} barkskott` : t==='roll_stock' ? `Rulla genom ${n} stockar med Kullerbyttan` : t.startsWith('abil_') ? `Döda ${n} ${MOBS[t.slice(5)].name.toLowerCase()} med förmågor (inte basattack)` : t==='roll_thorn' ? `Rulla genom Holgers törnsnår med Kullerbyttan${n>1?` ${n} gånger`:''}` : t==='use_elix' ? `Drick ${n} elixir` : t.startsWith('buy_') ? `Köp ${n} ${CONS[t.slice(4)].name} i butiken (B)` : t==='scroll_wpn' ? `Använd vapenscrolls på ditt vapen ${n} gånger` : t.startsWith('have_') ? `Samla ${n} ${CONS[t.slice(5)].name}` : t.startsWith('item_') ? `Lämna in ${n} ${CONS[t.slice(5)].name}` : t==='scroll' ? `Använd scrolls ${n} gånger` : CRAFT_GOAL[t] ? `Tillverka ${n} ${n===1?CRAFT_GOAL[t][2]:CRAFT_GOAL[t][0]} (hantverk, H)` : t.startsWith('silver_') ? `Döda ${n} ${RARE_DEFS[t.slice(7)].name}` : `Döda ${n} ${MOBS[t].name}`;
-const goalShort = t => t==='jq_bush' ? 'Olika taggbuskar' : t==='jq_top' ? 'Toppen av hoppbanan' : t==='sol_eclipse' ? 'Solförmörkelse' : t==='sol_nohit' ? 'Solstrålar utan skada' : t==='soul_wpn' ? 'Själ i vapnet' : t==='jump_bark' ? 'Hoppa över bark' : t==='roll_stock' ? 'Rulla genom stockar' : t.startsWith('abil_') ? MOBS[t.slice(5)].name+' (förmåga)' : t==='roll_thorn' ? 'Rulla genom törnet' : t==='use_elix' ? 'Drick elixir' : t.startsWith('buy_') ? 'Köp '+CONS[t.slice(4)].name : t==='scroll_wpn' ? 'Scrolla vapnet' : (t.startsWith('item_')||t.startsWith('have_')) ? CONS[t.slice(5)].name : t==='scroll' ? 'Scrolls' : CRAFT_GOAL[t] ? CRAFT_GOAL[t][1] : t.startsWith('silver_') ? RARE_DEFS[t.slice(7)].name : MOBS[t].name;
+const goalName = (t,n) => t==='whisky' ? 'Hämta whiskyn hos Krögaren Knut i Lövbyn' : t==='jq_bush' ? `Riv dig på ${n} olika taggbuskar på hoppbanan` : t==='jq_top' ? 'Nå flaggan högst upp på hoppbanan' : t==='sol_eclipse' ? `Fäll ${SOL_N} solstrålar inom ${SOL_N} sekunder${G.solBest?` (bästa: ${G.solBest}/${SOL_N})`:''}` : t==='sol_nohit' ? `Fäll ${n} solstrålar i rad utan att ta skada` : t==='soul_wpn' ? `Ge ditt vapen själ (${n} ${n===1?'nivå':'nivåer'}) i väskan` : t==='jump_bark' ? `Hoppa över ${n} barkskott` : t==='roll_stock' ? `Rulla genom ${n} stockar med Kullerbyttan` : t.startsWith('abil_') ? `Döda ${n} ${MOBS[t.slice(5)].name.toLowerCase()} med förmågor (inte basattack)` : t==='roll_thorn' ? `Rulla genom Holgers törnsnår med Kullerbyttan${n>1?` ${n} gånger`:''}` : t==='use_elix' ? `Drick ${n} elixir` : t.startsWith('buy_') ? `Köp ${n} ${CONS[t.slice(4)].name} i butiken (B)` : t==='scroll_wpn' ? `Använd vapenscrolls på ditt vapen ${n} gånger` : t.startsWith('have_') ? `Samla ${n} ${CONS[t.slice(5)].name}` : t.startsWith('item_') ? `Lämna in ${n} ${CONS[t.slice(5)].name}` : t==='scroll' ? `Använd scrolls ${n} gånger` : CRAFT_GOAL[t] ? `Tillverka ${n} ${n===1?CRAFT_GOAL[t][2]:CRAFT_GOAL[t][0]} (hantverk, H)` : t.startsWith('silver_') ? `Döda ${n} ${RARE_DEFS[t.slice(7)].name}` : `Döda ${n} ${MOBS[t].name}`;
+const goalShort = t => t==='whisky' ? 'Whisky från Lövbyn' : t==='jq_bush' ? 'Olika taggbuskar' : t==='jq_top' ? 'Toppen av hoppbanan' : t==='sol_eclipse' ? 'Solförmörkelse' : t==='sol_nohit' ? 'Solstrålar utan skada' : t==='soul_wpn' ? 'Själ i vapnet' : t==='jump_bark' ? 'Hoppa över bark' : t==='roll_stock' ? 'Rulla genom stockar' : t.startsWith('abil_') ? MOBS[t.slice(5)].name+' (förmåga)' : t==='roll_thorn' ? 'Rulla genom törnet' : t==='use_elix' ? 'Drick elixir' : t.startsWith('buy_') ? 'Köp '+CONS[t.slice(4)].name : t==='scroll_wpn' ? 'Scrolla vapnet' : (t.startsWith('item_')||t.startsWith('have_')) ? CONS[t.slice(5)].name : t==='scroll' ? 'Scrolls' : CRAFT_GOAL[t] ? CRAFT_GOAL[t][1] : t.startsWith('silver_') ? RARE_DEFS[t.slice(7)].name : MOBS[t].name;
 function questState(id, ch=G.ch){
   const q=(ch.quests||{})[id], Q=QUESTS[id];
   if(q) return q.state;
@@ -12379,7 +12424,7 @@ function npcQuest(npcId){
 }
 const questLowLvl = id => { const Q=QUESTS[id]; return !G.ch.quests[id] && Q.lvl && G.ch.level<Q.lvl && (!Q.prev || questState(Q.prev)==='claimed') && !Q.needItem; };
 function npcMark(npcId){ if(!G.ch) return ''; const id=npcQuest(npcId); if(!id) return ''; const st=questState(id); return st==='offer'?'!':st==='complete'?'?':st==='locked'&&questLowLvl(id)?'!g':''; }
-function talkTo(npcId){ if(NPCS[npcId] && NPCS[npcId].bank){ openWin('bank'); return; } if(NPCS[npcId] && NPCS[npcId].merch){ G.ui.merch=npcId; G.ui.merchShow=null; openWin('merch'); return; } tutDone('talk'); G.ui.questNpc=npcId; G.ui.questId=npcQuest(npcId); openWin('quest'); }
+function talkTo(npcId){ if(npcId==='knut'){ knutTalk(); return; } if(NPCS[npcId] && NPCS[npcId].bank){ openWin('bank'); return; } if(NPCS[npcId] && NPCS[npcId].merch){ G.ui.merch=npcId; G.ui.merchShow=null; openWin('merch'); return; } tutDone('talk'); G.ui.questNpc=npcId; G.ui.questId=npcQuest(npcId); openWin('quest'); }
 function npcNear(){ const p=G.p; if(!p) return null; for(const [id,n] of Object.entries(NPCS)) if(n.map===G.mapId && Math.abs(p.x-n.x)<42 && Math.abs(p.y-n.y)<6) return id; return null; }
 const npcHere = id => NPCS[QUESTS[id].npc].map===G.mapId;
 function acceptQuest(id){
@@ -12392,6 +12437,24 @@ function acceptQuest(id){
   if(Object.keys(QUESTS[id].goals).some(t=>t.startsWith('craft_'))){ G.ui.hiCraft=true; updateBagHi(); }   // highlighta Hantverk-knappen
   questItemsSync(); updateBagHi();
   log(`📜 Nytt uppdrag: <b>${QUESTS[id].name}</b>`,'#ffe066'); markDirty(true); questLogKey=null; closeWin('quest');   // samtalet stängs när man accepterat
+}
+/* Whiskyleveransen (wh1): Knut ger flaskan, 3 träffar med skada = flaskan går sönder och uppdraget börjar om (hämta en ny) */
+const WHISKY_HITS = 3;
+function knutTalk(){
+  const q=G.ch.quests.wh1, st=questState('wh1');
+  if(st==='active' && !q.bottle){ q.bottle=1; q.hits=0; questEvent('whisky'); SFX.accept&&SFX.accept();
+    toast('🥃 Du fick Berits whisky!<br>Bär den till Berit på Jaktmarken I – <b>3 träffar och den går sönder</b>.'); log('🥃 Krögaren Knut: "Här är flaskan till Berit. Spring försiktigt nu!"','#e8b05a'); markDirty(true); }
+  else if(q && q.bottle) throttleMsg('knut','🥃 Krögaren Knut: "Flaskan har du ju redan – spring till Berit!"','#e8b05a');
+  else throttleMsg('knut','🥃 Krögaren Knut: "Välkommen till krogen! Tyvärr har vi bara stängt för inventering idag."','#e8b05a');
+}
+function whiskyHit(){
+  const q=G.ch && G.ch.quests && G.ch.quests.wh1; if(!q || !q.bottle || q.state==='done') return; const p=G.p;
+  q.hits=(q.hits||0)+1;
+  if(q.hits<WHISKY_HITS){ G.fx.push({type:'text',x:p.x,y:p.y-p.h-40,text:`🥃 Flaskan skvalpar! (${q.hits}/${WHISKY_HITS})`,color:'#e8b05a',t:0,dur:1.1,size:13}); markDirty(); return; }
+  q.bottle=0; q.hits=0; q.state='active'; q.prog={};   // flaskan gick sönder – uppdraget misslyckades, hämta en ny hos Knut
+  for(let i=0;i<18;i++) particle(p.x+rand(-8,8), p.y-46, pick(['#d8882a','#ffd890','#a8d8e8','#ffffff']), rand(-120,120), rand(-200,-40), .7, rand(2,3.5), 700);
+  SFX.hurt&&SFX.hurt(); toast('💥 Flaskan gick i kras!<br>Uppdraget misslyckades – hämta en ny hos Krögaren Knut i Lövbyn.'); log('💥 Whiskyflaskan gick sönder! Hämta en ny hos Krögaren Knut i Lövbyn.','#ff8a6a');
+  questLogKey=null; markDirty(true); updateBagHi();
 }
 function questEvent(type){
   const ch=G.ch; if(!ch || !ch.quests) return;
@@ -12699,11 +12762,11 @@ function renderBook(){
   const ch=G.ch, pts=bookPoints(ch), bb=bookStatBonus(ch), sk=tv('k_drop');
   let h=`<div class="bookhead"><div><b style="font-size:15px">Monsterbokspoäng: ${pts}</b><div style="color:var(--muted);font-size:12.5px">Passiv bonus just nu: <b style="color:#7dff8a">+${bb}</b> på Str, Int och Agi${bookAtkOf(bb)?` och <b style="color:#7dff8a">+${bookAtkOf(bb)}</b> attack`:''}</div></div>
     <div class="tiers">${BOOK_TIERS.map(([n,v])=>`<span class="tierp ${pts>=n?'on':''}">${n} p → +${v}${bookAtkOf(v)?` · +${bookAtkOf(v)} atk`:''}</span>`).join('')}</div></div>`;
-  h+=`<div class="shopinfo" style="max-width:none">Nivåer: 10 / 100 / 300 / 1 000 dödade (färre för bossar och sällsynta monster) ger +5 / 10 / 15 / 20% EXP från monstret och 1 monsterbokspoäng per nivå. Vid nivå 1 (10 dödade) ser du monstrets stats och drops.<br>✦ <b>Silvermonster:</b> 1% chans vid varje spawn. Dubbelt så stort, 5× HP och skada, 4,5× EXP, 10 % chans till ett vapen (Uncommon) i monstrets level och droppar alltid ett föremål (minst Uncommon, 3× chans till Rare/Epic/Legendary). De har eget silverutseende (kristaller, glödande ögon, silverkrona eller silverring) och en egen förmåga som beror på level.</div>`;
+  h+=`<div class="shopinfo" style="max-width:none">Nivåer: 10 / 100 / 300 / 1 000 / 3 000 / 10 000 dödade (färre för bossar och sällsynta monster) ger +5 / 10 / 15 / 20 / 25 / 30% EXP från monstret och 1 monsterbokspoäng per nivå. Vid nivå 1 (10 dödade) ser du monstrets stats och drops.<br>✦ <b>Silvermonster:</b> 1% chans vid varje spawn. Dubbelt så stort, 5× HP och skada, 4,5× EXP, 10 % chans till ett vapen (Uncommon) i monstrets level och droppar alltid ett föremål (minst Uncommon, 3× chans till Rare/Epic/Legendary). De har eget silverutseende (kristaller, glödande ögon, silverkrona eller silverring) och en egen förmåga som beror på level.</div>`;
   h+=`<div class="bookgrid">`;
   for(const t of MOB_ORDER){
     const d=MOBS[t], k=ch.kills[t]||0, BS=bookSteps(t), lv=bookLvl(k,t), next=BS[lv], prev=lv?BS[lv-1]:0, prog=next?(k-prev)/(next-prev):1;
-    h+=`<div class="bcard"><canvas data-mob="${t}" width="240" height="180"></canvas><div class="bn">${k?d.name:'???'}</div><div class="bstars">${'★'.repeat(lv)}${'☆'.repeat(4-lv)}</div>
+    h+=`<div class="bcard"><canvas data-mob="${t}" width="240" height="180"></canvas><div class="bn">${k?d.name:'???'}</div><div class="bstars">${'★'.repeat(lv)}${'☆'.repeat(Math.max(0,BS.length-lv))}</div>
       <div class="bk">Dödade: <b>${k}</b>${next?` / ${next}`:' (max)'}</div><div class="bprog"><i style="width:${Math.min(100,prog*100)}%"></i></div>
       ${BS!==BOOK_LVLS?`<div class="bk" style="color:#ffcf6a">Sällsynt: nivåer vid ${BS.join(' / ')} dödade</div>`:''}<div class="bk">Level <b>${d.lvl}</b> · EXP-bonus: <b>+${lv*5}%</b> · Finns i: ${MAPS[d.map].name}</div>`;
     if(lv){
