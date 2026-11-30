@@ -893,7 +893,8 @@ for(const [slot,n2,n5] of GEAR){
   BASES[slot+'2'] = {id:slot+'2', slot, name:n2, req:2, armor:1, smin:0, smax:1};
   BASES[slot+'5'] = {id:slot+'5', slot, name:n5, req:5, armor:3, smin:1, smax:2};
 }
-const WTYPE = {yxa:'Yxa', bage:'Pilbåge', stav:'Stav', pinne:'Pinne', kniv:'Kniv', nave:'Nävar'};
+const WTYPE = {yxa:'Yxa', bage:'Pilbåge', stav:'Stav', pinne:'Pinne', kniv:'Kniv', nave:'Nävar', kanna:'Vattenkanna'};
+const WT_ALL = ['yxa','bage','stav','kniv','nave','kanna'];   // alla klassvapen (för drops "för slumpad klass")
 for(const [id,wtype,name,req,atk] of [
   ['pinne1','pinne','Träpinne',1,[1,1]],   // startvapen för alla klasser – endast närstrid
   ['yxa2','yxa','Vedyxa',2,[2,3]],     ['yxa5','yxa','Skogsyxa',5,[4,6]],
@@ -901,6 +902,7 @@ for(const [id,wtype,name,req,atk] of [
   ['stav2','stav','Pinnstav',2,[1,2]], ['stav5','stav','Viskstav',5,[2,4]],
   ['yxa8','yxa','Björnyxa',8,[7,10]], ['bage8','bage','Björnbåge',8,[4,7]], ['stav8','stav','Björnstav',8,[4,7]],
   ['nave1','nave','Tejpade nävar',1,[1,2]], ['nave2','nave','Läderhandskar',2,[2,3]], ['nave5','nave','Boxhandskar',5,[4,5]], ['nave8','nave','Vargknogjärn',8,[6,8]],   // Gatuslagskämpens nävar
+  ['kanna1','kanna','Läckande kanna',1,[1,2]], ['kanna2','kanna','Plåtkanna',2,[1,2]], ['kanna5','kanna','Trädgårdskanna',5,[2,4]], ['kanna8','kanna','Vargkanna',8,[4,7]],   // Kolonilottarens vattenkannor
   ['kniv1','kniv','Fickkniv',1,[1,1]], ['kniv2','kniv','Täljkniv',2,[1,2]], ['kniv5','kniv','Slaktkniv',5,[3,4]], ['kniv8','kniv','Vargkniv',8,[5,7]],   // Psykopatens knivar: lägre skada men två åt gången
 ]) BASES[id] = {id, slot:'vapen', wtype, name, req, atk};
 /* Trinkets: en egen plats i utrustningen. Inga stats – bara en stark egenhet (passiv eller "Använd:" via snabbfältet).
@@ -989,6 +991,7 @@ function gearBase(id, slot, name, L, wtype){
 BASES.kniv8.name='Vargkniv';
 BASES.yxa8.name='Vargyxa'; BASES.bage8.name='Vargbåge'; BASES.stav8.name='Vargstav';
 gearBase('kniv12','vapen','Björnklokniv',12,'kniv'); gearBase('kniv15','vapen','Arenakniv',15,'kniv'); gearBase('kniv17','vapen','Mosskniv',17,'kniv'); gearBase('kniv20','vapen','Askkniv',20,'kniv');
+gearBase('kanna12','vapen','Björnkanna',12,'kanna'); gearBase('kanna15','vapen','Arenakanna',15,'kanna'); gearBase('kanna17','vapen','Mosskanna',17,'kanna'); gearBase('kanna20','vapen','Askkanna',20,'kanna'); gearBase('kanna21','vapen','Solroskanna',21,'kanna'); gearBase('kanna23','vapen','Strålkanna',23,'kanna');
 gearBase('nave12','vapen','Björnknogar',12,'nave'); gearBase('nave15','vapen','Arenahandskar',15,'nave'); gearBase('nave17','vapen','Mossknogar',17,'nave'); gearBase('nave20','vapen','Askknogar',20,'nave'); gearBase('nave21','vapen','Solnävar',21,'nave');
 gearBase('yxa12','vapen','Björnyxa',12,'yxa'); gearBase('bage12','vapen','Björnbåge',12,'bage'); gearBase('stav12','vapen','Björnstav',12,'stav');
 // Crafting: fasta stats och fast rarity (Uncommon eller Rare). Vapnet blir alltid för din egen klass.
@@ -1026,9 +1029,9 @@ CRB('crHatKman','hjalm','Krokomanhuvan',27,20,{str:12,int:12,agi:12},{look:'kman
 CRB('crEpicHat','hjalm','Titanhjälmen',26,26,{str:15,int:15,agi:15},{look:'titan',atk:4,cdmg:8});
 CRB('crEpicCloak','mantel','Guldvävda manteln',24,20,{str:14,int:14,agi:14},{look:'goldW',atk:3,move:6,cdr:5});
 CRB('crEpicChest','brost','Silverfjällsbrynjan',27,28,{str:16,int:16,agi:16},{look:'silverS',atk:3,hpreg:6});
-const CR_MAIN = {yxa:'str', bage:'agi', stav:'int', kniv:'agi', nave:'str'};
-for(const [tier,L,names,mv,ov] of [[1,8,['Vargtandsyxa','Kattsvansbåge','Vargbensstav','Vargtandskniv','Vargtandsknogar'],3,1],[2,15,['Björnklösyxa','Fjäderbåge','Klippstav','Björnklokniv','Björnklohandskar'],6,2],[3,19,['Drakfjällsyxa','Drakfjällsbåge','Drakfjällsstav','Drakfjällskniv','Drakfjällsknogar'],9,3],[4,27,['Träskfjällsyxa','Giftsenebåge','Träskrotsstav','Krokodiltandskniv','Fjällknogar'],12,4],[5,28,['Titanklyvaren','Silverstrålebågen','Guldgrenstaven','Titanstiletten','Titanknogarna'],18,6]])
-  ['yxa','bage','stav','kniv','nave'].forEach((wt,i)=>{ const id='cr'+wt+tier; gearBase(id,'vapen',names[i],L,wt); Object.assign(BASES[id],{craft:true, fixed:{str:ov,int:ov,agi:ov,[CR_MAIN[wt]]:mv}}); });
+const CR_MAIN = {yxa:'str', bage:'agi', stav:'int', kniv:'agi', nave:'str', kanna:'int'};
+for(const [tier,L,names,mv,ov] of [[1,8,['Vargtandsyxa','Kattsvansbåge','Vargbensstav','Vargtandskniv','Vargtandsknogar','Vargbenskannan'],3,1],[2,15,['Björnklösyxa','Fjäderbåge','Klippstav','Björnklokniv','Björnklohandskar','Björnklokannan'],6,2],[3,19,['Drakfjällsyxa','Drakfjällsbåge','Drakfjällsstav','Drakfjällskniv','Drakfjällsknogar','Drakfjällskannan'],9,3],[4,27,['Träskfjällsyxa','Giftsenebåge','Träskrotsstav','Krokodiltandskniv','Fjällknogar','Träskrotskannan'],12,4],[5,28,['Titanklyvaren','Silverstrålebågen','Guldgrenstaven','Titanstiletten','Titanknogarna','Guldregnskannan'],18,6]])
+  WT_ALL.forEach((wt,i)=>{ const id='cr'+wt+tier; gearBase(id,'vapen',names[i],L,wt); Object.assign(BASES[id],{craft:true, fixed:{str:ov,int:ov,agi:ov,[CR_MAIN[wt]]:mv}}); });
 // Gamla Leatherworker-föremål (kan inte längre tillverkas, men finns kvar i väskor)
 for(const [id,slot,name,req,armor,smin,smax,look] of [
   ['lwHand1','handskar','Pälshandskar',6,3,1,3,'fur'],   ['lwHat1','hjalm','Pälsmössa',6,3,1,3,'fur'],          ['lwBoot1','skor','Pälsstövlar',6,3,1,3,'fur'],
@@ -1046,7 +1049,7 @@ BASES.hjalmSten   = {id:'hjalmSten',   slot:'hjalm',  name:'Stenskallen',       
 // Stenpappans byte: nya föremål med stentema (level 18), och stenkulornas klassvapen (level 17)
 const STONE_GEAR = [];
 for(const [id,slot,name] of [['stHjalm','hjalm','Granithjälm'],['stHals','halsband','Kvartshalsband'],['stAxel','axel','Skifferaxlar'],['stMantel','mantel','Mossstensmantel'],['stBrost','brost','Granitpansar'],['stHand','handskar','Stenknogar'],['stBalte','balte','Kvartsbälte'],['stByxor','byxor','Granitbyxor'],['stSkor','skor','Stenstövlar'],['stRing','ring','Kvartsring']]){ gearBase(id,slot,name,18); BASES[id].theme='sten'; STONE_GEAR.push(id); }
-gearBase('stKniv','vapen','Stenkniv',17,'kniv'); gearBase('stNave','vapen','Stenknogar',17,'nave');
+gearBase('stKniv','vapen','Stenkniv',17,'kniv'); gearBase('stNave','vapen','Stenknogar',17,'nave'); gearBase('stKanna','vapen','Stenkanna',17,'kanna');
 gearBase('stYxa','vapen','Stenyxa',17,'yxa'); gearBase('stBage','vapen','Stenbåge',17,'bage'); gearBase('stStav','vapen','Stenstav',17,'stav');
 for(const k of ['stYxa','stBage','stStav']) BASES[k].theme='sten';
 // Bossvapen med egenheter (spec): dbl = chans att slå två gånger, stun = chans att bedöva, haste = chans till attackhastighet
@@ -1059,9 +1062,9 @@ BASES.halsDrake = {id:'halsDrake', slot:'halsband', name:'Drakhalsband', req:18,
 for(const [ids,lk] of [[['hjalm14','skor14','handskar14','mantel14','crCloakFjader'],'feather'], [['byxor15','brost15'],'twig'], [['axel15'],'bark'], [['balteBandit','byxorTorn'],'bandit'],
   [['brostBandit'],'banditB'], [['vantarBar','balteBar','halsBar','crHatBar'],'berry'], [['crBootMossa','byxorMossa'],'moss'], [['axelMoss','skorMoss','ringMoss'],'mossG'], [['hjalmSten'],'stone2'],
   [['axelDrake'],'dragon'], [['mantelAska','handskarAska'],'ash'], [['crGlovVarg'],'wolfB'], [['crHatBjorn'],'bear2'], [['lwHat4','lwBoot4','lwHand4'],'dragonL']]) for(const id of ids) if(BASES[id]) BASES[id].look=lk;
-const CLS_WT = {skog:'yxa', hippie:'bage', viskare:'stav', psykopat:'kniv', gata:'nave'};
+const CLS_WT = {skog:'yxa', hippie:'bage', viskare:'stav', psykopat:'kniv', gata:'nave', lott:'kanna'};
 function silverWpn(cls, lvl){ const wt=CLS_WT[cls]||'yxa', L=Object.keys(BASES).filter(k=>new RegExp('^'+wt+'\\d+$').test(k)).map(k=>[k,BASES[k].req||0]).sort((a,b)=>a[1]-b[1]); if(!L.length) return null; let best=L[0][0]; for(const [k,r] of L) if(r<=lvl) best=k; return best; }
-const STONE_WPN = {skog:'stYxa', hippie:'stBage', viskare:'stStav', psykopat:'stKniv', gata:'stNave'};
+const STONE_WPN = {skog:'stYxa', hippie:'stBage', viskare:'stStav', psykopat:'stKniv', gata:'stNave', lott:'stKanna'};
 const LW_PAL = {dragon:{main:'#3a6aa8',dark:'#1a3460',trim:'#9ad0ff',stitch:'#e8f4ff'}, fur:{main:'#9aa0a8',dark:'#5a6068',trim:'#eceef0'}, bear:{main:'#8a5a36',dark:'#4e2e18',trim:'#c8a070'}, track:{main:'#3e5236',dark:'#1e2a18',trim:'#a0a6ae',stitch:'#e8c34a'}, bandit:{main:'#4a3c34',dark:'#221a16',trim:'#c8342a',stitch:'#e8c34a'}, shadow:{main:'#4a3e66',dark:'#1e1830',trim:'#e07a3a',stitch:'#ffcf80'},
   // nya utseenden – så att utrustning med olika level aldrig ser likadan ut
   feather:{main:'#6ac8e8',dark:'#2a6a8a',trim:'#ffffff',stitch:'#ffd23f'}, featherR:{main:'#e8e2d0',dark:'#8a7a5a',trim:'#ffd23f',stitch:'#c8342a'},
@@ -1080,7 +1083,7 @@ const gearLook = it => { const b=it && BASES[it.base]; return !b ? null : b.look
 // Vapen: färgade lindningar och en sten per level (ikon + på gubben), så att t.ex. level 8 och 12 inte ser likadana ut
 function wpnTier(b){
   if(!b || b.slot!=='vapen' || b.spec) return null;
-  if(b.theme==='sten' || b.id==='stKniv' || b.id==='stNave') return {c:'#8a847a', g:'#bfe0ff'};
+  if(b.theme==='sten' || b.id==='stKniv' || b.id==='stNave' || b.id==='stKanna') return {c:'#8a847a', g:'#bfe0ff'};
   const r=b.req; return r>=21?{c:'#ffc81a',g:'#fff6c0',glow:1}: r>=20?{c:'#ff5a1a',g:'#ffb03a',glow:1}: r>=19?{c:'#6a2ad8',g:'#e8c34a'}: r>=17?{c:'#3a9a3a',g:'#b8f06a'}: r>=15?{c:'#c8342a',g:'#ffd23f'}: r>=12?{c:'#8a4a24',g:'#ff3a3a'}: null;
 }
 
@@ -1172,16 +1175,16 @@ const itemName = it => isCons(it) ? CONS[it.base].name : it.name + (it.plus ? ` 
    högre rarity har alltid fler stats totalt. Gäller inte egna föremål (fixed/roll/perm). */
 const statTotal = (b, rarity) => { const T0=Math.max(2,Math.round(Math.max(1,b.smax)*2.2)), ri=Math.max(0,RARITIES.findIndex(x=>x.id===rarity)); return T0+ri*(1+Math.round(T0*.12)); };
 /* ---------- Banditernas bandit (arenans fjärde boss): epic-vapen med egenheter (level 24) ---------- */
-for(const [id,name,wt,sp] of [['yxaBB','Järnfienden','yxa','jarn'],['bageBB','Åskfury','bage','aska'],['stavBB','Nattfallet','stav','natt'],['knivBB','Livsstjälaren','kniv','liv'],['naveBB','Korsfararens nävar','nave','kors']]){ gearBase(id,'vapen',name,24,wt); BASES[id].spec=sp; }
+for(const [id,name,wt,sp] of [['yxaBB','Järnfienden','yxa','jarn'],['bageBB','Åskfury','bage','aska'],['stavBB','Nattfallet','stav','natt'],['knivBB','Livsstjälaren','kniv','liv'],['naveBB','Korsfararens nävar','nave','kors'],['kannaBB','Molnbrottet','kanna','moln']]){ gearBase(id,'vapen',name,24,wt); BASES[id].spec=sp; }
 const BB_POOL=[], ODLA_POOL=[], KROK_POOL=[];   // Uncommon level 24 (arenan) · ödlorna (level 22) · krokodilerna (level 25)
 for(const [id,slot,name] of [['brost24','brost','Kungsbanditens väst'],['byxor24','byxor','Kungsbanditens byxor'],['handskar24','handskar','Kungsbanditens handskar'],['skor24','skor','Kungsbanditens stövlar'],['balte24','balte','Kungsbanditens bälte'],['hjalm24','hjalm','Kungsbanditens hatt'],['axel24','axel','Kungsbanditens axelskydd'],['mantel24','mantel','Kungsbanditens kappa']]){ gearBase(id,slot,name,24); if(['brost','byxor','handskar','balte'].includes(slot)) BASES[id].look='bandit'; BB_POOL.push(id); }
-for(const [wt,name] of [['yxa','Kungsbanditens yxa'],['bage','Kungsbanditens båge'],['stav','Kungsbanditens stav'],['kniv','Kungsbanditens kniv'],['nave','Kungsbanditens knogar']]){ gearBase(wt+'24','vapen',name,24,wt); BB_POOL.push(wt+'24'); }
+for(const [wt,name] of [['yxa','Kungsbanditens yxa'],['bage','Kungsbanditens båge'],['stav','Kungsbanditens stav'],['kniv','Kungsbanditens kniv'],['nave','Kungsbanditens knogar'],['kanna','Kungsbanditens kanna']]){ gearBase(wt+'24','vapen',name,24,wt); BB_POOL.push(wt+'24'); }
 for(const [id,slot,name] of [['brost22','brost','Ödleskinnsväst'],['byxor22','byxor','Ödleskinnsbyxor'],['handskar22','handskar','Ödlehandskar'],['skor22','skor','Ödlestövlar'],['hjalm22','hjalm','Ödlehuva'],['balte22','balte','Ödlebälte']]){ gearBase(id,slot,name,22); ODLA_POOL.push(id); }
-for(const [wt,name] of [['yxa','Ödleyxa'],['bage','Ödlebåge'],['stav','Ödlestav'],['kniv','Ödlekniv'],['nave','Ödleknogar']]){ gearBase(wt+'22','vapen',name,22,wt); ODLA_POOL.push(wt+'22'); }
+for(const [wt,name] of [['yxa','Ödleyxa'],['bage','Ödlebåge'],['stav','Ödlestav'],['kniv','Ödlekniv'],['nave','Ödleknogar'],['kanna','Ödlekanna']]){ gearBase(wt+'22','vapen',name,22,wt); ODLA_POOL.push(wt+'22'); }
 for(const [id,slot,name] of [['brost25','brost','Krokodilpansar'],['byxor25','byxor','Krokodilbyxor'],['handskar25','handskar','Krokodilhandskar'],['skor25','skor','Krokodilstövlar'],['hjalm25','hjalm','Krokodilhjälm'],['axel25','axel','Krokodilaxlar'],['mantel25','mantel','Krokodilmantel']]){ gearBase(id,slot,name,25); KROK_POOL.push(id); }
-for(const [wt,name] of [['yxa','Träskyxa'],['bage','Träskbåge'],['stav','Träskstav'],['kniv','Träskkniv'],['nave','Träskknogar']]){ gearBase(wt+'25','vapen',name,25,wt); KROK_POOL.push(wt+'25'); }
+for(const [wt,name] of [['yxa','Träskyxa'],['bage','Träskbåge'],['stav','Träskstav'],['kniv','Träskkniv'],['nave','Träskknogar'],['kanna','Träskkanna']]){ gearBase(wt+'25','vapen',name,25,wt); KROK_POOL.push(wt+'25'); }
 // Krokodilernas sällsynta giftvapen (Rare, level 25, 1 %): 20 % chans att förgifta med basattacken
-for(const [id,name,wt] of [['yxaKrok','Krokodiltandsyxan','yxa'],['bageKrok','Giftbågen','bage'],['stavKrok','Träskhäxans stav','stav'],['knivKrok','Krokodiltanden','kniv'],['naveKrok','Giftknogarna','nave']]){ gearBase(id,'vapen',name,25,wt); BASES[id].spec='gift'; }
+for(const [id,name,wt] of [['yxaKrok','Krokodiltandsyxan','yxa'],['bageKrok','Giftbågen','bage'],['stavKrok','Träskhäxans stav','stav'],['knivKrok','Krokodiltanden','kniv'],['naveKrok','Giftknogarna','nave'],['kannaKrok','Giftkannan','kanna']]){ gearBase(id,'vapen',name,25,wt); BASES[id].spec='gift'; }
 Object.assign(WPN_SPEC_TXT, {
   jarn:'Järnfiende: 6 % chans att basattacken slår två extra gånger direkt.',
   aska:'Åskvigg: 10 % chans vid träff att en blixt hoppar till upp till 3 fiender till (60 % av attacken) och saktar ner dem 20 % i 3 s.',
@@ -1189,6 +1192,7 @@ Object.assign(WPN_SPEC_TXT, {
   liv:'Livsstöld: 10 % chans att träffen gör 50 % mer skada och helar dig med hälften av skadan.',
   kors:'Korsfararen: 6 % chans vid träff att du helas 5 % av ditt max-HP och gör 20 % mer skada i 8 sekunder.',
   gift:'Krokodilgift: 20 % chans att basattacken förgiftar fienden – 20 % långsammare och 30 skada per sekund i 5 sekunder.',
+  moln:'Molnbrott: 10 % chans vid träff att ett regnmoln öser ner vatten – alla dina plantor växer ett steg direkt, och fiender nära målet tar 60 % av attacken.',
 });
 // Träskhuset: belöningar från Myra (Hoppbanan) och Krokolocos drops
 BASES.brostTrask = {id:'brostTrask', slot:'brost', name:'Myras stickade tröja', req:22, armor:18, fixed:{str:5,int:11,agi:8}, atk:1, move:5, cdr:3};
@@ -1196,7 +1200,7 @@ BASES.skorTrask  = {id:'skorTrask',  slot:'skor',  name:'Hoppstövlarna',       
 BASES.ringTrask  = {id:'ringTrask',  slot:'ring',  name:'Toppens ring',         req:22, armor:2,  fixed:{str:11,int:11,agi:11}, atk:1, move:5};
 BASES.byxorKrok  = {id:'byxorKrok',  slot:'byxor', name:'Krokolocos läderbrallor', req:25, armor:16, fixed:{str:5,int:8,agi:11}, atk:3};
 BASES.balteKrok  = {id:'balteKrok',  slot:'balte', name:'Krokolocos läderbälte',   req:25, armor:10, atk:1, roll:'perm', vals:[12,6,6], hpreg:3};   // +12 i en slumpad huvudstat, +6 i de andra
-const WPN_MAIN = {yxa:'str', nave:'str', bage:'agi', kniv:'agi', stav:'int'};   // vapnets klass bestämmer huvudstat
+const WPN_MAIN = {yxa:'str', nave:'str', bage:'agi', kniv:'agi', stav:'int', kanna:'int'};   // vapnets klass bestämmer huvudstat
 function makeItem(baseId, rarity='common', split=false){
   const b = BASES[baseId], r = RAR[rarity];
   const it = {uid:uid(), base:b.id, name:b.name, slot:b.slot, req:b.req, rarity};
@@ -1258,6 +1262,8 @@ const CLASSES = {
     desc:'Snabb närstrid med två knivar – en i varje hand. Huvudhanden gör 100% skada och andra handen 50%, och de hugger varannan gång (+40% attackhastighet med två knivar). Varje poäng Smidighet (Agi) ger +0,2 skada. Nya förmågor i level 4, 8 och 12.'},
   gata:{id:'gata', name:'Gatuslagskämpe', main:'str', mainMult:1.1, wtype:'nave', starter:'nave1', aspd:0.15, trees:['gata_a','gata_b','gata_c'],
     desc:'Närstrid med nävarna – boxhandskar och knogjärn. Kort räckvidd men snabba slag (+15% attackhastighet). Varje poäng Styrka (Str) ger +0,2 skada. Nya förmågor i level 4 (Skallning), 8 (Turboslag) och 12 (Bodyslam).'},
+  lott:{id:'lott', name:'Kolonilottare', main:'int', mainMult:1, wtype:'kanna', starter:'kanna1', aspd:0, trees:['lott_a','lott_b','lott_c'],
+    desc:'Odlar plantor som växer i tre steg (grodd → planta → fullvuxen) och slår hårdare för varje steg. Vattenkannan sprutar vatten på fiender (basattacken, kostar ingen mana) – och vattnar dina plantor så att de växer fortare. Varje poäng Intellekt (Int) ger +0,2 skada. Nya förmågor i level 4 (Pumpa), 8 (Nässlor) och 12 (Solros).'},
 };
 
 /* Klassförmågor – lärs in automatiskt när gubben når rätt level.
@@ -1270,6 +1276,25 @@ const TURBO_N = 4, TURBO_DT = 0.09, TURBO_MULT = 0.45;        // Turboslag: 6 sl
 const RUND1_MULT = [.8,1,1.2], RUND2_MULT = [1.4,1.7,2.0], RUND_R2 = 130, RUND_WIN = 2.0, RUND_LIFT_T = 1.3, RUND_H = 95;   // Rundhusspark
 const SLUT_N = 10, FALL_MAX = 400, ANDRA_T = 5, ANDRA_CD = 30, KO_T = 1;   // Gatuslagskämpens talanger
 const SKALLA_MULT = 1.6, SKALLA_DAZE = 1.5, SKALLA_VT = 5, SKALLA_VULN = 30;   // Skallning: skada, yr i 1,5 s, +30 % skada i 5 s
+/* ---------- Kolonilottaren: plantor som växer i tre steg (grodd → planta → fullvuxen) ---------- */
+const PLANT_GROW = [3, 6];                        // sekunder av tillväxt till steg 2 och steg 3
+const WATER_RANGE = 300, WATER_GROW = 1, WATER_G = 420;   // vattenstrålen: räckvidd · varje vattning = +1 s tillväxt · fallhastighet
+const PUMP_MULT = [.8, 1.6, 3.0], PUMP_R = 100, PUMP_LIFE = 25;   // Pumpa: skada (× basattack) per steg · radie · livstid
+const NASS_MULT = [.15, .30, .45], NASS_SLOW = [15, 25, 35], NASS_W = 150, NASS_LIFE = 9;   // Nässlor: skada per sekund per steg · % långsammare · bredd · livstid
+const SOL_HEAL = [1, 2, 3], SOL_R = 220, SOL_LIFE = 15, SOL_SHOT = 0.8, SOL_DMG = 0.75, SOL_RANGE = 340;   // Solros: % max-HP per sekund per steg · radie · livstid · frö var 0,8 s (75 %)
+const PRIZE_T = 3, NEAR_PLANT = 200, FEBER_MAX = 5;   // Prisvinnaren efter 3 s som fullvuxen · Härdad odlare inom 200 px · Nässelfeber högst 5 gånger
+const pumpMax  = () => 1 + tv('ko_pumpor');
+const pumpR    = () => Math.round(PUMP_R*(1+tv('ko_jatte')/2/100));
+const pumpPct  = () => PUMP_MULT.map(v=>Math.round(v*(1+tv('ko_jatte')/100)*100));
+const nassW    = () => Math.round(NASS_W*(1+tv('ko_bred')/100));
+const nassLife = () => NASS_LIFE + tv('ko_bred')/20;
+const nassPct  = () => NASS_MULT.map(v=>Math.round(v*(1+tv('ko_brann')/100)*100));
+const nassSlow = () => NASS_SLOW.map(v=>Math.round(v+tv('ko_kvav')));
+const solR     = () => Math.round(SOL_R*(1+tv('ko_sol')*.4/100));
+const solLife  = () => SOL_LIFE + tv('ko_lang');
+const solHeal  = () => SOL_HEAL.map(v=>fmtSv(v*(1+tv('ko_sol')/100)));
+const solDmg   = () => Math.round(SOL_DMG*(1+tv('ko_fro')/100)*100);
+const waterAmt = () => WATER_GROW + tv('ko_vatt')/12;
 const BOMB_R = 85, KNIV_N = 10, KNIV_G = 820;
 const knivN = () => KNIV_N + tv('k_fler');
 const SPELLS = {
@@ -1287,6 +1312,9 @@ const SPELLS = {
   turbo:    {cls:'gata', lvl:8,  icon:'👊', name:'Turboslag', cd:9,  mp:12, atk:true, d:()=>`${TURBO_N+tv('g_fler')} blixtsnabba slag på en halv sekund mot fienden framför dig (träffar upp till 2 fiender). Varje slag gör ${TURBO_MULT*100}% av basattacken.`},
   bodyslam: {cls:'gata', lvl:12, icon:'🤼', name:'Bodyslam',  cd:6,  mp:8,  atk:true, d:()=>`Kan bara användas i luften – hoppa först! Du kastar dig rakt ner och slår i marken: alla fiender inom ${SLAM_R} px tar ${SLAM_MULT*100}% av basattacken och slås undan.`},
   s_skalv:  {cls:'skog',    lvl:12, icon:'🌋', name:'Jordskalv',      cd:10, hp:5,  atk:true, d:()=>`Skadar alla fiender i en stor cirkel (radie ${Math.round(210*(1+tv('dj_vid')/100))}) runt dig för 30% av basattacken + ${SKALV_HP}% av ditt max-HP${tv('dj_skalv')?`, +${tv('dj_skalv')}% skada`:''}.${abilMaxChg('s_skalv')>1?' 2 laddningar.':''} Kartan skakar.`},
+  pumpa:    {cls:'lott', lvl:4,  icon:'🎃', name:'Pumpa',   cd:8,  mp:10, atk:true, d:()=>`Sår en pumpa framför dig. Den växer i tre steg (planta efter ${PLANT_GROW[0]} s, fullvuxen efter ${PLANT_GROW[1]} s – vattna den så går det fortare) och exploderar när en fiende kliver på den: ${pumpPct().join(' / ')}% av basattacken på alla fiender inom ${pumpR()} px, efter hur stor den hunnit bli. Du kan ha ${pumpMax()} pump${pumpMax()>1?'or':'a'} – sår du en till skördas den äldsta direkt (den exploderar).`},
+  nassla:   {cls:'lott', lvl:8,  icon:'🌿', name:'Nässlor', cd:15, mp:15, atk:true, d:()=>`Sår ett nässelsnår (${nassW()} px brett) framför dig som står i ${fmtSv(nassLife())} s. Fiender i snåret bränns varje sekund för ${nassPct().join(' / ')}% av basattacken och blir ${nassSlow().join(' / ')}% långsammare (efter steg).`},
+  solros:   {cls:'lott', lvl:12, icon:'🌻', name:'Solros',  cd:30, mp:20, d:()=>`Sår en solros där du står. Den helar dig och ditt party inom ${solR()} px med ${solHeal().join(' / ')}% av max-HP per sekund (efter steg). Som fullvuxen spottar den frön på fiender (${fmtSv(1/SOL_SHOT)} skott/s, ${solDmg()}% av basattacken). Står i ${fmtSv(solLife())} s.`},
   v_irrbloss:{cls:'viskare', lvl:12, icon:'✨', name:'Irrbloss',      cd:40, mp:15, d:()=>`Frammanar ett irrbloss där du står. Det stannar kvar och skjuter på fiender (1,6 skott/s) för ${Math.round(IRR_DMG*100)}% av din basskada i ${IRR_T} sekunder.`},
 };
 const ECHO_BASE = 120, IRR_CD = 1/1.6, IRR_DMG = 1.0;   // Irrbloss: 100 % av basskadan per skott (var 50 %)
@@ -1411,6 +1439,33 @@ Object.assign(TREES, {
     {id:'g_jord',  tier:3, max:3, icon:'🌋', name:'Jordbävning',     v:[.5,1,1.5], d:v=>`Bodyslam gör fienderna yra i ${fmtSv(v)} s och tar bort Skallningens nedkylning.`},
   ]},
 });
+// Kolonilottarens tre träd – 6 talanger × 3 nivåer (18 poäng) i varje träd
+Object.assign(TREES, {
+  lott_a:{name:'Grönsakslandet', talents:[
+    {id:'ko_grod',   tier:1, max:3, icon:'🌱', name:'Gröna fingrar',   v:[15,30,45], d:v=>`Alla dina plantor växer ${v}% snabbare.`},
+    {id:'ko_vatt',   tier:1, max:3, icon:'💧', name:'Riklig vattning', v:[6,12,18],  d:v=>`Vattenstrålen gör ${v}% mer skada, och varje vattning får plantan att växa ${fmtSv(WATER_GROW+v/12)} s i stället för ${WATER_GROW} s.`},
+    {id:'ko_pumpor', tier:2, max:3, icon:'🎃', name:'Pumpaland',       v:[1,2,3],    d:v=>`Du kan ha ${v} pump${v>1?'or':'a'} till samtidigt (totalt ${1+v}).`},
+    {id:'ko_jatte',  tier:2, max:3, icon:'💥', name:'Jättepumpa',      v:[20,40,60], d:v=>`Pumpans explosion gör ${v}% mer skada och når ${v/2}% längre.`},
+    {id:'ko_self',   tier:3, max:3, icon:'🌰', name:'Självsådd',       v:[20,40,60], d:v=>`När en pumpa exploderar är det ${v}% chans att ett nytt pumpafrö gror på samma plats (utan nedkylning).`},
+    {id:'ko_pris',   tier:3, max:3, icon:'🏅', name:'Prisvinnaren',    v:[20,35,50], d:v=>`En planta som har varit fullvuxen i ${PRIZE_T} s blir prisvinnare (blå rosett): ${v}% starkare – mer skada och mer läkning.`},
+  ]},
+  lott_b:{name:'Ogräset', talents:[
+    {id:'ko_brann',  tier:1, max:3, icon:'🌿', name:'Brännhår',        v:[15,30,45], d:v=>`Nässlorna gör ${v}% mer skada.`},
+    {id:'ko_gods',   tier:1, max:3, icon:'🧪', name:'Gödselvatten',    v:[20,40,60], d:v=>`Vattenstrålen förgiftar fienden: ${v}% av träffens skada över 4 s. Staplas upp till 2 gånger.`},
+    {id:'ko_bred',   tier:2, max:3, icon:'↔️', name:'Rotskott',        v:[20,40,60], d:v=>`Nässlorna blir ${v}% bredare och står ${fmtSv(v/20)} s längre.`},
+    {id:'ko_kvav',   tier:2, max:3, icon:'🥀', name:'Kvävande ogräs',  v:[5,10,15],  d:v=>`Fiender i dina nässlor tar ${v}% mer skada av allt du gör, och nässlorna saktar ner dem ${v} procentenheter mer.`},
+    {id:'ko_feber',  tier:3, max:3, icon:'🔥', name:'Nässelfeber',     v:[5,10,15],  d:v=>`Varje sekund en fiende står kvar i nässlorna gör nästa stick ${v}% mer skada (upp till ${FEBER_MAX} gånger, +${v*FEBER_MAX}%).`},
+    {id:'ko_ogras',  tier:3, max:3, icon:'🌾', name:'Ogräs överallt',  v:[1,2,3],    d:v=>`När en fiende dör i dina nässlor gror ett litet nässelsnår (halva bredden, ${2+v} s) där den föll. Högst ${v} extra snår åt gången.`},
+  ]},
+  lott_c:{name:'Växthuset', talents:[
+    {id:'ko_sol',    tier:1, max:3, icon:'☀️', name:'Solsken',         v:[25,50,75], d:v=>`Solrosen helar ${v}% mer och når ${Math.round(v*.4)}% längre.`},
+    {id:'ko_fro',    tier:1, max:3, icon:'🌻', name:'Fröspottare',     v:[25,50,75], d:v=>`Solrosens frön gör ${v}% mer skada.`},
+    {id:'ko_hard',   tier:2, max:3, icon:'🛡️', name:'Härdad odlare',   v:[4,8,12],   d:v=>`Du tar ${v}% mindre skada när du står nära någon av dina plantor (inom ${NEAR_PLANT} px).`},
+    {id:'ko_foto',   tier:2, max:3, icon:'✨', name:'Fotosyntes',      v:[6,12,18],  d:v=>`I solrosens sken får du +${v}% attackhastighet och +${v/6} mana per sekund.`},
+    {id:'ko_lang',   tier:3, max:3, icon:'🌞', name:'Midsommarsol',    v:[3,6,9],    d:v=>`Solrosen står ${v} s längre.`},
+    {id:'ko_vaxthus',tier:3, max:3, icon:'🏡', name:'Växthuseffekt',   v:[20,40,60], d:v=>`Medan din solros står växer dina andra plantor ${v}% snabbare och gör ${v/2}% mer skada.`},
+  ]},
+});
 const TAL = {};
 for(const [tk,t] of Object.entries(TREES)) for(const x of t.talents){ x.tree = tk; TAL[x.id] = x; }
 
@@ -1483,9 +1538,9 @@ const MOBS = {
   blabar:   mobDefine({lvl:1,  name:'Blåbär',    speed:52,  w:34, h:34, drop:0,    pool:[], mat:'bar',       matP:.10, map:1, ring:'ringBar', ringP:.001}),
   mossa:    mobDefine({lvl:2,  name:'Mossaboll', speed:68,  w:44, h:44, drop:0,    pool:[], mat:'mossa',     matP:.20, map:1, loot:[['byxorMossa',.002,'epic']]}),
   kissekatt:mobDefine({lvl:4,  name:'Kissekatt', speed:78,  w:42, h:36, drop:0.02, pool:['handskar5','mantel5','skor5'], maxRar:'uncommon', mat:'kattsvans', matP:.10, map:2}),
-  vildhund: mobDefine({lvl:4,  name:'Vildhund',  speed:88,  w:50, h:42, drop:0.02, pool:['yxa5','bage5','stav5','kniv5','nave5'],         maxRar:'uncommon', mat:'hundtass',  matP:.10, map:2}),
-  varg:     mobDefine({lvl:7,  name:'Varg',      speed:100, w:54, h:46, drop:0.02, pool:['hjalm8','byxor8','brost8','yxa8','bage8','stav8','kniv8','nave8'], maxRar:'uncommon', mat:'vargpals', matP:.15, map:3}),
-  bjorn:    mobDefine({lvl:12, name:'Björn',     speed:58,  w:66, h:60, drop:0.02, pool:['yxa12','bage12','stav12','kniv12','nave12'],     maxRar:'uncommon', mat:'bjornpals', matP:.15, map:4}),
+  vildhund: mobDefine({lvl:4,  name:'Vildhund',  speed:88,  w:50, h:42, drop:0.02, pool:['yxa5','bage5','stav5','kniv5','nave5','kanna5'],         maxRar:'uncommon', mat:'hundtass',  matP:.10, map:2}),
+  varg:     mobDefine({lvl:7,  name:'Varg',      speed:100, w:54, h:46, drop:0.02, pool:['hjalm8','byxor8','brost8','yxa8','bage8','stav8','kniv8','nave8','kanna8'], maxRar:'uncommon', mat:'vargpals', matP:.15, map:3}),
+  bjorn:    mobDefine({lvl:12, name:'Björn',     speed:58,  w:66, h:60, drop:0.02, pool:['yxa12','bage12','stav12','kniv12','nave12','kanna12'],     maxRar:'uncommon', mat:'bjornpals', matP:.15, map:4}),
 };
 /* Nya monster. Drakar ligger lika mycket över björnar som björnar över vargar (+5 level).
    Banditer är snäppet högre. Stenkulor har drakarnas nivå. Bossar kan aldrig bli silvermonster. */
@@ -1510,8 +1565,8 @@ Object.assign(MOBS, {
 });
 // Solön (level 21): glada solrosor som laddar upp en solexplosion runt sig när en spelare kommer nära
 Object.assign(MOBS, {
-  solstrale: mobDefine({lvl:23, name:'Solstråle', speed:62, w:44, h:58, drop:0.025, pool:['brost23','byxor23','handskar23','skor23','balte23','hjalm23','axel23','yxa23','bage23','stav23','kniv23','nave23'], maxRar:'rare', map:22, beam:true, mat:'solstoft', matP:.15}),
-  solros: mobDefine({lvl:21, name:'Solros', speed:50, w:40, h:84, drop:0.02, pool:['brost21','byxor21','handskar21','skor21','balte21','yxa21','bage21','stav21','kniv21','nave21'], maxRar:'uncommon', mat:'solfro', matP:.15, map:17, sun:true, extra:[['kronblad',.08]]}),
+  solstrale: mobDefine({lvl:23, name:'Solstråle', speed:62, w:44, h:58, drop:0.025, pool:['brost23','byxor23','handskar23','skor23','balte23','hjalm23','axel23','yxa23','bage23','stav23','kniv23','nave23','kanna23'], maxRar:'rare', map:22, beam:true, mat:'solstoft', matP:.15}),
+  solros: mobDefine({lvl:21, name:'Solros', speed:50, w:40, h:84, drop:0.02, pool:['brost21','byxor21','handskar21','skor21','balte21','yxa21','bage21','stav21','kniv21','nave21','kanna21'], maxRar:'uncommon', mat:'solfro', matP:.15, map:17, sun:true, extra:[['kronblad',.08]]}),
 });
 // Arenabossar: kan inte bli silver, droppar alltid utrustning eller själar (arenaLoot)
 const arenaBoss = (o,hp,exp,gold) => { const b=mobDefine({drop:0, pool:[], boss:true, arena:true, book:[1,3,10,25], ...o}); b.hp=Math.round(hp*1.3); b.touch*=6; b.exp=exp; b.gold=gold; return b; };   // +30 % HP och 6× skada (även deras specialattacker, som räknas från beröringsskadan)
@@ -1621,6 +1676,7 @@ const SFX = (()=>{
     jump(){ if(!ok('jump',140)) return; tone(240,{f2:470,d:.11,v:.07}); noise({f:900,f2:2200,q:.7,d:.09,v:.045}); },
     // strid
     swing(){ if(!ok('swing',80)) return; noise({f:600,f2:2600,q:1.3,a:.02,d:.13,v:.24}); },
+    water(){ if(!ok('water',80)) return; noise({f:2400,f2:700,q:1.1,d:.16,v:.11}); tone(620,{type:'sine',f2:360,d:.09,v:.045}); noise({f:5200,q:6,d:.05,v:.03,t0:.06}); },
     bow(){ if(!ok('bow',80)) return; tone(190,{type:'triangle',f2:120,d:.12,v:.22}); noise({f:3200,f2:1100,q:2,d:.09,v:.1}); },
     cast(){ if(!ok('cast',80)) return; tone(520,{f2:900,d:.17,v:.11}); tone(780,{type:'triangle',f2:1350,d:.15,v:.055,t0:.03}); },
     meow(x){ if(!near(x) || !ok('meow',380)) return;   // kissekattens jamande: sågtand genom ett formantfilter, tonhöjden går upp och ner
@@ -1640,6 +1696,8 @@ const SFX = (()=>{
     // förmågor
     skill(id){ if(!ok('skill_'+id,60)) return;
       switch(id){
+        case 'pumpa': case 'nassla': noise({type:'lowpass',f:600,f2:180,q:1.2,d:.18,v:.2}); arp([392,494,587],{type:'triangle',d:.14,v:.07,step:.05,t0:.05}); break;
+        case 'solros': arp([523,659,784,1047],{type:'sine',d:.3,v:.09,step:.08}); noise({f:4200,q:6,d:.1,v:.03,t0:.15}); break;
         case 'bombpil': tone(170,{type:'triangle',f2:110,d:.14,v:.22}); noise({f:2600,f2:900,q:1.4,d:.16,v:.12}); tone(880,{f2:1200,d:.1,v:.05,t0:.04}); break;
         case 'flower': arp([660,830,990,1320,1660],{type:'sine',d:.25,v:.1,step:.06}); noise({f:6000,q:3,d:.4,v:.04,t0:.1}); break;
         case 'eko': for(let i=0;i<4;i++) tone(620,{type:'triangle',f2:420,d:.18,v:.13*Math.pow(.55,i),t0:i*.12,det:i*-30}); break;
@@ -2552,6 +2610,7 @@ const ACCT_BONUS = {
   viskare:  {icon:'⏳', v:1,  d:v=>`${v}% kortare nedkylning`},
   psykopat: {icon:'💥', v:2,  d:v=>`+${v}% kritisk skada`},
   gata:     {icon:'👊', v:1,  d:v=>`+${v} attack`},
+  lott:     {icon:'🌱', v:0.5, d:v=>`+${fmtSv(v)} HP-reg per sekund`},
 };
 const acctSteps = lvl => lvl>=ACCT_BONUS_LVL ? Math.floor((lvl-ACCT_BONUS_LVL)/5)+1 : 0;
 function acctBest(a, cls){ let b=0; for(const c of (a&&a.chars)||[]) if(c.cls===cls) b=Math.max(b, c.level||0); return b; }
@@ -2584,7 +2643,7 @@ function calcStats(ch){
   s.maxMp = C.noMana ? 0 : Math.round((20 + s.int*10)*(1+tv('v_klok')/100));
   s.crit = Math.min(100, s.crit + tv('h_skarp') + (G.p && G.ch===ch && G.p.ssT>0 ? tv('p_skugga') : 0));   // Ur skuggorna: efter Shadowstep
   s.cdmg = (s.cdmg||0) + tv('h_vass') + tv('t_cdmg') + acctB('psykopat');   /* kontobonus från Psykopat */   // Vass spets
-  s.hpReg = s.str*0.05*(MELEE_CLS.includes(ch.cls)?2:1) + (s.eqHpreg||0);   // Str: 0,05 HP-reg per poäng (dubbelt för närstridsklasser)
+  s.hpReg = s.str*0.05*(MELEE_CLS.includes(ch.cls)?2:1) + (s.eqHpreg||0) + acctB('lott');   // Str: 0,05 HP-reg per poäng (dubbelt för närstridsklasser)
   if(G.p && G.ch===ch && G.p.regenT>0) s.hpReg *= 1 + tv('s_kada')/100;   // Kådläkning: +300%
   s.mpReg = C.noMana ? 0 : s.int*0.1;
   const w2 = ch.eq.vapen2;
@@ -2598,7 +2657,7 @@ function calcStats(ch){
   s.bookAtk = bookAtkOf(bb);
   s.statAtk = s[C.main]*STAT_DMG*(ch.cls==='skog' ? 1+tv('s_karn')/100 : 1) + acctB('gata') + s.eqAtk + s.bookAtk + (s.glasAtk||0);   // Kärnved: mer attack från Str · Glaskanon   // klassens huvudstat ger 0,2 skada per poäng
   s.atkMin = s.wMin + s.statAtk; s.atkMax = s.wMax + s.statAtk;
-  s.mode = (ch.cls==='hippie' && w && w.wtype==='bage') ? 'bow' : (ch.cls==='viskare' && w && w.wtype==='stav') ? 'whisper' : 'melee';
+  s.mode = (ch.cls==='hippie' && w && w.wtype==='bage') ? 'bow' : (ch.cls==='viskare' && w && w.wtype==='stav') ? 'whisper' : (ch.cls==='lott' && w && w.wtype==='kanna') ? 'water' : 'melee';
   s.manaCost = s.mode==='whisper' ? w.req*0.5*(1-tv('v_tyst')/100) : 0;   // 0,5 mana per stavens level
   if(ch.cls==='psykopat' && tv('k_snabb')){ s.aspd += s.crit/100; s.critToAspd=s.crit; s.crit=0; s.cdr=Math.min(CDR_CAP, s.cdr+(s.eqCdmg||0)); s.cdmg=Math.max(0,(s.cdmg||0)-(s.eqCdmg||0)); }   // Ingen tid att sikta
   s.armor = Math.round(s.armor*ARMOR_EFF);   // armor −40 %
@@ -2616,7 +2675,7 @@ function recalc(){
 const RAGE_CAP = 0.6;   // Bärsärk ger max +60 % attackhastighet
 const rageAspd = () => { const v=tv('s_raseri'); if(!v || !G.ch || !G.stats) return 0; return Math.min(RAGE_CAP, v*clamp(100-G.ch.hp/G.stats.maxHp*100,0,100)/100); };
 const trAspd = () => { const v=G.tr&&G.tr.vt; return (v && v.t>0 && trk()==='vargtand' ? v.n*0.06 : 0) + (G.tr && G.tr.haste>0 ? .5 : 0); };   // Vargtand på snöre · Magisk pinne
-const atkInterval = () => BASE_ATK_T / ((G.stats.aspd + rageAspd() + trAspd())*(1-tv('n_slow')/200));   // Tålamod: 5/10/15 % långsammare attacker
+const atkInterval = () => BASE_ATK_T / ((G.stats.aspd + rageAspd() + trAspd() + lottAspd())*(1-tv('n_slow')/200));   // Tålamod: 5/10/15 % långsammare attacker
 // Vapnets slag + attack från huvudstat. Decimaler (t.ex. 1,2 per Str) avrundas slumpvis så snittet blir rätt.
 const rollOff = () => { const v=(randInt(G.stats.oMin,G.stats.oMax)+G.stats.statAtk)*OFF_MULT*(1+tv('t_off')/100); const f=Math.floor(v); return Math.max(1, f + (Math.random()<v-f?1:0)); };   // andra handens hugg
 const rollAtk = () => { let v=randInt(G.stats.wMin,G.stats.wMax)+G.stats.statAtk; if(rank('s_vrede') && G.ch.hp<G.stats.maxHp*.3) v*=1+tv('s_vrede')/100; if(rank('n_slow')) v*=1+tv('n_slow')/100; const f=Math.floor(v); return f + (Math.random()<v-f?1:0); };
@@ -2811,6 +2870,7 @@ function updatePlayer(dt){
   if(p.buffT>0){ p.buffT-=dt; if(Math.random()<dt*14) fxPetal(p); if(p.buffT<=0){ p.buffT=0; recalc(); log('🌸 Flower power tog slut.','#ffb3de'); } }
   if(p.regenT>0){ p.regenT-=dt; if(Math.random()<dt*12) particle(p.x+rand(-14,14), p.y-rand(5,60), pick(['#7dff8a','#c8ffb0','#3fdc6a']), rand(-10,10), rand(-70,-30), .7, 2.5, -20); if(p.regenT<=0){ p.regenT=0; recalc(); } }
   if(p.wisps && p.wisps.length) updateWisps(dt);
+  if(p.plants && p.plants.length) updatePlants(dt); else if(p.inSun || p.nearPlant){ p.inSun=false; p.nearPlant=false; }
   if(p.ssT>0){ p.ssT-=dt; if(p.ssT<=0){ p.ssT=0; recalc(); } }
   if(G.bleeds.length) updateBleeds(dt);
   if(G.clones.length) updateClones(dt);
@@ -2963,7 +3023,7 @@ const ARENA_DROPS = {   // [text, chans, föremål för förhandsvisning]
 };
 for(const t in ARENA_DROPS) for(const id of MOBS[t].trk||[]) ARENA_DROPS[t].push([`${TRINK[id].name} (trinket) · extra dragning`, 4, `tr_${id}:${TRINK[id].rar}`]);
 function arenaLoot(m, killer){   // alltid utrustning eller själar
-  const r=Math.random(), cls=['yxa','bage','stav','kniv','nave'], drop=it=>spawnDrop(m,{kind:'item', item:it, owner:killer}), souls=(b,n)=>drop({uid:uid(), base:b, count:n});
+  const r=Math.random(), cls=WT_ALL, drop=it=>spawnDrop(m,{kind:'item', item:it, owner:killer}), souls=(b,n)=>drop({uid:uid(), base:b, count:n});
   // en sak per kill enligt ARENA_DROPS (sista raden med själar tar resten)
   const T={ jattebar:[[.18,()=>drop(makeItem(pick(cls)+'15','uncommon',true))],[.10,()=>drop(makeItem('vantarBar','uncommon'))],[.08,()=>drop(makeItem('halsBar','uncommon'))],[.08,()=>drop(makeItem('balteBar','uncommon'))],[1,()=>souls('sjal2',5)]],
     mossjatte:[[.12,()=>drop(makeItem('axelMoss','rare'))],[.22,()=>drop(makeItem(pick(cls)+'17',Math.random()<.3?'rare':'uncommon',true))],[.10,()=>drop(makeItem('skorMoss','rare'))],[.08,()=>drop(makeItem('ringMoss','rare'))],[1,()=>souls('sjal3',3)]],
@@ -3140,7 +3200,7 @@ function hurtPlayer(dmg, dir, o={}){
   if(T.invT>0 && !o.noDodge) return false;   // Kattens bjällra: osynlig
   if(!o.noDodge && trk()==='bjallra' && G.time>=(T.bjCd||0) && Math.random()<.2){ T.invT=2; T.bjCd=G.time+15; trDeaggro();
     G.fx.push({type:'text',x:p.x,y:p.y-p.h-16,text:'🔔 Puff! Borta.',color:'#e8d8ff',t:0,dur:1,size:14}); for(let i=0;i<14;i++) particle(p.x+rand(-14,14),p.y-rand(5,60),pick(['#e8d8ff','#fff','#c8b0ff']),rand(-50,50),rand(-60,0),.6,3,0); return false; }
-  let real = o.raw ? dmg : dmg*(o.melee?100/(100+(s.armorEff??s.armor)):1)*(1-elixV('def')/100)*(1-tv('s_bark')/100)*(o.melee?1-tv('g_kake')/100:1)*(1-cbtV('def')/100)*(T.drT>0?.7:1)*(T.big>0?.6:1)*(trk()==='rotfaste'&&T.still>=.5?.8:1);   // Järnkäke · Barkhudsbrygd · Hundvisslan   /* armor minskar BARA beröringsskada (o.melee), inte monstrens förmågor, projektiler, gift eller taggbuskar */
+  let real = o.raw ? dmg : dmg*(o.melee?100/(100+(s.armorEff??s.armor)):1)*(1-elixV('def')/100)*(1-tv('s_bark')/100)*(o.melee?1-tv('g_kake')/100:1)*(1-cbtV('def')/100)*(T.drT>0?.7:1)*(T.big>0?.6:1)*(trk()==='rotfaste'&&T.still>=.5?.8:1)*(p.nearPlant?1-tv('ko_hard')/100:1);   // Järnkäke · Barkhudsbrygd · Hundvisslan   /* armor minskar BARA beröringsskada (o.melee), inte monstrens förmågor, projektiler, gift eller taggbuskar */
   if(T.sh && T.sh.v>0 && T.sh.t>0){ const ab=Math.min(T.sh.v, real); T.sh.v-=ab; real-=ab; addNum(p.x+14, p.y-p.h-14, ab, 'dmg'); if(T.sh.v<=0.01){ T.sh=null; G.fx.push({type:'text',x:p.x,y:p.y-p.h-30,text:'Skölden brast!',color:'#cfe0ff',t:0,dur:.9,size:13}); } if(real<=0.001){ if(!o.noKb) p.inv=Math.max(p.inv,HURT_INV*.5); return true; } }   // sköld tar skadan först
   G.ch.hp -= real; SFX.hurt(); if(real>0){ solNoHitReset(); whiskyHit(); }
   if(o.melee && o.src && o.src.d && o.src.d.pois && real>0 && Math.random()<KROK_POIS.chance) poisonPlayer(KROK_POIS.dps, KROK_POIS.t, '🐊 Krokodilgift!');   /* krokodilens bett */
@@ -3176,6 +3236,7 @@ function trHit(m, dmg, o){   // skademodifierare på dina egna träffar
     if(sp==='liv' && Math.random()<.1){ k*=1.5; const hv=Math.min(Math.round(dmg*.5), G.stats.maxHp-G.ch.hp); if(hv>0){ G.ch.hp+=hv; p.healShow=(p.healShow||0)+hv; } G.fx.push({type:'text', x:m.x, y:m.y-m.d.h-28, text:'🩸 Livsstöld!', color:'#ff8a9a', t:0, dur:.9, size:13}); }
     if(sp==='kors' && Math.random()<.06){ T.kors=G.time+8; const hv=Math.min(Math.round(G.stats.maxHp*.05), G.stats.maxHp-G.ch.hp); if(hv>0){ G.ch.hp+=hv; p.healShow=(p.healShow||0)+hv; } G.fx.push({type:'text', x:p.x, y:p.y-p.h-26, text:'✝️ Korsfararen!', color:'#ffe08a', t:0, dur:1.1, size:14}); }
     if(sp==='gift' && o.basic && Math.random()<KROK_POIS.chance) krokPoison(m);
+    if(sp==='moln' && Math.random()<.1) molnbrott(m);
   }
   if((T.kors||0)>G.time) k*=1.2;   // Korsfararen: +20 % skada
   if(T.sprit>0) k*=1.3;   // Spridflaskan: +30 % skada
@@ -3272,6 +3333,7 @@ function jqTick(p){
   if(questState('trj2')==='active') questEvent('jq_top');
 }
 function trKill(m){   // du dödade ett monster
+  if(G.ch && G.ch.cls==='lott') lottKill(m);
   if(G.ch && G.ch.cls==='skog' && G.p && rank('dj_efter') && G.p.cds.s_skalv>0) G.p.cds.s_skalv=Math.max(0,G.p.cds.s_skalv-tv('dj_efter'));   /* Efterskalv */
   if(G.ch && G.ch.cls==='hippie' && G.p){
     if(rank('n_kill') && rank('n_wait') && (G.p.wfi||0)<rank('n_wait') && Math.random()*100<tv('n_kill')){ G.p.wfi=(G.p.wfi||0)+1; sparks(G.p.x, G.p.y-60, '#ffd23f', 8); }   // Jaktlycka
@@ -3470,6 +3532,11 @@ function basicAttack(){
     const t = whisperTarget();
     G.projs.push({type:'whisper', x:p.x+p.face*22, y:p.y-44, vx:p.face*320, vy:-20, speed:470, homing:0.9, target:t, seek:150, face:p.face, ox:p.x, oy:p.y-34, dmg:rollAtk(), dist:0, maxDist:WHISPER_RANGE+60, life:1.6, hit:new Set(), critAdd:HIT_AIR?10:0});
     netShot(G.projs[G.projs.length-1]);
+  } else if(s.mode==='water'){   // Kolonilottaren: vattenstråle – vattnar plantor på vägen
+    startAtkAnim('cast'); SFX.water();
+    const range=WATER_RANGE*s.range, t=rangedTarget(range, 100, 110, true) || rangedTarget(range, 100, 110), pt=t?null:thirstyPlant(range);
+    const pr={type:'water', x:p.x+p.face*22, y:p.y-38, vx:p.face*560, vy:-90, speed:560, homing:t?.85:0, target:t, plantT:pt, g:t||pt?0:WATER_G, dmg:Math.max(1,Math.round(rollAtk()*(1+tv('ko_vatt')/100))), dist:0, maxDist:t||pt?99999:range, life:1.4, hit:new Set(), wat:new Set(), basic:true, critAdd:HIT_AIR?10:0};
+    G.projs.push(pr); netShot(pr);
   } else {
     if(s.mode==='whisper') throttleMsg('mana','Inte tillräckligt med mana – du slår med staven.','#9cc6ff');
     startAtkAnim('swing'); SFX.swing();
@@ -3567,6 +3634,121 @@ function updateWisps(dt){   // varje irrbloss stannar där det frammanades och s
     const pr={type:'wispshot', x:w.x, y:w.y, vx:0, vy:0, speed:640, homing:1, target:t, dmg:Math.max(1,Math.round(rollAtk()*IRR_DMG*(1+tv('v_irrdans')/100))), dist:0, maxDist:99999, life:1.4, hit:new Set()};
     G.projs.push(pr); netShot(pr);
   }
+}
+/* ---------- Kolonilottarens plantor (p.plants) – bara ägaren räknar skada och läkning, de andra ser dem via 'pl' i läget ---------- */
+let plantSeq = 0;
+const PLANT_K = {pump:0, nass:1, sol:2}, PLANT_KN = ['pump','nass','sol'];
+function plantStage(q){ const st = q.g>=PLANT_GROW[1] ? 3 : q.g>=PLANT_GROW[0] ? 2 : 1;
+  if(st>q.st){ q.st=st; for(let i=0;i<10;i++) particle(q.x+rand(-14,14), q.y-rand(4,30), pick(['#7dff8a','#c8ffb0','#ffe066']), rand(-40,40), rand(-90,-30), .6, 2.6, 60);
+    if(st===3) G.fx.push({type:'text', x:q.x, y:q.y-(q.k==='sol'?96:q.k==='pump'?44:40), text:q.k==='pump'?'🎃 Fullvuxen!':q.k==='sol'?'🌻 Fullvuxen!':'🌿 Fullvuxen!', color:'#c8ff9a', t:0, dur:.9, size:12}); }
+  return q.st; }
+const plantsOf = k => ((G.p && G.p.plants) || []).filter(q=>q.k===k);
+const solAlive = () => ((G.p && G.p.plants) || []).some(q=>q.k==='sol');
+function plantEff(q, sol){ return (q.prize ? 1+tv('ko_pris')/100 : 1) * (q.k!=='sol' && (sol ?? solAlive()) ? 1+tv('ko_vaxthus')/200 : 1); }   // Prisvinnaren · Växthuseffekt
+const lottAspd = () => G.p && G.p.inSun ? tv('ko_foto')/100 : 0;   // Fotosyntes
+function plantSpot(dx){   // en plats på marken framför spelaren – samma plattform om du står på en
+  const p=G.p; let x=p.x+p.face*dx, pl=p.onGround && !p.climb ? p.plat : null;
+  if(!pl) pl=platBelow(x, p.y-10) || platBelow(p.x, p.y-10);
+  if(!pl) return {x:p.x, y:p.y, plat:null};
+  x=clamp(x, pl.x1+14, pl.x2-14); return {x, y:yAt(pl,x), plat:pl};
+}
+function addPlant(k, S, o={}){
+  const p=G.p; p.plants=p.plants||[];
+  const q={k, id:++plantSeq, x:S.x, y:S.y, plat:S.plat, g:0, t:0, st:1, full:0, prize:false, life:10, tick:1, cd:.3, ...o};
+  plantStage(q); p.plants.push(q);
+  for(let i=0;i<12;i++) particle(q.x+rand(-10,10), q.y-2, pick(['#8a6a44','#5a4330','#b8956a']), rand(-70,70), rand(-160,-60), .5, 3, 700);
+  return q;
+}
+function removePlant(q){ const L=G.p && G.p.plants; if(!L) return; const i=L.indexOf(q); if(i>=0) L.splice(i,1); }
+function plantWither(q){ for(let i=0;i<8;i++) particle(q.x+rand(-12,12), q.y-rand(2,26), pick(['#8a7a4a','#6a5a2a','#b8a060']), rand(-20,20), rand(-40,-5), .8, 2.6, 120); }
+function waterPlant(q){
+  if(q.st>=3) return false;
+  q.g+=waterAmt(); plantStage(q);
+  for(let i=0;i<6;i++) particle(q.x+rand(-10,10), q.y-rand(8,30), pick(['#8fd8ff','#c8f0ff','#5ab8ff']), rand(-30,30), rand(-60,10), .5, 2.4, 300);
+  return true;
+}
+function thirstyPlant(range){   // närmaste planta framför dig som inte är fullvuxen (dit vattnet går när ingen fiende finns)
+  const p=G.p; let best=null, bd=range;
+  for(const q of p.plants||[]){ if(q.st>=3) continue; const dx=(q.x-p.x)*p.face; if(dx<-10 || Math.abs(q.y-p.y)>170) continue; const d=Math.hypot(q.x-p.x,q.y-p.y); if(d<bd){ bd=d; best=q; } }
+  return best;
+}
+function waterTick(pr){   // vattenstrålen vattnar dina plantor på vägen (en gång per planta)
+  const L=G.p && G.p.plants; if(!L || !L.length) return !!pr.plantT;
+  for(const q of L){ if(pr.wat.has(q)) continue; const hw=q.k==='nass'?q.w/2:24;
+    if(Math.abs(q.x-pr.x)<hw && pr.y>q.y-(q.k==='sol'?90:66) && pr.y<q.y+8){ pr.wat.add(q); waterPlant(q); if(q===pr.plantT) return true; } }
+  if(pr.plantT){ if(!L.includes(pr.plantT)) return true; const dx=pr.plantT.x-pr.x, dy=(pr.plantT.y-16)-pr.y, d=Math.hypot(dx,dy)||1; pr.vx=dx/d*pr.speed; pr.vy=dy/d*pr.speed; }
+  return false;
+}
+function pumpFoes(q, R){ const out=[]; for(const m of G.monsters){ if(m.dead||m.pend||m.spawnT>0) continue; if(Math.hypot(m.x-q.x, aimY(m,q.y-20)-(q.y-20)) < R+m.d.w/3) out.push(m); } return out; }
+function pumpTouch(q){ for(const m of G.monsters){ if(m.dead||m.pend||m.spawnT>0) continue; if(Math.abs(m.x-q.x)<20+m.d.w/2 && m.y>q.y-46 && m.y<q.y+36) return true; } return false; }
+function pumpBoom(q, harvest){   // pumpan exploderar (eller skördas i förtid)
+  const R=pumpR(), mult=PUMP_MULT[q.st-1]*(1+tv('ko_jatte')/100)*plantEff(q);
+  for(const m of pumpFoes(q,R)) hitMonster(m, Math.max(1,Math.round(rollAtk()*mult)), {dir:Math.sign(m.x-q.x)||1, proc:true});
+  G.fx.push({type:'quake', x:q.x, y:q.y, t:0, dur:.45, r:R, c:'#ff9a3a'}); netFx('pump', q.x, q.y, R);
+  pumpBits(q.x, q.y, q.st);
+  if(q.st===3){ G.shakeT=Math.max(G.shakeT||0,.18); G.shakeMag=3; }
+  SFX.boom && SFX.boom();
+  if(!harvest && rank('ko_self') && Math.random()*100<tv('ko_self')){   // Självsådd
+    addPlant('pump', {x:q.x, y:q.y, plat:q.plat}, {life:PUMP_LIFE, arm:.6});
+    G.fx.push({type:'text', x:q.x, y:q.y-40, text:'🌰 Självsådd!', color:'#ffd27a', t:0, dur:.9, size:12});
+  }
+}
+function pumpBits(x, y, st){ const n=6+st*6; for(let i=0;i<n;i++) particle(x+rand(-8,8), y-12, pick(['#ff8a1a','#ffb03a','#e86a10','#fff0a0','#5a9a2a']), rand(-260,260), rand(-380,-120), .7, rand(2.5,5), 900); }
+function inNettle(q, m){ return Math.abs(m.x-q.x) < q.w/2+m.d.w/3 && m.y>q.y-50 && m.y<q.y+24; }
+function inMyNettle(m){ for(const q of (G.p && G.p.plants) || []) if(q.k==='nass' && inNettle(q,m)) return true; return false; }
+function nassTick(q, dt, ef){
+  q.tick-=dt; if(q.tick>0) return; q.tick+=1;
+  const mult=NASS_MULT[q.st-1]*(1+tv('ko_brann')/100)*ef, sl=NASS_SLOW[q.st-1]+tv('ko_kvav');
+  for(const m of G.monsters.slice()){ if(m.dead||m.pend||m.spawnT>0 || !inNettle(q,m)) continue;
+    let k=mult; if(rank('ko_feber')){ const n=q.fb.get(m.id)||0; k*=1+Math.min(n,FEBER_MAX)*tv('ko_feber')/100; q.fb.set(m.id,n+1); }   // Nässelfeber
+    hitMonster(m, Math.max(1,Math.round(rollAtk()*k)), {kind:'thorn', pois:true, noKb:true, noBurn:true, proc:true, quiet:true});
+    if(!m.dead && !m.pend) slowMonster(m, sl, 1.3);
+    for(let i=0;i<3;i++) particle(m.x+rand(-10,10), m.y-rand(4,24), pick(['#6ad83a','#c8ff9a','#3a8a2a']), rand(-20,20), rand(-60,-20), .45, 2.2, 60);
+  }
+}
+function solTick(q, dt, ef){
+  const p=G.p, R=solR(), near=(x,y)=>Math.abs(x-q.x)<R && Math.abs(y-q.y)<160;
+  const me=!p.dead && near(p.x,p.y); if(me) p.inSun=true;
+  q.tick-=dt;
+  if(q.tick<=0){ q.tick+=1;
+    const pct=SOL_HEAL[q.st-1]*(1+tv('ko_sol')/100)*ef/100;
+    if(me && G.ch.hp<G.stats.maxHp) healPlayer(G.stats.maxHp*pct);
+    const pid=myPid(); if(pid && inParty()) for(const [id,o] of Object.entries(G.others)){
+      if(o.pid!==pid || o.map!==G.mapId || o.pose==='dead' || !near(o.x,o.y)) continue;
+      const v=Math.round((o.mhp||100)*pct*100)/100; if(Net.role==='host') netTo(id,{t:'heal', v}); else netToHost({t:'heal', to:id, v}); }
+    for(let i=0;i<6;i++){ const a=Math.random()*Math.PI*2, r=Math.random()*R*.8; particle(q.x+Math.cos(a)*r, q.y-rand(4,30), pick(['#fff3a0','#ffe066','#c8ff9a']), 0, rand(-50,-20), .9, 2.4, -10); }
+  }
+  if(q.st===3){ q.cd-=dt; if(q.cd<=0){ const t=nearestMonster(q.x, q.y-60, SOL_RANGE);
+    if(!t) q.cd=.2; else { q.cd=SOL_SHOT; q.shotT=G.time;
+      const pr={type:'seed', x:q.x+4, y:q.y-82, vx:0, vy:-120, speed:560, homing:1, target:t, dmg:Math.max(1,Math.round(rollAtk()*SOL_DMG*(1+tv('ko_fro')/100)*ef)), dist:0, maxDist:99999, life:1.5, hit:new Set()};
+      G.projs.push(pr); netShot(pr); } } }
+}
+function updatePlants(dt){
+  const p=G.p, L=p.plants, sol=L.some(q=>q.k==='sol'), gk=1+tv('ko_grod')/100;
+  p.nearPlant=false; p.inSun=false;
+  for(let i=L.length-1;i>=0;i--){ const q=L[i]; if(!q) continue;
+    q.t+=dt; q.g+=dt*gk*(sol && q.k!=='sol' ? 1+tv('ko_vaxthus')/100 : 1); plantStage(q);   // Gröna fingrar · Växthuseffekt
+    if(q.st===3){ q.full+=dt; if(!q.prize && rank('ko_pris') && q.full>=PRIZE_T){ q.prize=true; G.fx.push({type:'text', x:q.x, y:q.y-(q.k==='sol'?110:56), text:'🏅 Prisvinnare!', color:'#9fd0ff', t:0, dur:1, size:12}); } }
+    if(Math.abs(q.x-p.x)<NEAR_PLANT && Math.abs(q.y-p.y)<160) p.nearPlant=true;
+    const ef=plantEff(q, sol); let gone=false;
+    if(q.k==='pump'){ q.arm=(q.arm||0)-dt; if(q.arm<=0 && pumpTouch(q)){ L.splice(i,1); pumpBoom(q); continue; } }
+    else if(q.k==='nass') nassTick(q, dt, ef);
+    else solTick(q, dt, ef);
+    if(q.t>=q.life){ L.splice(L.indexOf(q),1); if(q.k==='pump' && pumpFoes(q,pumpR()).length) pumpBoom(q); else plantWither(q); }
+  }
+  if(p.inSun && rank('ko_foto')) G.ch.mp=Math.min(G.stats.maxMp, G.ch.mp+tv('ko_foto')/6*dt);   // Fotosyntes
+}
+function lottKill(m){   // Ogräs överallt: ett litet nässelsnår gror där fienden föll
+  if(!rank('ko_ogras') || !G.p || !inMyNettle(m)) return;
+  const L=G.p.plants, minis=L.filter(q=>q.mini); if(minis.length>=tv('ko_ogras')) removePlant(minis[0]);
+  const pl=platBelow(m.x, m.y-10); if(!pl) return;
+  addPlant('nass', {x:m.x, y:yAt(pl,m.x), plat:pl}, {mini:true, w:nassW()/2, life:2+tv('ko_ogras'), g:PLANT_GROW[0], tick:.4, fb:new Map()});
+}
+function molnbrott(m){   // Molnbrottet: regnmoln – plantorna växer ett steg, fiender nära målet tar 60 %
+  G.fx.push({type:'text', x:m.x, y:m.y-m.d.h-28, text:'🌧️ Molnbrott!', color:'#9fd8ff', t:0, dur:.9, size:13});
+  for(const q of (G.p && G.p.plants) || []) if(q.st<3){ q.g=Math.max(q.g, PLANT_GROW[q.st-1]); plantStage(q); }
+  for(let i=0;i<18;i++) particle(m.x+rand(-70,70), m.y-m.d.h-70+rand(-10,10), pick(['#8fd8ff','#c8f0ff','#5ab8ff']), rand(-10,10), rand(240,360), .35, 2.2, 500);
+  for(const n of G.monsters.slice()){ if(n===m||n.dead||n.pend||n.spawnT>0) continue; if(Math.hypot(n.x-m.x,n.y-m.y)<120) hitMonster(n, Math.max(1,Math.round(rollAtk()*.6)), {noKb:true, proc:true}); }
 }
 function throwKnife(t, dmg, o={}){
   const p=G.p, range=kastRange();
@@ -3725,6 +3907,22 @@ const ABIL_USE = {
     G.fx.push({type:'quake', x:p.x, y:p.y, t:0, dur:.55, r:R, c:'#ff9a3a'}); netFx('quake2', p.x, p.y, R);
     G.shakeT=0.4; G.shakeMag=7;   // kartan skakar för spelaren
     for(let i=0;i<18;i++) particle(p.x+rand(-R,R)*.8, p.y-2, pick(['#8a6a44','#b8956a','#5a4330','#ffb35a']), rand(-40,40), rand(-280,-80), .65, 3.5, 900);
+  },
+  pumpa(){
+    startSkillAnim('cast');
+    const L=plantsOf('pump'); while(L.length>=pumpMax()){ const old=L.shift(); removePlant(old); pumpBoom(old, true); }   // den äldsta pumpan skördas (exploderar)
+    addPlant('pump', plantSpot(70), {life:PUMP_LIFE, arm:.3});
+  },
+  nassla(){
+    startSkillAnim('cast');
+    for(const q of plantsOf('nass')) if(!q.mini) removePlant(q);
+    addPlant('nass', plantSpot(90), {life:nassLife(), w:nassW(), tick:.5, fb:new Map()});
+  },
+  solros(){
+    startSkillAnim('cast');
+    for(const q of plantsOf('sol')) removePlant(q);
+    addPlant('sol', plantSpot(0), {life:solLife(), tick:1, cd:.3});
+    log('🌻 Du sådde en solros – stå i dess sken så helas du.','#ffe066');
   },
   v_irrbloss(){
     const p=G.p; p.wisps=p.wisps||[]; p.wisps.push({t:IRR_T, max:IRR_T, x:p.x, y:p.y-88, by:p.y-88, ph:Math.random()*6, cd:0.4});
@@ -3940,10 +4138,11 @@ function hitMonster(m, dmg, o={}){
 
   if(o.basic && !o.by && G.p && G.p.cds.turbo>0 && tv('g_rytm')) G.p.cds.turbo=Math.max(0,G.p.cds.turbo-tv('g_rytm'));   // Rytm
   if(o.basic && !o.by && G.p && G.p.cds.backstab>0 && tv('t_cdr')) G.p.cds.backstab=Math.max(0,G.p.cds.backstab-tv('t_cdr'));   // Hugg på hugg (även som gäst)
+  if(!o.by && G.ch && G.ch.cls==='lott' && dmg>0 && rank('ko_kvav') && inMyNettle(m)) dmg=Math.max(1,Math.round(dmg*(1+tv('ko_kvav')/100)));   // Kvävande ogräs
   const by = o.by || Net.myId;
   if(isGuestNet()){
     // Gäst: visa direkt, låt värden avgöra (värden äger monstren)
-    m.hp -= dmg; m.showHp=4; m.predT=G.time+0.7; if(o.kind!=='burn' && o.kind!=='root') SFX.hit(o.kind==='crit'); if(m.type==='kissekatt' && o.kind!=='bleed') SFX.meow(m.x);
+    m.hp -= dmg; m.showHp=4; m.predT=G.time+0.7; if(o.kind!=='burn' && o.kind!=='root' && !o.quiet) SFX.hit(o.kind==='crit'); if(m.type==='kissekatt' && o.kind!=='bleed') SFX.meow(m.x);
     if(!o.noKb){ m.hurtT=0.4; m.dir=-(o.dir||1); }
     addNum(m.x, m.y-m.d.h-6, dmg, o.rumor?'rumor':o.pois?'poison':o.kind||'dmg', m);
     sparks(m.x, m.y-m.d.h/2, '#fff3b0', 6);
@@ -3954,7 +4153,7 @@ function hitMonster(m, dmg, o={}){
   }
   m.hp -= dmg; m.showHp = 4; m.lastBy = by; m.aggro = by; m.aggroT = 10; m.lastBasic = !!o.basic;
   if(o.noKb && !m.d.arena && !m.d.fly && !(m.rootT>0)){ const a=by===Net.myId?G.p:G.others[by]; if(a){ m.dir=Math.sign(a.x-m.x)||m.dir; m.state='walk'; m.turnT=0; m.osc=0; } }   // t.ex. irrbloss: monstret vänder sig och går mot spelaren
-  if(by===Net.myId && o.kind!=='burn' && o.kind!=='root') SFX.hit(o.kind==='crit');
+  if(by===Net.myId && o.kind!=='burn' && o.kind!=='root' && !o.quiet) SFX.hit(o.kind==='crit');
   if(by===Net.myId && m.type==='kissekatt' && o.kind!=='bleed') SFX.meow(m.x);   // jamar när man slår den   // monstret går mot den som anföll (som i MapleStory)
   if(m.d.arena){ if(!o.noKb) m.hurtT=Math.max(m.hurtT,0.05); }
   else if(!o.noKb && !(m.hardT>0) && !(m.d.boss && (m.type==='stenappa' || m.d.mini))){ m.kb=(o.dir||Math.sign(m.x-G.p.x)||1)*70; m.kbT=0.15; m.hurtT=0.45; m.dir=-(o.dir||1); }
@@ -3996,7 +4195,7 @@ function killMonster(m){
   if(d.loot) for(const [b,pp,r] of d.loot) if(Math.random() < pp*(1+db/100)){ spawnDrop(m, {kind:'item', item:makeItem(b,r), owner:killer}); if(killer===Net.myId) log(`✨ <b style="color:${RAR[r].color}">${BASES[b].name}</b> föll till marken!`,RAR[r].color); }
   if(d.oneOf){ const r=Math.random(); let acc=0; for(const [b,pp,rar] of d.oneOf){ acc+=pp; if(r<acc){ const it=rar?makeItem(b,rar):{uid:uid(), base:b, count:1}; spawnDrop(m,{kind:'item', item:it, owner:killer}); if(killer===Net.myId) log(`✨ <b style="color:${RAR[rar||'rare'].color}">${rar?BASES[b].name:CONS[b].name}</b> föll till marken!`, RAR[rar||'rare'].color); break; } } }   // alltid exakt en sak (Krokoloco)
   if(oreMob(m.type) && Math.random()<ORE_P){ const o=pick(ORES); spawnDrop(m,{kind:'item', item:{uid:uid(), base:o, count:1}, owner:killer}); if(killer===Net.myId) log(`⛏️ <b style="color:${RAR.epic.color}">${CONS[o].name}</b> föll till marken!`,RAR.epic.color); }
-  if(d.rwpn && Math.random()<d.rwpn*(1+db/100)){ const id=pick(['yxa','bage','stav','kniv','nave'])+'Krok'; spawnDrop(m,{kind:'item', item:makeItem(id,'rare'), owner:killer}); if(killer===Net.myId) log(`✨ <b style="color:${RAR.rare.color}">${BASES[id].name}</b> föll till marken!`,RAR.rare.color); }   // krokodilernas giftvapen
+  if(d.rwpn && Math.random()<d.rwpn*(1+db/100)){ const id=pick(WT_ALL)+'Krok'; spawnDrop(m,{kind:'item', item:makeItem(id,'rare'), owner:killer}); if(killer===Net.myId) log(`✨ <b style="color:${RAR.rare.color}">${BASES[id].name}</b> föll till marken!`,RAR.rare.color); }   // krokodilernas giftvapen
   if(m.rare && Math.random()<.10){   // silvermonster: 10 % chans till ett Uncommon-vapen i monstrets level, för klassen som dödade det
     const cls = killer===Net.myId ? G.ch.cls : ((G.others[killer]&&G.others[killer].cls)||'skog'), wid=silverWpn(cls, m.d.lvl);
     if(wid) spawnDrop(m, {kind:'item', item:makeItem(wid,'uncommon',true), owner:killer});
@@ -4702,6 +4901,7 @@ function updateProjs(dt){
   for(let i=G.projs.length-1;i>=0;i--){
     const pr=G.projs[i]; pr.t=(pr.t||0)+dt;
     if(pr.type==='log'){ if(updateLog(pr,dt)) G.projs.splice(i,1); continue; }
+    if(pr.type==='water' && !pr.cos && waterTick(pr)){ G.projs.splice(i,1); continue; }
     pr.life-=dt;
     let tg=pr.target; if(tg && tg.dead) tg=pr.target=null;
     if(!tg && pr.seek && !pr.cos && pr.t>0.05){
@@ -4720,6 +4920,7 @@ function updateProjs(dt){
     if(pr.type==='bomb' && Math.random()<.8) particle(pr.x-pr.vx*0.01,pr.y,pick(['#ffd23f','#ff9a3a','#fff1b0']),rand(-30,30),rand(-40,10),.3,2.5,80);
     if(pr.type==='wispshot' && Math.random()<.7) particle(pr.x,pr.y,pick(['#bff7ff','#7fe0ff']),rand(-15,15),rand(-15,15),.3,2,0);
     if(pr.type==='whisper' && Math.random()<.7) particle(pr.x,pr.y,pick(['#c9a2ff','#8f6bff','#e8dcff']),rand(-20,20),rand(-20,20),.45,2.5,0);
+    if(pr.type==='water' && Math.random()<.8) particle(pr.x,pr.y,pick(['#8fd8ff','#c8f0ff','#5ab8ff']),rand(-25,25),rand(-10,40),.35,2.2,300);
     if(pr.type==='fire' && Math.random()<.9) particle(pr.x,pr.y,pick(['#ff7a1a','#ffd23f','#ff4a1a']),rand(-30,30),rand(-50,10),.4,3.5,-60);
     let hitM=null;
     if(tg){ if(Math.hypot(tg.x-pr.x,aimY(tg,pr.y)-pr.y) < Math.max(16,MOBS[tg.type].w*.45)) hitM=tg; }
@@ -4732,6 +4933,12 @@ function projHit(pr, m){
   const dir=Math.sign(pr.vx)||1, boom=pr.type==='fire'||pr.type==='bomb';
   if(pr.cos){ if(boom) explode(pr); else sparks(m.x, m.y-m.d.h/2, (pr.type==='whisper'||pr.type==='echo')?'#c9a2ff':pr.type==='wispshot'?'#bff7ff':'#fff3b0', 4); return; }
   if(boom){ explode(pr); return; }
+  if(pr.type==='water'){   // vattenstrålen (basattacken) – Gödselvatten förgiftar
+    hitMonster(m, pr.dmg, {dir, basic:true, critAdd:pr.critAdd||0}); pr.hit.add(m);
+    for(let i=0;i<8;i++) particle(m.x, m.y-m.d.h/2, pick(['#8fd8ff','#c8f0ff','#ffffff']), rand(-110,110), rand(-140,-20), .4, 2.4, 500);
+    if(rank('ko_gods') && !m.dead) addBleed(m, pr.dmg, {dps:pr.dmg*tv('ko_gods')/100/4, t:4, max:2, src:'ko', pois:true});
+    return; }
+  if(pr.type==='seed'){ hitMonster(m, pr.dmg, {dir, noKb:true, proc:true}); pr.hit.add(m); sparks(m.x, m.y-m.d.h/2, '#ffd23f', 5); return; }
   hitMonster(m, pr.dmg, {dir, noKb:pr.type==='wispshot', basic:pr.type==='arrow'||pr.type==='whisper'||!!pr.basic, critAdd:pr.critAdd||0});
   if(pr.type==='whisper'||pr.type==='echo'||pr.type==='wispshot') lightBurst(m.x, m.y-m.d.h/2, pr.type==='whisper'?'#c9a2ff':'#9fe8ff', pr.type==='echo'?34:22);
   if(pr.type==='kastkniv' && !pr.cos && Math.random()*100<tv('k_blod')) addBleed(m, pr.dmg, {dps:pr.dmg/6, t:6, max:3, src:'k'});
@@ -6341,6 +6548,8 @@ const LOOK = {
            top:['#6e44c2','#341c6e'], pants:['#3a2178','#22104a'], shoe:['#2c1d4a','#140a28'], sleeve:'robe'},
   gata:   {style:'skog', torso:'gata', hatK:'band', skin:['#e8b88a','#b87c50'], hair:['#3a2618','#1a0e06'], eye:'#5a3a1a',
            top:['#f2f0ea','#bdb8ac'], pants:['#2a2a34','#121218'], shoe:['#d8342a','#7a1414'], sleeve:'tank'},
+  lott:   {style:'skog', torso:'lott', hatK:'halm', skin:['#f6cfa6','#d4966c'], hair:['#f2cb6a','#b0812a'], eye:'#2f6a9a',
+           top:['#c8433a','#7a2018'], pants:['#4a72a8','#2a4670'], shoe:['#6a4a2a','#3a2414'], sleeve:'rolled'},
   psykopat:{style:'viskare', torso:'psykopat', skin:['#f8dcc4','#d6a284'], hair:['#2a2a30','#101014'], eye:'#9a2a2a',
            top:['#34343e','#16161c'], pants:['#2a2a32','#141418'], shoe:['#1e1a1a','#0a0808'], sleeve:'long'},
 };
@@ -6375,7 +6584,7 @@ const NPC_LOOK = {
   dagny: {style:'ylva', skin:['#eec39c','#c48a62'], hair:['#d8d8e0','#9a9aa8'], eye:'#3a7aa8',
           top:['#2e4a7a','#1a2a4a'], pants:['#3a3040','#201a28'], shoe:['#3a2a20','#1e140c'], sleeve:'long', eq:{brost:{req:8,rarity:'common'}, vapen:{wtype:'spjut',req:15,rarity:'common'}}},
 };
-const CLS_RIM={skog:'rgba(255,190,120,.42)',hippie:'rgba(255,230,140,.45)',viskare:'rgba(140,225,255,.55)',psykopat:'rgba(255,80,110,.45)',gata:'rgba(255,205,140,.42)'};
+const CLS_RIM={skog:'rgba(255,190,120,.42)',hippie:'rgba(255,230,140,.45)',viskare:'rgba(140,225,255,.55)',psykopat:'rgba(255,80,110,.45)',gata:'rgba(255,205,140,.42)',lott:'rgba(170,255,140,.45)'};
 const shadeC=(h,t)=>t>0?mixHex(h,'#ffffff',t):mixHex(h,'#000000',-t);
 
 /* ---------- Utseende för spelargubbar (väljs när man skapar gubben, kan ändras i gubbvalet) ----------
@@ -6393,13 +6602,14 @@ const APP_OPT = {
 };
 const APP_KEYS = Object.keys(APP_OPT);
 const HS_ID = ['kort','lugg','lang','hast','spretig','flata','flint'];
-const HAT_NAME = {skog:'Toppluva', hippie:'Blomkrans', viskare:'Spetsig huva', psykopat:'Huva', gata:'Pannband'};
+const HAT_NAME = {skog:'Toppluva', hippie:'Blomkrans', viskare:'Spetsig huva', psykopat:'Huva', gata:'Pannband', lott:'Halmhatt'};
 const DEF_APP = {
   skog:   {skin:0, hc:0, hs:0, eye:0, ec:0, mouth:2, beard:3, hat:1, glas:0},
   hippie: {skin:0, hc:1, hs:2, eye:0, ec:1, mouth:0, beard:0, hat:1, glas:1},
   viskare:{skin:1, hc:5, hs:0, eye:0, ec:3, mouth:0, beard:0, hat:1, glas:0},
   psykopat:{skin:1, hc:2, hs:1, eye:3, ec:4, mouth:1, beard:1, hat:1, glas:0},
   gata:   {skin:2, hc:2, hs:6, eye:0, ec:0, mouth:2, beard:2, hat:1, glas:0},
+  lott:   {skin:0, hc:1, hs:5, eye:2, ec:2, mouth:0, beard:0, hat:1, glas:0},
 };
 function appOf(cls, app){ const d=DEF_APP[cls]||DEF_APP.skog, a={}; for(const k of APP_KEYS){ const v=app&&app[k]; a[k]=Number.isInteger(v)&&v>=0&&v<APP_OPT[k].list.length ? v : d[k]; } return a; }
 const LOOK_CACHE = new Map();
@@ -6585,6 +6795,15 @@ function drawHeadPl(c,L,by,eq,o){
     const fl=Math.sin(G.time*6)*1.8, fl2=Math.sin(G.time*6+1)*1.8;
     c.fillStyle='#c02a22'; for(const [k,f] of [[0,fl],[1,fl2]]){ c.beginPath(); c.moveTo(hx-13,hy-8); c.quadraticCurveTo(hx-19,hy-8+k*4+f,hx-25-k*2,hy-5+k*6+f); c.lineTo(hx-23-k*2,hy-1.5+k*6+f); c.quadraticCurveTo(hx-18,hy-4+k*4+f,hx-13,hy-4.5); c.closePath(); c.fill(); c.strokeStyle=INK; c.lineWidth=.9; c.stroke(); }
     c.fillStyle='#e8453a'; ell(c,hx-13,hy-6.4,2.4,2.8); c.strokeStyle=INK; c.lineWidth=.8; c.beginPath(); c.ellipse(hx-13,hy-6.4,2.4,2.8,0,0,7); c.stroke();
+  } else if(hat && L.hatK==='halm'){   // halmhatt med brett brätte och rött band
+    const g=c.createLinearGradient(hx,hy-24,hx,hy-4); g.addColorStop(0,'#f6e0a0'); g.addColorStop(1,'#c8a050');
+    c.fillStyle=g; c.beginPath(); c.ellipse(hx+1,hy-6,24,5.6,-.04,0,7); c.fill(); c.strokeStyle=INK; c.lineWidth=1.1; c.stroke();
+    c.beginPath(); c.moveTo(hx-12.5,hy-7); c.bezierCurveTo(hx-13,hy-23,hx+14,hy-24,hx+13.5,hy-7); c.closePath(); c.fill(); c.stroke();
+    c.save(); c.clip(); c.strokeStyle='rgba(140,100,30,.45)'; c.lineWidth=.8; for(let i=-4;i<=4;i++){ c.beginPath(); c.moveTo(hx+i*3.2,hy-7); c.quadraticCurveTo(hx+i*2.4,hy-15,hx+i*1.2,hy-21); c.stroke(); } c.restore();
+    c.strokeStyle='rgba(140,100,30,.4)'; c.lineWidth=.7; for(let i=0;i<9;i++){ const a=Math.PI*(.15+i*.09); c.beginPath(); c.moveTo(hx+1+Math.cos(a)*22,hy-6+Math.sin(a)*4.6); c.lineTo(hx+1+Math.cos(a)*15,hy-6+Math.sin(a)*3); c.stroke(); }
+    c.fillStyle='#c8342a'; c.beginPath(); c.moveTo(hx-12.6,hy-8.5); c.quadraticCurveTo(hx+1,hy-6,hx+13.6,hy-8.5); c.lineTo(hx+13.4,hy-11.8); c.quadraticCurveTo(hx+1,hy-9.6,hx-12.8,hy-11.8); c.closePath(); c.fill(); c.strokeStyle=INK; c.lineWidth=.8; c.stroke();
+    flowerPl(c,hx-9,hy-11,1.8,'#ffe066');
+    for(const [x,y,a] of [[hx+22,hy-4,.4],[hx-22,hy-5,-.6]]){ c.strokeStyle='#d8b060'; c.lineWidth=.9; line(c,x,y,x+Math.cos(a)*4,y+Math.sin(a)*4+2); }   // halmstrån som sticker ut
   } else if(hat){
     if(L.style==='skog'){   // grön stickad mössa med vit tofs
       const bg=c.createLinearGradient(hx,hy-21,hx,hy-4); bg.addColorStop(0,'#74b45a'); bg.addColorStop(1,'#3a7030');
@@ -6657,7 +6876,7 @@ function animAt(name,rest,k){
   const out={}; for(const key in rest) out[key]=A[key]+(B[key]-A[key])*e; return out;
 }
 function poseOf(o){
-  const w=(o.eq||{}).vapen, wt=w?w.wtype:'', rest=wt==='bage'?REST.bow:wt==='stav'?REST.staff:wt==='nave'?REST.fist:REST.melee;
+  const w=(o.eq||{}).vapen, wt=w?w.wtype:'', rest=wt==='bage'?REST.bow:wt==='stav'||wt==='kanna'?REST.staff:wt==='nave'?REST.fist:REST.melee;
   const k=o.t||0;
   let name=null;
   const dual = wt==='kniv' && o.eq && o.eq.vapen2 && o.eq.vapen2.wtype==='kniv';
@@ -6728,6 +6947,19 @@ const TORSO = {
     const sg=c.createLinearGradient(-8,0,8,0); sg.addColorStop(0,'rgba(0,0,0,.28)'); sg.addColorStop(.6,'rgba(0,0,0,0)'); c.fillStyle=sg; c.fillRect(-9,-42+by,18,24); c.restore();
     c.strokeStyle='#5a3a1a'; c.lineWidth=.8; c.beginPath(); c.moveTo(-1,-39.5+by); c.quadraticCurveTo(2.5,-33+by,6,-39.5+by); c.stroke();
     c.strokeStyle='#e8e8e8'; c.lineWidth=1; c.beginPath(); c.arc(2.6,-32.4+by,2.1,0,7); c.stroke(); line(c,2.6,-34.5+by,2.6,-30.3+by); line(c,2.6,-32.4+by,1.2,-30.9+by); line(c,2.6,-32.4+by,4,-30.9+by);
+  },
+  lott(c,L,by){   // rutig flanellskjorta under blå hängselbyxor med en fickfull fröpåsar
+    fillTorso(c,by,L.top);
+    c.save(); torsoPath(c,by); c.clip();
+    c.strokeStyle='rgba(40,6,0,.32)'; c.lineWidth=1.6; for(const x of [-6,-1.5,3,7.5]) line(c,x,-43+by,x,-16+by); for(const y of [-38,-33.5]) line(c,-10,y+by,10,y+by);
+    c.strokeStyle='rgba(255,230,200,.22)'; c.lineWidth=.7; for(const x of [-3.7,.8,5.3]) line(c,x,-43+by,x,-16+by);
+    const dg=c.createLinearGradient(-9,0,9,0); dg.addColorStop(0,'#5a86bc'); dg.addColorStop(1,'#2e4f7e'); c.fillStyle=dg;
+    c.beginPath(); c.moveTo(-6.5,-31+by); c.lineTo(6.5,-31+by); c.lineTo(9.5,-17+by); c.lineTo(-9.5,-17+by); c.closePath(); c.fill();
+    c.strokeStyle='rgba(255,240,200,.45)'; c.lineWidth=.6; c.setLineDash([1.4,1.4]); c.strokeRect(-4.5,-29.5+by,9,5.5); c.setLineDash([]);
+    c.fillStyle='#e8c34a'; c.fillRect(-3.2,-31.6+by,2.2,2.6); c.fillStyle='#6fbf4a'; ell(c,2.6,-30.6+by,1.6,2.4,.3);   // fröpåse + ett blad som sticker upp ur fickan
+    c.restore();
+    c.strokeStyle='#2e4f7e'; c.lineWidth=2.6; line(c,-6,-43+by,-5,-30.5+by); line(c,6.4,-43+by,5.4,-30.5+by);   // hängslen
+    c.fillStyle='#d8d0b8'; circ(c,-5,-30.8+by,1.1); circ(c,5.4,-30.8+by,1.1);
   },
   gata(c,L,by){   // vitt linne med svettfläckar, ett bälte med mästarspänne
     fillTorso(c,by,L.top);
@@ -6941,8 +7173,64 @@ function drawFist(c,it,back){
   c.strokeStyle='rgba(0,0,0,.5)'; c.lineWidth=.7; c.beginPath(); c.ellipse(0,-1.4,5.3,5.9,0,0,7); c.stroke();
   if(!back && it.rarity && it.rarity!=='common'){ c.fillStyle=rc; circ(c,3,3.6,.9); }
 }
+/* ---------- Kolonilottarens vattenkanna: handtaget i (0,0), kannan hänger under och pipen pekar framåt (+x) ---------- */
+const KANNA_LV = [[25,'#5a6a3a','#2a3418','#9fe08a','scale'],[24,'#3a2a2e','#140c0e','#c8342a','bandit'],[23,'#fff0c0','#c8a040','#ffffff','sun'],[22,'#5aa88a','#2a5a46','#c8f0d8','scale'],[21,'#f2c43a','#a8781a','#fff6c0','sun'],
+  [20,'#4a3a3a','#1e1414','#ff7a2a','ember'],[17,'#3a8a3a','#1a4a1a','#b8f06a','moss'],[15,'#c8342a','#6a1612','#ffd23f',''],[12,'#9a6a3a','#5a3a1a','#d8a868','claw'],[8,'#6a7684','#3a424c','#c8d0d8','tand'],[5,'#4f9a4a','#2a5a26','#9ad08a',''],[2,'#b4bcc4','#6a727c','#e0e6ec',''],[1,'#8a8478','#4e4a42','#b8b0a0','rust']];
+const KANNA_CR = [null,['#8a9098','#4a5058','#e8e4d8','tand'],['#8a5a36','#4a2a14','#d8a868','claw'],['#3a6aa8','#1a3460','#9ad0ff','scale'],['#4a6a3a','#1e3418','#c8f0a0','scale'],['#e8c34a','#8a6a1a','#fff6c0','gold']];
+function kannaPal(it){
+  const b=it && BASES[it.base], r=(it && it.req) || (b && b.req) || 1;
+  if(b && b.spec==='moln') return {m:'#e8f4ff', d:'#7aa8d8', rim:'#ffffff', deco:'moln'};
+  if(b && b.spec==='gift') return {m:'#4a8a2a', d:'#1e4a12', rim:'#9aff6a', deco:'gift'};
+  if(b && (b.theme==='sten' || b.id==='stKanna')) return {m:'#9a948a', d:'#5a564e', rim:'#c8c4bc', deco:'sten'};
+  const cm=b && /^crkanna(\d)$/.exec(b.id); if(cm){ const P=KANNA_CR[+cm[1]]; return {m:P[0], d:P[1], rim:P[2], deco:P[3], craft:true}; }
+  for(const [L,m,d,rim,deco] of KANNA_LV) if(r>=L) return {m, d, rim, deco};
+  return {m:'#8a8478', d:'#4e4a42', rim:'#b8b0a0', deco:'rust'};
+}
+function drawKanna(c, it, glow){
+  const P=kannaPal(it), rc=RAR[(it && it.rarity) || 'common'].color, hiR=it && ['epic','legendary'].includes(it.rarity);
+  c.save(); c.lineCap='round'; c.lineJoin='round';
+  if(hiR){ c.save(); c.globalCompositeOperation='lighter'; c.globalAlpha=.35+.15*Math.sin(G.time*4); c.drawImage(glowFor(rc),-22,-8,50,40); c.restore(); }
+  const ink='rgba(20,14,10,.85)';
+  // handtag (bågen man håller i)
+  c.strokeStyle=ink; c.lineWidth=4.6; c.beginPath(); c.moveTo(-8,8); c.quadraticCurveTo(-7,-3,0,-2.5); c.quadraticCurveTo(6,-2,6,8); c.stroke();
+  c.strokeStyle=P.d; c.lineWidth=2.8; c.stroke();
+  // pipen
+  c.fillStyle=P.d; c.beginPath(); c.moveTo(6,20); c.lineTo(22,5); c.lineTo(24.5,7.5); c.lineTo(8.5,23.5); c.closePath(); c.fill(); c.strokeStyle=ink; c.lineWidth=1.1; c.stroke();
+  c.strokeStyle=hexA(P.rim,.6); c.lineWidth=.8; line(c,8,20.6,22.4,6.6);
+  // stril (munstycket)
+  c.save(); c.translate(24,5.4); c.rotate(-.78); c.fillStyle=P.m; ell(c,0,0,4.6,2.6); c.strokeStyle=ink; c.lineWidth=1; c.beginPath(); c.ellipse(0,0,4.6,2.6,0,0,7); c.stroke();
+  c.fillStyle=P.d; for(const [x,y] of [[-2,-.6],[0,-.8],[2,-.6],[-1,.8],[1,.8]]) circ(c,x,y,.55); c.restore();
+  // själva kannan
+  const g=c.createLinearGradient(-11,0,9,0); g.addColorStop(0,shadeC(P.m,-.25)); g.addColorStop(.35,shadeC(P.m,.18)); g.addColorStop(.6,P.m); g.addColorStop(1,P.d);
+  c.fillStyle=g; c.beginPath(); c.moveTo(-10,7); c.lineTo(8,7); c.lineTo(9,23); c.quadraticCurveTo(-1,26.5,-11,23); c.closePath(); c.fill(); c.strokeStyle=ink; c.lineWidth=1.3; c.stroke();
+  c.save(); c.beginPath(); c.moveTo(-10,7); c.lineTo(8,7); c.lineTo(9,23); c.quadraticCurveTo(-1,26.5,-11,23); c.closePath(); c.clip();
+  if(P.deco==='rust'){ c.fillStyle='rgba(150,70,20,.55)'; for(const [x,y,r] of [[-6,12,2.2],[3,18,1.8],[-2,21,1.4],[5,10,1.2]]) circ(c,x,y,r); c.fillStyle='rgba(0,0,0,.35)'; circ(c,-7,19,.9); }
+  else if(P.deco==='moss'){ c.fillStyle='#6ab83a'; for(let x=-11;x<10;x+=3) ell(c,x,22.5+Math.sin(x)*1,2.4,1.6); }
+  else if(P.deco==='ember'){ c.globalCompositeOperation='lighter'; c.fillStyle=`rgba(255,120,30,${.45+.2*Math.sin(G.time*6)})`; for(const [x,y] of [[-5,14],[2,19],[5,11]]) circ(c,x,y,1.4); c.globalCompositeOperation='source-over'; }
+  else if(P.deco==='scale'){ c.strokeStyle=hexA(P.d,.8); c.lineWidth=.8; for(let y=10;y<24;y+=3.4) for(let x=-10+(y%2?1.6:0);x<9;x+=3.4){ c.beginPath(); c.arc(x,y,1.8,0,Math.PI); c.stroke(); } }
+  else if(P.deco==='bandit'){ c.fillStyle='#c8342a'; c.fillRect(-11,12,21,3); c.fillStyle='#f2ead8'; circ(c,-1,19,2.4); c.fillStyle='#0e0a0a'; circ(c,-1.8,18.6,.5); circ(c,-.2,18.6,.5); }
+  else if(P.deco==='sun'){ c.fillStyle=hexA('#ffffff',.55); for(let i=0;i<8;i++){ const a=i*Math.PI/4+G.time*.6; ell(c,-1+Math.cos(a)*4,16+Math.sin(a)*4,1.6,.8,a); } c.fillStyle='#fff6c0'; circ(c,-1,16,2.4); }
+  else if(P.deco==='moln'){ c.fillStyle='#ffffff'; for(const [x,y,r] of [[-5,14,3.2],[-1,12.5,3.8],[3.5,14,3]]) circ(c,x,y,r); c.fillStyle='#5ab8ff'; for(const x of [-4,0,4]){ c.beginPath(); c.moveTo(x,18); c.quadraticCurveTo(x+1.4,21,x,22); c.quadraticCurveTo(x-1.4,21,x,18); c.fill(); } }
+  else if(P.deco==='gift'){ c.fillStyle='#9aff6a'; for(const [x,y] of [[-6,15],[1,19],[4,12]]) circ(c,x,y,1.3); c.fillStyle='#1e4a12'; c.font='bold 7px system-ui'; c.textAlign='center'; c.fillText('☠',-1,18); }
+  else if(P.deco==='sten'){ c.strokeStyle='rgba(40,36,30,.5)'; c.lineWidth=.8; line(c,-8,11,-2,16); line(c,-2,16,4,13); line(c,1,20,7,22); }
+  else if(P.deco==='gold'){ c.strokeStyle='#fff6c0'; c.lineWidth=.9; for(const y of [11,19]) line(c,-11,y,9,y); c.fillStyle='#ff5a8a'; circ(c,-1,15,2); }
+  else if(P.deco==='tand'){ c.fillStyle='#ece4d0'; for(const x of [-6,-1,4]){ c.beginPath(); c.moveTo(x-1.4,7); c.lineTo(x,12); c.lineTo(x+1.4,7); c.closePath(); c.fill(); } }
+  else if(P.deco==='claw'){ c.strokeStyle='rgba(30,16,6,.6)'; c.lineWidth=1.1; for(const x of [-6,-2.5,1]) line(c,x,11,x+3,20); }
+  c.fillStyle='rgba(255,255,255,.28)'; c.fillRect(-7.5,8,2.2,14);
+  c.restore();
+  // kant, band i levelns färg och sten
+  c.fillStyle=P.rim; rr(c,-11,5.2,20,3.4,1.6); c.fill(); c.strokeStyle=ink; c.lineWidth=1; c.stroke();
+  const t=it && wpnTier(BASES[it.base]);
+  if(t){ c.fillStyle=t.c; c.fillRect(-10.6,15,19.8,2.6); c.fillStyle=t.g; c.beginPath(); c.moveTo(-1,13.6); c.lineTo(1.4,16.3); c.lineTo(-1,19); c.lineTo(-3.4,16.3); c.closePath(); c.fill(); c.strokeStyle='rgba(0,0,0,.45)'; c.lineWidth=.5; c.stroke();
+    if(t.glow){ c.globalCompositeOperation='lighter'; c.globalAlpha=.5+.25*Math.sin(G.time*5); c.drawImage(glowFor(t.c),-11,6,20,20); c.globalAlpha=1; c.globalCompositeOperation='source-over'; } }
+  if(P.craft){ c.fillStyle='#e8c34a'; circ(c,-9,8,1.2); circ(c,7,8,1.2); }
+  if(it && it.rarity && it.rarity!=='common'){ c.fillStyle=rc; circ(c,6,11,1.3); }
+  if(glow>0 || (P.deco==='rust' && Math.random()<.04)){ c.fillStyle='#8fd8ff'; circ(c,P.deco==='rust'?-7:25.5, P.deco==='rust'?24:9, 1.2); }   // det droppar lite
+  c.restore();
+}
 function drawWeapon(c,it,draw,glow){
   if(it && it.wtype==='nave'){ drawFist(c,it,false); return; }
+  if(it && it.wtype==='kanna'){ drawKanna(c,it,glow); return; }
   drawWeapon0(c,it,draw,glow);
   const t=it && wpnTier(BASES[it.base]); if(!t) return;
   const wt=it.wtype, bow=wt==='bage', gy=wt==='kniv'?2:wt==='stav'?-2:0;
@@ -7176,7 +7464,8 @@ function drawChar(c,o){
       c.restore();
     }
   }
-  if(w && w.wtype!=='nave'){ c.save(); c.translate(hand.x,hand.y); c.rotate(w.wtype==='bage'&&P.name!=='shoot'&&P.name!=='bshoot'?wA:w.wtype==='bage'?P.w:wA); drawWeapon(c,w,P.d||0,P.g||0);
+  if(w && w.wtype==='kanna'){ c.save(); c.translate(hand.x,hand.y); const pk=P.name==='cast'?Math.sin(clamp((o.t||0)/.6,0,1)*Math.PI):0; c.rotate(-.12+pk*.75+(o.pose==='walk'?Math.sin((o.walkT||0)*12)*.08:0)); drawKanna(c,w,pk); c.restore(); }
+  else if(w && w.wtype!=='nave'){ c.save(); c.translate(hand.x,hand.y); c.rotate(w.wtype==='bage'&&P.name!=='shoot'&&P.name!=='bshoot'?wA:w.wtype==='bage'?P.w:wA); drawWeapon(c,w,P.d||0,P.g||0);
     if((w.req||0)>=12){ const tw=.6+.4*Math.sin(G.time*5); goldGlint(c,w.wtype==='bage'?-6:w.wtype==='stav'?0:14,w.wtype==='bage'?-29:w.wtype==='stav'?-56:-48,4.5*tw); } c.restore(); }
   const fh=armP(c,sh.x,sh.y,P.a,P.b,L,slCol,skinC,glove,robe);
   if(w && w.wtype==='nave'){ c.save(); c.translate(fh.x,fh.y); c.rotate(fh.a); drawFist(c,w,false);
@@ -7213,6 +7502,7 @@ function backHead(c,L,eq){
   if(eq.hjalm){ drawHelm(c,eq.hjalm,hx,hy); return; }
   if(L.app && !L.hat) return;
   if(L.hatK==='band'){ c.fillStyle='#d8342a'; rr(c,hx-14.6,hy-9.6,29.2,4.2,1.6); c.fill(); c.strokeStyle=INK; c.lineWidth=1; c.stroke(); c.fillStyle='#e8453a'; ell(c,hx,hy-7.6,2.6,3); const fl=Math.sin(G.time*6)*1.6; c.fillStyle='#c02a22'; for(const k of [-1,1]){ c.beginPath(); c.moveTo(hx,hy-7); c.lineTo(hx+k*4,hy+4+fl); c.lineTo(hx+k*1.5,hy+5+fl); c.closePath(); c.fill(); } return; }
+  if(L.hatK==='halm'){ c.fillStyle='#e0c070'; c.beginPath(); c.ellipse(hx,hy-6,24,5.4,0,0,7); c.fill(); c.strokeStyle=INK; c.lineWidth=1; c.stroke(); c.beginPath(); c.moveTo(hx-12.5,hy-7); c.bezierCurveTo(hx-13,hy-23,hx+13,hy-23,hx+12.5,hy-7); c.closePath(); c.fill(); c.stroke(); c.fillStyle='#c8342a'; c.fillRect(hx-12.6,hy-11.5,25.2,3.4); return; }
   if(L.style==='skog'){ const g=c.createLinearGradient(0,hy-20,0,hy); g.addColorStop(0,'#74b45a'); g.addColorStop(1,'#3a7030'); c.fillStyle=g; c.beginPath(); c.moveTo(hx-15.4,hy-3); c.bezierCurveTo(hx-16.4,hy-24,hx+16.4,hy-24,hx+15.4,hy-3); c.closePath(); c.fill(); c.strokeStyle=INK; c.lineWidth=1.1; c.stroke(); c.fillStyle='#2f6228'; rr(c,hx-15.8,hy-7,31.6,6,3); c.fill(); c.stroke(); c.fillStyle='#f6f2e8'; for(const [dx,dy,r] of [[0,0,3.8],[-2.4,-1.6,2.6],[2.4,-1.8,2.5],[0,-3,2.4]]) circ(c,hx+dx,hy-21+dy,r); }
   else if(L.style==='hippie'){ if(L.app){ c.strokeStyle='#2e6a22'; c.lineWidth=2.6; c.beginPath(); c.arc(hx,hy+1,14.6,Math.PI*1.04,Math.PI*1.96); c.stroke(); const cols=['#ff5f9e','#ffd23f','#5ad0e0','#ff8a3a','#b87aff']; for(let i=0;i<5;i++){ const a=Math.PI*(1.1+i*.2); flowerPl(c,hx+Math.cos(a)*14.6,hy+1+Math.sin(a)*14.4,1.8,cols[i]); } return; } c.fillStyle=L.hair[1]; rr(c,hx-13,hy-4,26,28,9); c.fill(); c.fillStyle=L.hair[0]; rr(c,hx-11,hy-6,22,26,8); c.fill(); c.fillStyle='#d8382e'; c.fillRect(hx-14,hy-9,28,3.4); }
   else if(L.style==='viskare'){ const psy=L.torso==='psykopat', g=c.createLinearGradient(0,hy-26,0,hy+14); g.addColorStop(0,L.top[0]); g.addColorStop(1,L.top[1]); c.fillStyle=g; c.beginPath(); c.moveTo(hx-14.5,hy+7); c.quadraticCurveTo(hx-17,hy-13,hx-6,hy-16); if(psy) c.quadraticCurveTo(hx,hy-19,hx+6,hy-16); else { c.quadraticCurveTo(hx-1,hy-26,hx+4,hy-29); c.quadraticCurveTo(hx+4.5,hy-20,hx+8,hy-15); } c.quadraticCurveTo(hx+17,hy-11,hx+14.5,hy+7); c.closePath(); c.fill(); c.strokeStyle=INK; c.lineWidth=1.2; c.stroke(); c.strokeStyle=psy?'#d0202e':'#e8c25a'; c.lineWidth=1.1; c.beginPath(); c.moveTo(hx-14,hy+5.5); c.quadraticCurveTo(hx,hy+8.5,hx+14,hy+5.5); c.stroke(); }
@@ -9261,6 +9551,99 @@ function drawWispOrb(x,y){   // glatt irrbloss: lysande klot med fladdrande ving
   ctx.strokeStyle='#14506a'; ctx.lineWidth=1.1; ctx.beginPath(); ctx.arc(x,y+1.6,2.6,.15*Math.PI,.85*Math.PI); ctx.stroke();
   ctx.fillStyle='rgba(255,140,170,.55)'; circ(ctx,x-5.6,y+1.4,1.5); circ(ctx,x+5.6,y+1.4,1.5);
 }
+/* ---------- Kolonilottarens plantor: grafik (egna och andras) ---------- */
+function drawPumpkinPl(c, x, y, st, prize, t, ph){
+  const sw=Math.sin(t*2+ph)*.06;
+  c.save(); c.translate(x,y);
+  c.fillStyle='rgba(60,40,20,.35)'; ell(c,0,1,st===1?9:st===2?14:21,3.2);
+  c.fillStyle='#5a4330'; ell(c,0,0,st===1?7:10,2.2);   // uppgrävd jord
+  if(st===1){   // grodd: två hjärtformade hjärtblad
+    c.rotate(sw); c.strokeStyle='#3a7a2a'; c.lineWidth=2; line(c,0,0,0,-9);
+    c.fillStyle='#6fbf4a'; ell(c,-4.5,-10,4.6,2.6,-.5); ell(c,4.5,-10,4.6,2.6,.5); c.fillStyle='rgba(255,255,255,.3)'; ell(c,-5,-10.8,2,.9,-.5);
+  } else {
+    const R=st===2?9:16, cy=-R*.8, col=st===2?['#c8d04a','#8a9a2a','#5a6a1a']:['#ffb03a','#f07a10','#a84a08'];
+    c.strokeStyle='#3a7a2a'; c.lineWidth=1.6; c.beginPath(); c.moveTo(-R*.6,-2); c.bezierCurveTo(-R*1.6,-R*.4,-R*1.7,-R*1.4,-R*1.1,-R*1.5); c.stroke();   // ranka
+    c.fillStyle='#4f9a3a'; ell(c,-R*1.2,-R*.3,R*.42,R*.26,-.4);
+    for(const k of [-1,0,1]){ const g=c.createRadialGradient(k*R*.4-R*.2,cy-R*.35,1,k*R*.4,cy,R*.8); g.addColorStop(0,shadeC(col[0],.2)); g.addColorStop(.6,col[1]); g.addColorStop(1,col[2]); c.fillStyle=g; ell(c,k*R*.42,cy,R*(k?.62:.7),R*.82); }
+    c.strokeStyle=shadeC(col[2],-.3); c.lineWidth=1.2; c.beginPath(); c.ellipse(0,cy,R*1.05,R*.84,0,0,7); c.stroke();
+    c.strokeStyle=hexA(col[2],.6); c.lineWidth=.9; for(const k of [-.45,.45]){ c.beginPath(); c.ellipse(k*R*.5,cy,R*.3,R*.78,0,0,7); c.stroke(); }
+    c.fillStyle='#5a3a1a'; rr(c,-1.6,cy-R*.84-4,3.2,5,1.2); c.fill();
+    c.fillStyle='rgba(255,255,230,.35)'; ell(c,-R*.4,cy-R*.4,R*.22,R*.14,-.5);
+    if(st===3){   // fullvuxen: ett snidat flin som glöder (den är laddad!)
+      const gl=.55+.35*Math.sin(t*6+ph); c.fillStyle=`rgba(60,20,0,.9)`;
+      c.beginPath(); c.moveTo(-8,cy-3); c.lineTo(-4,cy-7); c.lineTo(-2,cy-2); c.closePath(); c.fill(); c.beginPath(); c.moveTo(8,cy-3); c.lineTo(4,cy-7); c.lineTo(2,cy-2); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(-9,cy+3); c.quadraticCurveTo(0,cy+11,9,cy+3); c.lineTo(5,cy+5); c.lineTo(3,cy+3); c.lineTo(0,cy+6); c.lineTo(-3,cy+3); c.lineTo(-5,cy+5); c.closePath(); c.fill();
+      c.save(); c.globalCompositeOperation='lighter'; c.globalAlpha=gl*.7; c.drawImage(glowFor('#ffb02a'),-14,cy-12,28,24); c.restore();
+    }
+  }
+  if(prize) prizeRibbon(c, st===1?8:st===2?11:16, st===1?-12:st===2?-16:-28);
+  c.restore();
+}
+function drawNettlePl(c, x, y, w, st, prize, t, ph){
+  const H=st===1?16:st===2?28:40, n=Math.max(5,Math.round(w/9));
+  c.save(); c.translate(x,y);
+  c.fillStyle='rgba(50,70,20,.28)'; ell(c,0,1,w/2+6,4);
+  for(let i=0;i<n;i++){ const fx=-w/2+w*(i+.5)/n + Math.sin(i*7.3)*3, h=H*(.75+.35*Math.abs(Math.sin(i*3.1+ph))), sw=Math.sin(t*2.4+i*.9+ph)*2.2;
+    c.strokeStyle='#2e5a1e'; c.lineWidth=1.8; c.beginPath(); c.moveTo(fx,0); c.quadraticCurveTo(fx+sw*.4,-h*.5,fx+sw,-h); c.stroke();
+    for(let j=1;j<=st+1;j++){ const ly=-h*j/(st+1.4), lx=fx+sw*(j/(st+1.4)), s=(j+i)%2?1:-1, L2=st===1?5:st===2?7:8;
+      c.fillStyle=j===st+1?'#7ad04a':'#4f9a2a'; c.beginPath(); c.moveTo(lx,ly); c.quadraticCurveTo(lx+s*L2,ly-L2*.9,lx+s*L2*1.5,ly-L2*.2); c.quadraticCurveTo(lx+s*L2*.6,ly+L2*.3,lx,ly); c.fill();
+      c.strokeStyle='rgba(20,50,10,.6)'; c.lineWidth=.6; c.stroke(); }
+    if(st>=2){ c.strokeStyle='rgba(240,255,220,.6)'; c.lineWidth=.5; for(let k=0;k<3;k++){ const yy=-h*(.3+k*.2); line(c,fx+sw*(.3+k*.2),yy,fx+sw*(.3+k*.2)+(k%2?2:-2),yy-1.6); } }
+    if(st===3 && i%2===0){ c.fillStyle='#d8f0b0'; for(let k=0;k<3;k++) circ(c,fx+sw+(k-1)*1.6,-h-1+Math.abs(k-1),1); }
+  }
+  if(prize) prizeRibbon(c, w/2-4, -H-4);
+  c.restore();
+}
+function drawSunflowerPl(c, x, y, st, prize, t, ph, R, mine, shot){
+  c.save(); c.translate(x,y);
+  if(R && mine!==false){ c.save(); const a=.1+.04*Math.sin(t*2); const g=c.createRadialGradient(0,0,4,0,0,R); g.addColorStop(0,`rgba(255,240,140,${a+.08})`); g.addColorStop(1,'rgba(255,240,140,0)'); c.fillStyle=g; c.scale(1,.22); circ(c,0,0,R); c.restore();
+    c.strokeStyle=`rgba(255,230,120,${.25+.1*Math.sin(t*2)})`; c.lineWidth=1.2; c.setLineDash([5,6]); c.beginPath(); c.ellipse(0,0,R,R*.22,0,0,7); c.stroke(); c.setLineDash([]); }
+  c.fillStyle='#5a4330'; ell(c,0,0,9,2.4);
+  const sw=Math.sin(t*1.6+ph)*.05, H=st===1?12:st===2?46:78;
+  c.rotate(sw);
+  c.strokeStyle='#2e6a22'; c.lineWidth=st===1?2:3.4; c.beginPath(); c.moveTo(0,0); c.quadraticCurveTo(3,-H*.5,0,-H); c.stroke();
+  c.strokeStyle='#5aa83a'; c.lineWidth=st===1?.8:1.4; c.stroke();
+  if(st===1){ c.fillStyle='#6fbf4a'; ell(c,-4,-12,4.4,2.4,-.4); ell(c,4,-12,4.4,2.4,.4); }
+  else {
+    for(const [yy,s] of [[.35,-1],[.6,1]]){ c.fillStyle='#4f9a3a'; c.beginPath(); c.moveTo(1,-H*yy); c.quadraticCurveTo(s*14,-H*yy-10,s*20,-H*yy+2); c.quadraticCurveTo(s*10,-H*yy+4,1,-H*yy); c.fill(); c.strokeStyle='rgba(20,60,10,.5)'; c.lineWidth=.7; c.stroke(); }
+    if(st===2){ c.fillStyle='#6a9a2a'; ell(c,0,-H-4,6,7); c.fillStyle='#ffd23f'; for(const k of [-1,1]) ell(c,k*3,-H-9,1.6,3,k*.3); }
+    else {
+      const sp=shot?1.12:1, cy=-H-6;
+      c.save(); c.translate(0,cy); c.scale(sp,sp);
+      for(let i=0;i<14;i++){ const a=i/14*Math.PI*2+Math.sin(t*.8+ph)*.05; c.fillStyle=i%2?'#ffd23f':'#ffbf1a'; c.save(); c.rotate(a); ell(c,0,-15,3.6,7.4); c.restore(); }
+      c.strokeStyle='rgba(150,90,0,.5)'; c.lineWidth=.6; c.beginPath(); c.arc(0,0,16,0,7); c.stroke();
+      const g=c.createRadialGradient(-2,-2,1,0,0,10); g.addColorStop(0,'#8a5a2a'); g.addColorStop(1,'#3a2410'); c.fillStyle=g; circ(c,0,0,10);
+      c.fillStyle='rgba(255,220,150,.35)'; for(let i=0;i<12;i++){ const a=i*2.4, r=2+i*.6; circ(c,Math.cos(a)*r,Math.sin(a)*r,.8); }
+      c.fillStyle='#1a0e06'; circ(c,-3.4,-1.6,1.5); circ(c,3.4,-1.6,1.5); c.fillStyle='#fff'; circ(c,-3,-2.1,.5); circ(c,3.8,-2.1,.5);
+      c.strokeStyle='#1a0e06'; c.lineWidth=1.1; c.beginPath(); if(shot){ c.arc(0,3,2.2,0,7); } else c.arc(0,1.8,3.2,.2,Math.PI-.2); c.stroke();
+      c.fillStyle='rgba(255,120,120,.45)'; circ(c,-6,2.6,1.6); circ(c,6,2.6,1.6);
+      c.restore();
+    }
+  }
+  if(prize) prizeRibbon(c, 10, st===3?-H-26:-H-6);
+  c.restore();
+}
+function prizeRibbon(c, x, y){   // blå rosett: Prisvinnaren
+  c.save(); c.translate(x,y); c.fillStyle='#2a5ad8'; for(const k of [-1,1]){ c.beginPath(); c.moveTo(0,2); c.lineTo(k*3.6,10); c.lineTo(k*1,8.4); c.closePath(); c.fill(); }
+  c.fillStyle='#3a7aff'; for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; circ(c,Math.cos(a)*3.4,Math.sin(a)*3.4,2.1); } c.fillStyle='#ffd23f'; circ(c,0,0,2.6); c.fillStyle='#fff'; circ(c,-.6,-.7,.8); c.restore();
+}
+function drawPlantAny(k, x, y, st, prize, w, ph, mine, shot){
+  if(x<G.view.x1-120 || x>G.view.x2+120) return;
+  if(k==='pump') drawPumpkinPl(ctx, x, y, st, prize, G.time, ph);
+  else if(k==='nass') drawNettlePl(ctx, x, y, w||NASS_W, st, prize, G.time, ph);
+  else drawSunflowerPl(ctx, x, y, st, prize, G.time, ph, mine?solR():0, mine, shot);
+}
+function drawPlants(){
+  if(G.mode!=='game') return;
+  for(const o of Object.values(G.others)){ if(!Array.isArray(o.pl) || (o.map!==undefined && o.map!==G.mapId)) continue;
+    for(const [ki,x,y,sv,w,sh] of o.pl) drawPlantAny(PLANT_KN[ki]||'pump', x, y, Math.min(3,sv), sv>3, w, x*.01, false, !!sh); }
+  const p=G.p; if(!p || !p.plants) return;
+  for(const q of p.plants){
+    drawPlantAny(q.k, q.x, q.y, q.st, q.prize, q.w, q.id*1.7, true, q.shotT && G.time-q.shotT<.2);
+    if(q.st<3){ const k=clamp(q.g/PLANT_GROW[1],0,1), bw=24; ctx.fillStyle='rgba(0,0,0,.5)'; ctx.fillRect(q.x-bw/2-1,q.y+5,bw+2,4); ctx.fillStyle='#7ad04a'; ctx.fillRect(q.x-bw/2,q.y+6,bw*k,2); ctx.fillStyle='rgba(255,255,255,.6)'; ctx.fillRect(q.x-bw/2+bw*PLANT_GROW[0]/PLANT_GROW[1],q.y+5,1,4); }
+    else if(q.life-q.t<3 && Math.floor(G.time*4)%2===0){ ctx.fillStyle='rgba(255,200,120,.8)'; circ(ctx,q.x,q.y+7,1.6); }   // snart vissnar den
+  }
+}
 function drawOthers(){
   for(const o of Object.values(G.others)){
     if(!o.seen || (o.map!==undefined && o.map!==G.mapId)) continue;
@@ -9346,7 +9729,7 @@ function drawDrop(d){
 function oriTrail(pts,col,w,a=1){ if(pts.length<2) return; ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.lineCap='round';
   const [r,g,b]=hx2rgb(col); for(let i=1;i<pts.length;i++){ const k=i/pts.length; ctx.strokeStyle=`rgba(${r},${g},${b},${k*k*.8*a})`; ctx.lineWidth=Math.max(.5,w*k); ctx.beginPath(); ctx.moveTo(pts[i-1][0],pts[i-1][1]); ctx.lineTo(pts[i][0],pts[i][1]); ctx.stroke(); }
   ctx.strokeStyle=`rgba(255,255,255,${.5*a})`; ctx.lineWidth=Math.max(.5,w*.25); ctx.beginPath(); const n=pts.length; ctx.moveTo(pts[Math.max(0,n-5)][0],pts[Math.max(0,n-5)][1]); for(let i=Math.max(0,n-4);i<n;i++) ctx.lineTo(pts[i][0],pts[i][1]); ctx.stroke(); ctx.restore(); }
-const TRAIL={whisper:['#b48cff',8,12],echo:['#8fe6ff',13,16],wispshot:['#9ff3ff',6,10],bomb:['#ffb45a',7,12],arrow:['#fff3d8',3,8],fire:['#ff8a2a',11,12],kniv:['#e8f0ff',3,6],kastkniv:['#e8f0ff',3,6]};
+const TRAIL={water:['#8fd8ff',5,8],seed:['#c8a060',2,5],whisper:['#b48cff',8,12],echo:['#8fe6ff',13,16],wispshot:['#9ff3ff',6,10],bomb:['#ffb45a',7,12],arrow:['#fff3d8',3,8],fire:['#ff8a2a',11,12],kniv:['#e8f0ff',3,6],kastkniv:['#e8f0ff',3,6]};
 function drawProj(pr){
   const TR=TRAIL[pr.type];
   if(TR && !PERF.low){ if(!pr.tr) pr.tr=[]; pr.tr.push([pr.x,pr.y]); if(pr.tr.length>TR[2]) pr.tr.shift(); oriTrail(pr.tr,TR[0],TR[1]);
@@ -9365,6 +9748,16 @@ function drawProj(pr){
     ctx.fillStyle='#cfd6de'; ctx.beginPath(); ctx.moveTo(9,0); ctx.lineTo(2,-4); ctx.lineTo(2,4); ctx.fill();
     ctx.fillStyle=pr.bounce?'#9ef0a0':'#ff6b6b'; ctx.beginPath(); ctx.moveTo(-22,0); ctx.lineTo(-27,-4); ctx.lineTo(-18,0); ctx.lineTo(-27,4); ctx.fill();
     ctx.restore();
+  } else if(pr.type==='water'){
+    const a=Math.atan2(pr.vy,pr.vx); ctx.save(); ctx.translate(pr.x,pr.y); ctx.rotate(a);
+    const g=ctx.createRadialGradient(-1,-1.5,.5,0,0,7); g.addColorStop(0,'#ffffff'); g.addColorStop(.4,'#9fe0ff'); g.addColorStop(1,'rgba(60,150,255,.25)'); ctx.fillStyle=g;
+    ctx.beginPath(); ctx.moveTo(7,0); ctx.quadraticCurveTo(2,-5.5,-7,-2.5); ctx.quadraticCurveTo(-10,0,-7,2.5); ctx.quadraticCurveTo(2,5.5,7,0); ctx.fill();
+    ctx.fillStyle='rgba(200,240,255,.85)'; for(const [dx,dy,r] of [[-12,-3,1.6],[-15,2.5,1.2],[-19,-1,1]]) circ(ctx,dx,dy,r);
+    ctx.restore();
+  } else if(pr.type==='seed'){
+    ctx.save(); ctx.translate(pr.x,pr.y); ctx.rotate((pr.t||0)*12);
+    ctx.fillStyle='#2a1a0e'; ctx.beginPath(); ctx.moveTo(0,-5); ctx.quadraticCurveTo(3.4,0,0,5); ctx.quadraticCurveTo(-3.4,0,0,-5); ctx.fill();
+    ctx.strokeStyle='#e8dcc0'; ctx.lineWidth=.8; line(ctx,0,-4,0,4); ctx.restore();
   } else if(pr.type==='whisper'){
     ctx.globalCompositeOperation='lighter';
     const g=ctx.createRadialGradient(pr.x,pr.y,1,pr.x,pr.y,12); g.addColorStop(0,'#ffffff'); g.addColorStop(.4,'#c9a2ff'); g.addColorStop(1,'rgba(140,90,255,0)');
@@ -9499,6 +9892,7 @@ function render(){
   G.view={x1:cx,y1:cy,x2:cx+VW/Z,y2:cy+VH/Z};
   if(TERRAIN==='lair') drawLairWall(); else if(TERRAIN==='sewer') drawSewerWall();
   drawSwampBack(); drawSwHouse(); if(TERRAIN!=='train') drawDecoBack(); drawTorches(); drawSign(); drawReadSigns(); drawWaySigns(); drawTerrain(); drawJqMarks(); drawRimLight(); drawCamp(); drawRopes(); drawPortals(); drawHazards(); drawFires(); drawDecoFront(); drawShelter(false); drawNpcs();
+  drawPlants();
   for(const d of G.drops) drawDrop(d);
   for(const m of G.monsters) if(m.x>G.view.x1-60 && m.x<G.view.x2+60) drawMonster(m);
   if(G.mode==='game') drawOthers();
@@ -10179,6 +10573,9 @@ function drawIcon(c,baseId,rarity,S,noBg){
         c.fillStyle='#8a929c'; circ(c,0,0,3.5); c.restore();
       }
       break;
+    case 'kanna': {   // vattenkanna
+      c.save(); c.translate(20,15); c.rotate(.06); c.scale(1.5,1.5); drawKanna(c,{base:b.id, req:b.req, rarity:'common'},0); c.restore();
+      c.fillStyle=rc; circ(c,52,12,3.2); break; }
     case 'nave': {   // en stor handske/knogjärn
       c.save(); c.translate(31,33); c.rotate(.45); c.scale(3.5,3.5); drawFist(c,{base:b.id, req:b.req, rarity:'common'},false); c.restore();
       c.fillStyle=rc; circ(c,52,12,3.2); break; }
@@ -11127,6 +11524,7 @@ function resetTree(tk){
   const acc=!!TREES[tk].account, tl=acc?G.acct.talents:G.ch.talents;
   for(const t of TREES[tk].talents){ delete tl[t.id]; if(t.active){ G.ch.hotbar=G.ch.hotbar.map(x=>x===t.id?null:x); } }
   if(tk==='schh') G.p.wisps=[];
+  if(tk==='lott_c' || tk==='lott_a' || tk==='lott_b'){ G.p.inSun=false; G.p.nearPlant=false; }
   if(tk==='bark') G.p.regenT=0;
   recalc(); buildHotbar(); renderTouchSkills(); updateTalDot(); renderTal(); markDirty(true);
 }
@@ -11301,14 +11699,14 @@ const RECIPES = [
   {id:'c_hat1',  prof:'craft', out:'crHatBar',      rar:'uncommon', mats:{bar:3, mossa:4}},
   {id:'c_boot1', prof:'craft', out:'crBootMossa',   rar:'uncommon', mats:{mossa:5, bar:2}},
   {id:'c_glov1', prof:'craft', out:'crGlovVarg',    rar:'uncommon', mats:{vargpals:4, hundtass:3}},
-  {id:'c_wpn1',  prof:'craft', outCls:{skog:'cryxa1',hippie:'crbage1',viskare:'crstav1',psykopat:'crkniv1',gata:'crnave1'}, rar:'uncommon', mats:{vargpals:4, kattsvans:4, hundtass:2}},
+  {id:'c_wpn1',  prof:'craft', outCls:{skog:'cryxa1',hippie:'crbage1',viskare:'crstav1',psykopat:'crkniv1',gata:'crnave1', lott:'crkanna1'}, rar:'uncommon', mats:{vargpals:4, kattsvans:4, hundtass:2}},
   {id:'c_hat2',  prof:'craft', out:'crHatBjorn',    rar:'rare', mats:{bjornpals:8, vargpals:5}},
   {id:'c_cloak2',prof:'craft', out:'crCloakFjader', rar:'rare', mats:{fjader:10, bjornpals:4}},
   {id:'c_chest4',prof:'craft', out:'crChestBandit', rar:'rare', mats:{banditprylar:6, bjornpals:6, fjader:6}},
   {id:'c_glov4', prof:'craft', out:'crGlovBandit',  rar:'rare', mats:{banditprylar:5, bjornpals:4, fjader:5}},
-  {id:'c_wpn2',  prof:'craft', outCls:{skog:'cryxa2',hippie:'crbage2',viskare:'crstav2',psykopat:'crkniv2',gata:'crnave2'}, rar:'rare', mats:{bjornpals:6, fjader:8, vargpals:4}},
+  {id:'c_wpn2',  prof:'craft', outCls:{skog:'cryxa2',hippie:'crbage2',viskare:'crstav2',psykopat:'crkniv2',gata:'crnave2', lott:'crkanna2'}, rar:'rare', mats:{bjornpals:6, fjader:8, vargpals:4}},
   {id:'c_boot3', prof:'craft', out:'crBootDrake',   rar:'rare', mats:{drakfjall:6, smasten:5, fosfor:2}},
-  {id:'c_wpn3',  prof:'craft', outCls:{skog:'cryxa3',hippie:'crbage3',viskare:'crstav3',psykopat:'crkniv3',gata:'crnave3'}, rar:'rare', mats:{drakfjall:8, smasten:6, fosfor:3}},
+  {id:'c_wpn3',  prof:'craft', outCls:{skog:'cryxa3',hippie:'crbage3',viskare:'crstav3',psykopat:'crkniv3',gata:'crnave3', lott:'crkanna3'}, rar:'rare', mats:{drakfjall:8, smasten:6, fosfor:3}},
   {id:'c_hat5',  prof:'craft', out:'crHatSkugga',   rar:'rare', mats:{banditprylar:12, drakfjall:10, smasten:10, fosfor:4}},
   {id:'c_pant5', prof:'craft', out:'crPantSkugga',  rar:'rare', mats:{banditprylar:14, drakfjall:10, smasten:12, fosfor:4}},
   {id:'c_boot5', prof:'craft', out:'crBootSkugga',  rar:'rare', mats:{banditprylar:12, drakfjall:10, smasten:10, fosfor:4}},
@@ -11322,8 +11720,8 @@ const RECIPES = [
   {id:'c_epic1', prof:'craft', out:'crEpicCloak',   rar:'epic', mats:{solstoft:30, kronblad:20, fjader:20, malmGuld:3, malmSilver:1}, gold:3000},
   {id:'c_epic2', prof:'craft', out:'crEpicHat',     rar:'epic', mats:{krokfjall:30, drakfjall:20, smasten:20, malmTitan:3, malmSilver:1}, gold:3500},
   {id:'c_epic3', prof:'craft', out:'crEpicChest',   rar:'epic', mats:{krokfjall:36, krokland:12, banditprylar:20, malmSilver:3, malmTitan:1}, gold:4000},
-  {id:'c_epic4', prof:'craft', outCls:{skog:'cryxa5',hippie:'crbage5',viskare:'crstav5',psykopat:'crkniv5',gata:'crnave5'}, rar:'epic', mats:{giftkortel:24, krokland:20, krokfjall:30, solstoft:20, malmTitan:3, malmGuld:2, malmSilver:2}, gold:6000},
-  {id:'c_wpn4',  prof:'craft', outCls:{skog:'cryxa4',hippie:'crbage4',viskare:'crstav4',psykopat:'crkniv4',gata:'crnave4'}, rar:'rare', mats:{giftkortel:14, krokland:12, krokfjall:18, solstoft:8}, gold:2000},
+  {id:'c_epic4', prof:'craft', outCls:{skog:'cryxa5',hippie:'crbage5',viskare:'crstav5',psykopat:'crkniv5',gata:'crnave5', lott:'crkanna5'}, rar:'epic', mats:{giftkortel:24, krokland:20, krokfjall:30, solstoft:20, malmTitan:3, malmGuld:2, malmSilver:2}, gold:6000},
+  {id:'c_wpn4',  prof:'craft', outCls:{skog:'cryxa4',hippie:'crbage4',viskare:'crstav4',psykopat:'crkniv4',gata:'crnave4', lott:'crkanna4'}, rar:'rare', mats:{giftkortel:14, krokland:12, krokfjall:18, solstoft:8}, gold:2000},
   // Potionär
   {id:'a_hp1',   prof:'alch', out:'hpPot',    n:5, mats:{bar:3}},
   {id:'a_mp1',   prof:'alch', out:'mpPot',    n:5, mats:{mossa:3}},
@@ -13100,7 +13498,7 @@ function showAppearance(ch){
 }
 function showCreate(){
   let cls='skog';
-  const TAG={skog:['🪓','Tålig närstridare',1,'Lätt'], hippie:['🏹','Skjuter på avstånd',2,'Medel'], viskare:['🔮','Magi med lång räckvidd',2,'Medel'], psykopat:['🗡️','Snabb med två knivar',3,'Svår'], gata:['👊','Snabba nävar på nära håll',2,'Medel']};
+  const TAG={skog:['🪓','Tålig närstridare',1,'Lätt'], hippie:['🏹','Skjuter på avstånd',2,'Medel'], viskare:['🔮','Magi med lång räckvidd',2,'Medel'], psykopat:['🗡️','Snabb med två knivar',3,'Svår'], lott:['🌱','Odlar plantor som slåss åt dig',2,'Medel'], gata:['👊','Snabba nävar på nära håll',2,'Medel']};
   showScreen(`<div class="card scrolly">
     <h2>Skapa ny gubbe</h2>
     <label for="inChar">Namn på gubben</label>
@@ -13112,7 +13510,7 @@ function showCreate(){
     <div class="row"><button class="btn sec" id="btnBack">Tillbaka</button><button class="btn gold" id="btnCreate">Skapa &amp; spela</button></div>
     <div class="msg" id="createMsg"></div>
   </div>`);
-  const apps={skog:{},hippie:{},viskare:{},psykopat:{},gata:{}};   // eget utseende per klass medan man bläddrar
+  const apps={skog:{},hippie:{},viskare:{},psykopat:{},gata:{},lott:{}};   // eget utseende per klass medan man bläddrar
   let app=apps[cls];
   const redrawApp=appEditorBind(()=>cls, ()=>app);
   $$('.clcard').forEach(el=>{ const C=CLASSES[el.dataset.cls]; drawPortrait(el.querySelector('canvas'),C.id,{vapen:{wtype:C.wtype,rarity:'common',req:1}},2.4);
@@ -13321,12 +13719,12 @@ function applyLook(L){
 function myState(){
   const p=G.p, ch=G.ch; let pose='stand';
   if(p.dead) pose='dead'; else if(p.rollT>0) pose='jump'; else if(p.climb) pose='climb'; else if(p.atkAnim>0) pose=p.atkMode; else if(!p.onGround) pose='jump'; else if(Math.abs(p.vx)>1) pose='walk';
-  return {t:'p', id:Net.myId, x:Math.round(p.x), y:Math.round(p.y), f:p.face, po:pose, k:p.atkAnim>0?+(1-p.atkAnim/p.atkDur).toFixed(2):0, w:+p.walkT.toFixed(2), c:+p.climbT.toFixed(2), hp:Math.ceil(ch.hp), mhp:G.stats.maxHp, b:p.buffT>0?1:0, ws:(p.wisps||[]).map(w=>[Math.round(w.x),Math.round(w.by)]), rg:p.regenT>0?1:0, m:G.mapId, v:p.atkVar||0, rl:p.rollT>0?+(1-p.rollT/ROLL_T).toFixed(2):0};
+  return {t:'p', id:Net.myId, x:Math.round(p.x), y:Math.round(p.y), f:p.face, po:pose, k:p.atkAnim>0?+(1-p.atkAnim/p.atkDur).toFixed(2):0, w:+p.walkT.toFixed(2), c:+p.climbT.toFixed(2), hp:Math.ceil(ch.hp), mhp:G.stats.maxHp, b:p.buffT>0?1:0, ws:(p.wisps||[]).map(w=>[Math.round(w.x),Math.round(w.by)]), rg:p.regenT>0?1:0, m:G.mapId, v:p.atkVar||0, rl:p.rollT>0?+(1-p.rollT/ROLL_T).toFixed(2):0, pl:p.plants&&p.plants.length?p.plants.map(q=>[PLANT_K[q.k], Math.round(q.x), Math.round(q.y), q.st+(q.prize?1:0), Math.round(q.w||0), q.shotT&&G.time-q.shotT<.25?1:0]):0};
 }
 function applyState(S){
   const o=G.others[S.id]; if(!o) return;
   if(!o.seen || o.map!==S.m){ o.x=S.x; o.y=S.y; o.seen=true; }
-  Object.assign(o,{tx:S.x, ty:S.y, face:S.f, pose:S.po, t:S.k, walkT:S.w, climbT:S.c, hp:S.hp, mhp:S.mhp, buff:S.b, ws:S.ws||0, rg:S.rg||0, map:S.m, av:S.v||0, rl:S.rl||0, last:G.time});
+  Object.assign(o,{tx:S.x, ty:S.y, face:S.f, pose:S.po, t:S.k, walkT:S.w, climbT:S.c, hp:S.hp, mhp:S.mhp, buff:S.b, ws:S.ws||0, rg:S.rg||0, map:S.m, av:S.v||0, rl:S.rl||0, pl:S.pl||0, last:G.time});
 }
 
 // --- Monster (värden skickar ögonblicksbilder ~10 ggr/s) ---
@@ -13373,11 +13771,12 @@ function hostOnPick(from, id){
 
 // --- Kosmetiska skott & effekter från andra ---
 function netShot(pr){ if(!inParty()) return; netBroadcast({t:'shot', id:Net.myId, ty:pr.type, x:Math.round(pr.x), y:Math.round(pr.y), vx:Math.round(pr.vx), vy:Math.round(pr.vy), sp:pr.speed, h:pr.homing, tid:pr.target?pr.target.id:0, md:Math.round(Math.min(pr.maxDist,2000)), r:pr.r?Math.round(pr.r):0}); }
-function spawnCosShot(S){ if(S.id===Net.myId) return; G.projs.push({type:S.ty, g:S.ty==='kniv'?KNIV_G:0, cos:true, x:S.x, y:S.y, vx:S.vx, vy:S.vy, speed:S.sp, homing:S.h, target:G.monById[S.tid]||null, dist:0, maxDist:S.md, life:S.ty==='log'?LOG_LIFE:1.6, r:S.r||0, plat:null, rot:0, hit:new Set()}); }
+function spawnCosShot(S){ if(S.id===Net.myId) return; G.projs.push({type:S.ty, g:S.ty==='kniv'?KNIV_G:S.ty==='water'&&!S.tid?WATER_G:0, cos:true, x:S.x, y:S.y, vx:S.vx, vy:S.vy, speed:S.sp, homing:S.h, target:G.monById[S.tid]||null, dist:0, maxDist:S.md, life:S.ty==='log'?LOG_LIFE:1.6, r:S.r||0, plat:null, rot:0, hit:new Set()}); }
 function netFx(k,x,y,r){ if(inParty()) netBroadcast({t:'fx', id:Net.myId, k, x:Math.round(x), y:Math.round(y), r:r?Math.round(r):0}); }
 function spawnNetFx(S){ if(S.id===Net.myId) return; if(S.k==='beam') G.fx.push({type:'beam', x:S.x, y:S.y, t:0, dur:1.6}); else if(S.k==='radial') G.fx.push({type:'radial', x:S.x, y:S.y, t:0, dur:.4});
   else if(S.k==='rain'){ for(let i=0;i<8;i++) (G.rainA=G.rainA||[]).push({x:S.x+rand(-RAIN_W,RAIN_W)-110, y:S.y-430, tx:S.x+rand(-RAIN_W,RAIN_W), ty:S.y, t:-i*.19, T:.32}); }   // bara utseende, skadan räknas hos den som sköt
   else if(S.k==='quake') G.fx.push({type:'quake', x:S.x, y:S.y, t:0, dur:.45, r:S.r||100, c:'#ffcf7a'});
+  else if(S.k==='pump'){ G.fx.push({type:'quake', x:S.x, y:S.y, t:0, dur:.45, r:S.r||100, c:'#ff9a3a'}); pumpBits(S.x, S.y, 3); }
   else if(S.k==='quake2') G.fx.push({type:'quake', x:S.x, y:S.y, t:0, dur:.55, r:S.r||210, c:'#ff9a3a'});
   else if(S.k==='smoke') smokePuff(S.x,S.y);
   else if(S.k==='bfire') addFire(S.x, S.y-40, BOMB_R*.8, 0, true);   // bara utseende
@@ -13406,6 +13805,7 @@ function netOnData(peer, msg){
       case 'dropItem':{ const pl=platById[msg.plat]||PLATS[0]; spawnDrop({x:msg.x, y:yAt(pl,msg.x), d:{h:40}, plat:pl}, {kind:'item', item:msg.item, block:from}, msg.f||1); return; }
       case 'redrop':{ const pl=platById[msg.plat]||PLATS[0]; spawnDrop({x:msg.x, y:yAt(pl,msg.x), d:{h:20}, plat:pl}, {kind:'item', item:msg.item, owner:from}); return; }
       case 'shot':  msg.id=from; spawnCosShot(msg); return netToGuests(msg, from);
+      case 'heal':  if(msg.to && msg.to!==Net.myId){ if(Net.peers[msg.to]) netTo(msg.to, {t:'heal', v:+msg.v||0}); return; } return healPlayer(+msg.v||0);
       case 'fx':    msg.id=from; spawnNetFx(msg); return netToGuests(msg, from);
       case 'akr':   return arenaAskReply(from, !!msg.ok);
       case 'tr':    if(msg.to && msg.to!==Net.myId){ if(Net.peers[msg.to]) netTo(msg.to, {...msg, from}); return; } return tradeOnMsg(from, msg);
