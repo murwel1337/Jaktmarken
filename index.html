@@ -390,6 +390,8 @@ body.touch .gp-body{gap:8px}body.touch .sp-c img{width:24px;height:24px}body.tou
 #arenaHud.done .aht{color:#7dff8a;font-size:26px}
 #arenaHud .ahb{height:8px;background:#2a0e0a;border-radius:4px;overflow:hidden;margin-top:3px}#arenaHud .ahb i{display:block;height:100%;background:linear-gradient(#ff6a5a,#b0201a)}
 body.touch #arenaHud{top:auto;bottom:20px;padding:2px 12px 5px;min-width:190px}body.touch #arenaHud .aht{font-size:24px}
+  .pqrow{display:flex;align-items:center;gap:8px;border:1px solid rgba(232,184,58,.45);background:rgba(255,220,120,.07);border-radius:9px;padding:5px 8px;margin:4px 0;font-size:12px;line-height:1.35}.pqrow .pqi{flex:1}.pqrow b{font-size:13px}.pqrow .pqlv{color:#ffd27a;font-size:11px}.pqrow .pqrw{color:#c8f0a0}.pqrow.low{opacity:.55}.pqrow .btn{flex:none}
+body.touch .pqrow{padding:3px 6px;margin:3px 0;font-size:11px;line-height:1.25}body.touch .pqrow b{font-size:12px}
 #pqHud{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:12;text-align:center;pointer-events:none;background:rgba(20,14,4,.74);border:2px solid #e8b83a;border-radius:12px;padding:4px 16px 7px;min-width:250px}
 #pqHud .phs{font:700 13px system-ui;color:#ffe6a0}#pqHud .pht{font:900 28px Georgia,serif;color:#fff;text-shadow:0 2px 6px #000;line-height:1.05}
 #pqHud .php,#pqHud .phh{position:relative;height:14px;border-radius:7px;overflow:hidden;margin-top:4px;background:#1a1408}
@@ -1117,7 +1119,7 @@ const isCons = it => !!(it && CONS[it.base]);
 const SCROLL_IDS = ['scrStr','scrInt','scrAgi','scrAtk'];
 // Scrolls som monster droppar: tier 2 (+3 stat / +3 attack), 3 (+4 / +4), 4 (+5 / +4). Butikens chans (tidigare tier 1) ligger nu i tier 2.
 const scrDropTiers = lvl => lvl>=16 ? [['2',.018],['3',.003],['4',.0008]] : lvl>=7 ? [['2',.02],['3',.0015]] : [['2',.017]];
-const SCR_DROP_TXT = {'2':'+3 stat/+3 atk', '3':'+4 stat/+4 atk', '4':'+5 stat/+4 atk'};
+const SCR_DROP_TXT = {'2':'+3 stat/+2 atk', '3':'+4 stat/+3 atk', '4':'+5 stat/+3 atk'};
 // Material (staplas som drycker, kan säljas i butiken och används till hantverk)
 Object.assign(CONS, {
   bar:      {kind:'mat', name:'Bär',       sell:5,  desc:'Saftiga bär från blåbären. Används av Potionärer till HP-drycker.'},
@@ -1170,16 +1172,15 @@ Object.assign(CONS, {
   scrStr4:{kind:'scroll', rarity:'epic', name:'Scroll: Str +5',        target:'gear',   stat:'str', amt:5, desc:'Utrustning (ej vapen): 60% chans till +5 Str.'},
   scrInt4:{kind:'scroll', rarity:'epic', name:'Scroll: Int +5',        target:'gear',   stat:'int', amt:5, desc:'Utrustning (ej vapen): 60% chans till +5 Int.'},
   scrAgi4:{kind:'scroll', rarity:'epic', name:'Scroll: Agi +5',        target:'gear',   stat:'agi', amt:5, desc:'Utrustning (ej vapen): 60% chans till +5 Agi.'},
-  scrAtk4:{kind:'scroll', rarity:'epic', name:'Scroll: Vapenskada +5', target:'weapon', stat:'atk', amt:5, desc:'Vapen: 60% chans till +5 attack.'},
   // Starkare scrolls (droppas av monster)
   scrStr2:{kind:'scroll', rarity:'uncommon', name:'Scroll: Str +3',        target:'gear',   stat:'str', amt:3, desc:'Utrustning (ej vapen): 60% chans till +3 Str.'},
   scrInt2:{kind:'scroll', rarity:'uncommon', name:'Scroll: Int +3',        target:'gear',   stat:'int', amt:3, desc:'Utrustning (ej vapen): 60% chans till +3 Int.'},
   scrAgi2:{kind:'scroll', rarity:'uncommon', name:'Scroll: Agi +3',        target:'gear',   stat:'agi', amt:3, desc:'Utrustning (ej vapen): 60% chans till +3 Agi.'},
-  scrAtk2:{kind:'scroll', rarity:'uncommon', name:'Scroll: Vapenskada +3', target:'weapon', stat:'atk', amt:3, desc:'Vapen: 60% chans till +3 attack.'},
+  scrAtk2:{kind:'scroll', rarity:'uncommon', name:'Scroll: Vapenskada +2', target:'weapon', stat:'atk', amt:2, desc:'Vapen: 60% chans till +2 attack.'},
   scrStr3:{kind:'scroll', rarity:'rare',     name:'Scroll: Str +4',        target:'gear',   stat:'str', amt:4, desc:'Utrustning (ej vapen): 60% chans till +4 Str.'},
   scrInt3:{kind:'scroll', rarity:'rare',     name:'Scroll: Int +4',        target:'gear',   stat:'int', amt:4, desc:'Utrustning (ej vapen): 60% chans till +4 Int.'},
   scrAgi3:{kind:'scroll', rarity:'rare',     name:'Scroll: Agi +4',        target:'gear',   stat:'agi', amt:4, desc:'Utrustning (ej vapen): 60% chans till +4 Agi.'},
-  scrAtk3:{kind:'scroll', rarity:'rare',     name:'Scroll: Vapenskada +4', target:'weapon', stat:'atk', amt:4, desc:'Vapen: 60% chans till +4 attack.'},
+  scrAtk3:{kind:'scroll', rarity:'rare',     name:'Scroll: Vapenskada +3', target:'weapon', stat:'atk', amt:3, desc:'Vapen: 60% chans till +3 attack.'},
 });
 const itemName = it => isCons(it) ? CONS[it.base].name : it.name + (it.plus ? ` (+${it.plus})` : '') + (it.soul ? ` ✦${it.soul}` : '');
 
@@ -1259,7 +1260,7 @@ function makeItem(baseId, rarity='common', split=false){
 }
 /* Träskregionen: nya scrolls */
 Object.assign(CONS, {
-  scrAtk4:{kind:'scroll', name:'Scroll: Vapenskada +4', rarity:'epic', target:'weapon', stat:'atk', amt:4, sell:150, desc:'Vapen: 60% chans till +4 attack. Belöning från Myra i Träskhuset.'},
+  scrAtk4:{kind:'scroll', name:'Scroll: Vapenskada +3', rarity:'epic', target:'weapon', stat:'atk', amt:3, sell:150, desc:'Vapen: 60% chans till +3 attack. Droppas sällan av monster (level 16+) och är en belöning från Myra i Träskhuset.'},
   scrInt5:{kind:'scroll', name:'Scroll: Int +5', rarity:'epic', target:'gear', stat:'int', amt:5, chance:.3, sell:120, desc:'Utrustning (ej vapen): 30% chans till +5 Int. Faller ibland från ödlor.'},
 });
 const sellPrice = it => isCons(it) ? 0 : Math.round(5*it.req*(100+RAR[it.rarity].sell)/100);
@@ -1276,7 +1277,7 @@ const CLASSES = {
   gata:{id:'gata', name:'Gatuslagskämpe', main:'str', mainMult:1.1, wtype:'nave', starter:'nave1', aspd:0.15, trees:['gata_a','gata_b','gata_c'],
     desc:'Närstrid med nävarna – boxhandskar och knogjärn. Kort räckvidd men snabba slag (+15% attackhastighet). Varje poäng Styrka (Str) ger +0,2 skada. Nya förmågor i level 4 (Skallning), 8 (Turboslag) och 12 (Bodyslam).'},
   lott:{id:'lott', name:'Kolonilottare', main:'int', mainMult:1, wtype:'kanna', starter:'kanna1', aspd:0, trees:['lott_a','lott_b','lott_c'],
-    desc:'Odlar plantor som växer i tre steg (grodd → planta → fullvuxen) och slår hårdare för varje steg. Vattenkannan sprutar vatten på fiender (basattacken, kostar ingen mana) – och vattnar dina plantor så att de växer fortare. Varje poäng Intellekt (Int) ger +0,2 skada. Nya förmågor i level 4 (Pumpa), 8 (Nässlor) och 12 (Solros).'},
+    desc:'Odlar plantor som växer i tre steg (grodd → planta → fullvuxen) och slår hårdare för varje steg. Vattenkannan sprutar vatten på fiender (basattacken, kostar ingen mana) – och vattnar dina plantor så att de växer fortare; den närmaste plantan som inte är fullvuxen vattnas före fiender längre bort. Hoppa och så för att lägga plantan på plattformen ovanför, om den är närmast. Varje poäng Intellekt (Int) ger +0,2 skada. Nya förmågor i level 4 (Pumpa), 8 (Nässlor) och 12 (Solros).'},
 };
 
 /* Klassförmågor – lärs in automatiskt när gubben når rätt level.
@@ -1296,7 +1297,7 @@ const PUMP_MULT = [.8, 1.6, 3.0], PUMP_R = 100, PUMP_LIFE = 25;   // Pumpa: skad
 const NASS_MULT = [.15, .30, .45], NASS_SLOW = [15, 25, 35], NASS_W = 150, NASS_LIFE = 9;   // Nässlor: skada per sekund per steg · % långsammare · bredd · livstid
 const SOL_HEAL = [1, 2, 3], SOL_R = 220, SOL_LIFE = 15, SOL_SHOT = 0.8, SOL_DMG = 0.75, SOL_RANGE = 340;   // Solros: % max-HP per sekund per steg · radie · livstid · frö var 0,8 s (75 %)
 const PRIZE_T = 3, NEAR_PLANT = 200, FEBER_MAX = 5;   // Prisvinnaren efter 3 s som fullvuxen · Härdad odlare inom 200 px · Nässelfeber högst 5 gånger
-const pumpMax  = () => 1 + tv('ko_pumpor');
+const pumpMax  = () => abilMaxChg('pumpa');
 const pumpR    = () => Math.round(PUMP_R*(1+tv('ko_jatte')/2/100));
 const pumpPct  = () => PUMP_MULT.map(v=>Math.round(v*(1+tv('ko_jatte')/100)*100));
 const nassW    = () => Math.round(NASS_W*(1+tv('ko_bred')/100));
@@ -1325,7 +1326,7 @@ const SPELLS = {
   turbo:    {cls:'gata', lvl:8,  icon:'👊', name:'Turboslag', cd:9,  mp:12, atk:true, d:()=>`${TURBO_N+tv('g_fler')} blixtsnabba slag på en halv sekund mot fienden framför dig (träffar upp till 2 fiender). Varje slag gör ${TURBO_MULT*100}% av basattacken.`},
   bodyslam: {cls:'gata', lvl:12, icon:'🤼', name:'Bodyslam',  cd:6,  mp:8,  atk:true, d:()=>`Kan bara användas i luften – hoppa först! Du kastar dig rakt ner och slår i marken: alla fiender inom ${SLAM_R} px tar ${SLAM_MULT*100}% av basattacken och slås undan.`},
   s_skalv:  {cls:'skog',    lvl:12, icon:'🌋', name:'Jordskalv',      cd:10, hp:5,  atk:true, d:()=>`Skadar alla fiender i en stor cirkel (radie ${Math.round(210*(1+tv('dj_vid')/100))}) runt dig för 30% av basattacken + ${SKALV_HP}% av ditt max-HP${tv('dj_skalv')?`, +${tv('dj_skalv')}% skada`:''}.${abilMaxChg('s_skalv')>1?' 2 laddningar.':''} Kartan skakar.`},
-  pumpa:    {cls:'lott', lvl:4,  icon:'🎃', name:'Pumpa',   cd:8,  mp:10, atk:true, d:()=>`Sår en pumpa framför dig. Den växer i tre steg (planta efter ${PLANT_GROW[0]} s, fullvuxen efter ${PLANT_GROW[1]} s – vattna den så går det fortare) och exploderar när en fiende kliver på den: ${pumpPct().join(' / ')}% av basattacken på alla fiender inom ${pumpR()} px, efter hur stor den hunnit bli. Du kan ha ${pumpMax()} pump${pumpMax()>1?'or':'a'} – sår du en till skördas den äldsta direkt (den exploderar).`},
+  pumpa:    {cls:'lott', lvl:4,  icon:'🎃', name:'Pumpa',   cd:8,  mp:10, atk:true, d:()=>`Sår en pumpa framför dig. Den växer i tre steg (planta efter ${PLANT_GROW[0]} s, fullvuxen efter ${PLANT_GROW[1]} s – vattna den så går det fortare) och exploderar när en fiende kliver på den: ${pumpPct().join(' / ')}% av basattacken på alla fiender inom ${pumpR()} px, efter hur stor den hunnit bli. Pumpan står kvar i ${PUMP_LIFE} s.${pumpMax()>1?` ${pumpMax()} laddningar.`:''}`},
   nassla:   {cls:'lott', lvl:8,  icon:'🌿', name:'Nässlor', cd:15, mp:15, atk:true, d:()=>`Sår ett nässelsnår (${nassW()} px brett) framför dig som står i ${fmtSv(nassLife())} s. Fiender i snåret bränns varje sekund för ${nassPct().join(' / ')}% av basattacken och blir ${nassSlow().join(' / ')}% långsammare (efter steg).`},
   solros:   {cls:'lott', lvl:12, icon:'🌻', name:'Solros',  cd:30, mp:20, d:()=>`Sår en solros där du står. Den helar dig och ditt party inom ${solR()} px med ${solHeal().join(' / ')}% av max-HP per sekund (efter steg). Som fullvuxen spottar den frön på fiender (${fmtSv(1/SOL_SHOT)} skott/s, ${solDmg()}% av basattacken). Står i ${fmtSv(solLife())} s.`},
   v_irrbloss:{cls:'viskare', lvl:12, icon:'✨', name:'Irrbloss',      cd:40, mp:15, d:()=>`Frammanar ett irrbloss där du står. Det stannar kvar och skjuter på fiender (1,6 skott/s) för ${Math.round(IRR_DMG*100)}% av din basskada i ${IRR_T} sekunder.`},
@@ -1457,7 +1458,7 @@ Object.assign(TREES, {
   lott_a:{name:'Grönsakslandet', talents:[
     {id:'ko_grod',   tier:1, max:3, icon:'🌱', name:'Gröna fingrar',   v:[15,30,45], d:v=>`Alla dina plantor växer ${v}% snabbare.`},
     {id:'ko_vatt',   tier:1, max:3, icon:'💧', name:'Riklig vattning', v:[6,12,18],  d:v=>`Vattenstrålen gör ${v}% mer skada, och varje vattning får plantan att växa ${fmtSv(WATER_GROW+v/12)} s i stället för ${WATER_GROW} s.`},
-    {id:'ko_pumpor', tier:2, max:3, icon:'🎃', name:'Pumpaland',       v:[1,2,3],    d:v=>`Du kan ha ${v} pump${v>1?'or':'a'} till samtidigt (totalt ${1+v}).`},
+    {id:'ko_pumpor', tier:2, max:3, icon:'🎃', name:'Pumpaland',       v:[1,2,3],    d:v=>`Pumpa får ${v} extra laddning${v>1?'ar':''} (totalt ${1+v}) – så du kan lägga ut flera pumpor i rad.`},
     {id:'ko_jatte',  tier:2, max:3, icon:'💥', name:'Jättepumpa',      v:[20,40,60], d:v=>`Pumpans explosion gör ${v}% mer skada och når ${v/2}% längre.`},
     {id:'ko_self',   tier:3, max:3, icon:'🌰', name:'Självsådd',       v:[20,40,60], d:v=>`När en pumpa exploderar är det ${v}% chans att ett nytt pumpafrö gror på samma plats (utan nedkylning).`},
     {id:'ko_pris',   tier:3, max:3, icon:'🏅', name:'Prisvinnaren',    v:[20,35,50], d:v=>`En planta som har varit fullvuxen i ${PRIZE_T} s blir prisvinnare (blå rosett): ${v}% starkare – mer skada och mer läkning.`},
@@ -1505,7 +1506,7 @@ const abilIcon = id => id==='trinket' ? (trk()?`<img class="hi" src="${iconURL(G
 /* Bas-HP: bara level (utan föremål, monsterbok, talanger och elixir) – Kraftslag och Stockrullning kostar 10 % av den */
 function baseHp(ch){ if(!ch) return 100; const L=ch.level-1; return 100 + 5*(5+L+(CLASSES[ch.cls].main==='str'?L:0)); }
 /* Laddningar (Jordskalv med Vrålande skalv nivå 3): p.cds[id] = tid tills ALLA laddningar är tillbaka */
-const abilMaxChg = id => id==='s_skalv' && G.ch && G.ch.cls==='skog' && rank('dj_skalv')>=3 ? 2 : 1;
+const abilMaxChg = id => id==='s_skalv' && G.ch && G.ch.cls==='skog' && rank('dj_skalv')>=3 ? 2 : id==='pumpa' && G.ch && G.ch.cls==='lott' && rank('ko_pumpor') ? 1+tv('ko_pumpor') : 1;
 function abilChg(id){
   const p=G.p, mx=abilMaxChg(id), rem=(p&&p.cds&&p.cds[id])||0;
   const C=(p&&p.cdMax&&p.cdMax[id])||(ABIL[id]?ABIL[id].cd(rank(id)||1):1)||1;
@@ -1619,7 +1620,9 @@ Object.assign(MOBS, {
   krokodil: mobDefine({lvl:25, name:'Krokodil', speed:56, w:104, h:44, drop:0.02, pool:KROK_POOL, maxRar:'uncommon', map:30, pois:true, rwpn:.01, mat:'krokfjall', matP:.15, extra:[['krokland',.05]]}),
 });
 MOBS.krokoman = mobDefine({lvl:27, name:'Krokoman', speed:54, w:56, h:84, drop:0.02, pool:KROK_POOL, maxRar:'uncommon', map:31, spit:true, rwpn:.01, mat:'giftkortel', matP:.09, extra:[['krokland',.04],['krokfjall',.04]]});   // definieras efter materialomräkningen: värdena är redan slutliga   /* krokodil på två ben: spottar gift i stället för att bitas */
-MOBS.snigel = mobDefine({lvl:20, name:'Mördarsnigel', speed:42, w:52, h:30, drop:0, pool:[], map:33, pq:true, mat:'snigelslem', matP:.12, loot:[['snigelhus',.002,'rare']]});   // partyquestets monster (Solrosfältet)
+MOBS.snigel = mobDefine({lvl:20, name:'Mördarsnigel', speed:42, w:52, h:30, drop:0, pool:[], map:33, pq:true, mat:'snigelslem', matP:.12, loot:[['snigelhus',.002,'rare']]});   // partyquestets monster (Solrosfältet), nivå 1
+MOBS.snigel2 = mobDefine({lvl:25, name:'Rasande mördarsnigel', speed:50, w:54, h:31, drop:0, pool:[], map:33, pq:true, mat:'snigelslem', matP:.16, loot:[['snigelhus',.003,'rare']]});   // nivå 2
+MOBS.snigel3 = mobDefine({lvl:29, name:'Svart jättesnigel', speed:46, w:66, h:38, drop:0, pool:[], map:33, pq:true, mat:'snigelslem', matP:.22, loot:[['snigelhus',.004,'rare']]});   // nivå 3
 MOBS.krokoloco = (()=>{ const b=mobDefine({lvl:25, name:'Krokoloco', speed:46, w:70, h:118, drop:0, pool:[], map:31, boss:true, mini:true, bottles:true,
   miniMsg:'🐊 <b style="color:#9fe08a">Krokoloco</b> har vadat upp ur träsket!'}); b.hp*=12; b.touch=Math.round(b.touch*1.5); b.exp*=8; b.gold*=6; b.book=[1,5,15,40];
   b.oneOf=[['byxorKrok',.2,'rare'],['scrGlov',.4],['balteKrok',.2,'rare'],['scrReset',.2]]; return b; })();   // droppar alltid exakt en av dessa
@@ -1631,7 +1634,7 @@ for(const [t,b] of [['pinne','barkbalte'],['stock','barkbalte'],['sten','stenvan
 // Minibossar: 30 % chans till en malm (guld, silver eller titan) som används till epic-hantverk
 const ORE_P = .30, ORES = ['malmGuld','malmSilver','malmTitan'];
 const oreMob = t => !!(MOBS[t] && (MOBS[t].mini || t==='stenappa'));
-const MOB_ORDER = ['flugsvamp','blabar','mossa','kissekatt','vildhund','varg','bjorn','skata','hok','pinne','stock','drake','sten','bandit','banditboss','stenappa','jattebar','mossjatte','askdrake','solros','solstrale','eldtunga','stockholm','odla','krokodil','krokoloco','bbandit','krokoman','snigel'];
+const MOB_ORDER = ['flugsvamp','blabar','mossa','kissekatt','vildhund','varg','bjorn','skata','hok','pinne','stock','drake','sten','bandit','banditboss','stenappa','jattebar','mossjatte','askdrake','solros','solstrale','eldtunga','stockholm','odla','krokodil','krokoloco','bbandit','krokoman','snigel','snigel2','snigel3'];
 /* Silvermonster: 1% chans vid varje spawn. Dubbelt så stort, 5x HP och skada, 3x EXP, droppar alltid ett föremål. */
 const RARE_CHANCE = 0.01;
 const RARE_DEFS = {};
@@ -3161,44 +3164,51 @@ function guestArena(msg){
 const PQ_LOBBY = 32, PQ_MAP = 33, PQ_LVL = 18, PQ_TIME = 240, PQ_SUN = {x:1200, y:900};
 const PQ_BITE = 3, PQ_BITE_CD = 1.5, PQ_BK_LIFE = 30, PQ_REACH = 80;
 const PQ_BK_PLATS = ['a','b','c','d','e','a','b','c','d','g1'];
-const pqNeed = n => 8 + 4*(n-1);                       // vattenhinkar som behövs: 8 ensam, +4 per extra spelare
-const pqSpawnT = n => 3.6/(1+.25*(n-1));               // en ny mördarsnigel var 3,6 s (oftare med fler spelare)
+/* Tre svårighetsnivåer: samma bana, starkare sniglar, fler hinkar, mer EXP och bättre scrolls */
+const PQ_DIFF = [
+  {n:1, name:'Grodd',      icon:'🌱', lvl:18, mob:'snigel',  need:[8,4],  spawn:3.6, bite:3, time:240, exp:.08, gold:400,  scrolls:3, pool:1},
+  {n:2, name:'Planta',     icon:'🌿', lvl:23, mob:'snigel2', need:[10,4], spawn:3.0, bite:4, time:240, exp:.12, gold:900,  scrolls:4, pool:2},
+  {n:3, name:'Fullvuxen',  icon:'🌻', lvl:27, mob:'snigel3', need:[12,5], spawn:2.6, bite:5, time:270, exp:.16, gold:1600, scrolls:5, pool:3, epic:1}];
+const pqD = dv => PQ_DIFF[Math.max(0,Math.min(2,(dv||1)-1))];
+const pqNeed = (n, dv) => { const D=pqD(dv); return D.need[0] + D.need[1]*(n-1); };   // vattenhinkar: nivå 1 = 8 ensam, +4 per extra spelare
+const pqSpawnT = (n, dv) => pqD(dv).spawn/(1+.25*(n-1));   // en ny snigel var 3,6 / 3,0 / 2,6 s (oftare med fler spelare)
 const pqBucketT = n => 6/(1+.3*(n-1));                 // en ny hink var 6:e s
 const pqMe = () => Net.myId || 'me';
 const pqOn = () => !!(curMap().pq && G.pq);
 let pqNetT = 0, pqAskT = 0;
-function enterPq(){
-  if(G.ch.level<PQ_LVL){ throttleMsg('pq',`🌻 Du måste vara minst level ${PQ_LVL}.`,'#ff9b9b'); return; }
+function enterPq(dv=1){
+  const D=pqD(dv); if(G.ch.level<D.lvl){ throttleMsg('pq',`🌻 Nivå ${D.n} kräver level ${D.lvl}.`,'#ff9b9b'); return; }
   const onlyParty = Net.auto && Net.role && myPid() && Object.keys(G.others).length && Object.values(G.others).every(o=>o.pid===myPid());
   if(onlyParty && isGuestNet()){ throttleMsg('pq',`Låt ${esc(nameOf(Net.hostId))} starta – då går ni in tillsammans.`,'#ffb86b'); return; }
   if(Net.auto && Net.role && !onlyParty) netLeave(true);   // questet körs inte med främlingar från kartans kanal
   if(isGuestNet()){ throttleMsg('pq','Bara party-ledaren kan starta – ni följer med in tillsammans.','#ffb86b'); return; }
   const n = isHostNet() ? Math.min(PARTY_MAX, netMemberIds().length) : 1;
   if(n>1 && Net.auto && isHostNet()){ Net.auto=false; G.pqParty=true; }   // partyt följer med in (och ut igen)
-  G.pqRun=true; G.pqN=n; closeWin('quest');
-  log(n>1 ? `🌻 Solrosens skydd börjar för ${n} spelare! Ni behöver ${pqNeed(n)} vattenhinkar.` : `🌻 Solrosens skydd börjar! Du behöver ${pqNeed(1)} vattenhinkar.`,'#ffe066');
+  G.pqRun=true; G.pqN=n; G.pqDv=D.n; closeWin('quest');
+  log(`${D.icon} Solrosens skydd – nivå ${D.n} (${D.name}) börjar${n>1?` för ${n} spelare`:''}! ${n>1?'Ni':'Du'} behöver ${pqNeed(n,D.n)} vattenhinkar.`,'#ffe066');
   changeMap(PQ_MAP, MAPS[PQ_MAP].start.x, 900);
 }
 function pqOnEnter(to){   // anropas av changeMap och guestEnterMap
   const M=MAPS[to];
   if(!M.pq){ if(G.pq) $('#pqHud').classList.add('hidden'); G.pq=null; if(!isGuestNet()){ G.pqRun=false; G.pqN=1; } return; }
   M.portals=[];
-  if(isGuestNet()){ G.pq={t:PQ_TIME, prog:0, need:pqNeed(2), hp:100, ph:'run', bk:[], car:{}}; return; }
+  if(isGuestNet()){ G.pq={t:PQ_TIME, prog:0, need:pqNeed(2), hp:100, ph:'run', bk:[], car:{}, dv:1}; return; }
   if(!G.pqRun){ changeMap(PQ_LOBBY, NPCS.tora.x+90, 900); return; }
   const N=Math.max(1, Math.min(G.pqN||1, isHostNet()?netMemberIds().length:1));
-  G.pq={t:PQ_TIME, prog:0, need:pqNeed(N), hp:100, ph:'run', bk:[], car:{}, n:N, spT:3, bkT:1, seq:0, side:1, run:String(Date.now()), warn:{}};
-  toast(`🌻 <b>Solrosens skydd</b><br>Bär ${G.pq.need} vattenhinkar till Stråla – och skydda henne mot sniglarna!`,4200);
-  log(`🌻 Plocka vattenhinkarna som dyker upp på fältet och bär dem till den strålande solrosen. Sniglarna äter på henne – stoppa dem! Ni har ${PQ_TIME/60} minuter.`,'#ffe066');
+  const D=pqD(G.pqDv);
+  G.pq={t:D.time, prog:0, need:pqNeed(N,D.n), hp:100, ph:'run', bk:[], car:{}, n:N, dv:D.n, bite:D.bite, spT:3, bkT:1, seq:0, side:1, run:String(Date.now()), warn:{}};
+  toast(`${D.icon} <b>Solrosens skydd – nivå ${D.n}</b><br>Bär ${G.pq.need} vattenhinkar till Stråla – och skydda henne mot sniglarna!`,4200);
+  log(`🌻 Plocka vattenhinkarna som dyker upp på fältet och bär dem till den strålande solrosen. Sniglarna äter på henne – stoppa dem! Ni har ${fmtSv(D.time/60)} minuter.`,'#ffe066');
   pqSync();
 }
 function pqSync(){ if(!isHostNet() || !G.pq) return; const Q=G.pq; pqNetT=.4;
-  netToGuests({t:'pq', tt:Math.round(Q.t*10)/10, p:Q.prog, nd:Q.need, hp:Math.round(Q.hp), ph:Q.ph, run:Q.run, bk:Q.bk.map(b=>[b.id,Math.round(b.x),Math.round(b.y),Math.round(b.t)]), car:Object.keys(Q.car)}); }
+  netToGuests({t:'pq', tt:Math.round(Q.t*10)/10, p:Q.prog, nd:Q.need, hp:Math.round(Q.hp), ph:Q.ph, run:Q.run, dv:Q.dv, bk:Q.bk.map(b=>[b.id,Math.round(b.x),Math.round(b.y),Math.round(b.t)]), car:Object.keys(Q.car)}); }
 function guestPq(msg){
   if(!curMap().pq) return;
   const old=G.pq||{}; const car={}; for(const id of msg.car||[]) car[id]=1;
-  G.pq={t:msg.tt, prog:msg.p, need:msg.nd, hp:msg.hp, ph:msg.ph, run:msg.run, bk:(msg.bk||[]).map(([id,x,y,t])=>({id,x,y,t})), car};
+  G.pq={t:msg.tt, prog:msg.p, need:msg.nd, hp:msg.hp, ph:msg.ph, run:msg.run, dv:msg.dv||1, bk:(msg.bk||[]).map(([id,x,y,t])=>({id,x,y,t})), car};
   if(msg.p>(old.prog||0)) pqSplash();
-  if(msg.ph==='won' && old.ph!=='won'){ pqPortal(); pqBloom(); pqReward(msg.run); }
+  if(msg.ph==='won' && old.ph!=='won'){ pqPortal(); pqBloom(); pqReward(msg.run, msg.dv); }
   if(msg.ph==='run' && old.hp!=null && msg.hp<old.hp) pqHurtFx();
 }
 function pqSpawnBucket(){
@@ -3208,8 +3218,8 @@ function pqSpawnBucket(){
 }
 function pqSpawnSlug(){
   const Q=G.pq; Q.side=-Q.side; const x=Q.side>0?2360:40;
-  spawnMonster({type:'snigel', plat:platById.g1, x, monster:null, deadAt:-99});
-  const m=G.monsters[G.monsters.length-1]; if(m && m.type==='snigel'){ m.dir=x<PQ_SUN.x?1:-1; m.pqBite=PQ_BITE_CD; }
+  const type=pqD(Q.dv).mob; spawnMonster({type, plat:platById.g1, x, monster:null, deadAt:-99});
+  const m=G.monsters[G.monsters.length-1]; if(m && m.type===type){ m.dir=x<PQ_SUN.x?1:-1; m.pqBite=PQ_BITE_CD; }
 }
 function pqTake(pid, bid){   // värden: en spelare tar en hink
   const Q=G.pq; if(!Q || Q.ph!=='run' || Q.car[pid]) return; const i=Q.bk.findIndex(b=>b.id===bid); if(i<0) return;
@@ -3231,8 +3241,8 @@ function pqBloom(){ G.pqBloomAt=G.time; for(let i=0;i<60;i++){ const a=Math.rand
 function pqPortal(){ MAPS[PQ_MAP].portals=[{x:PQ_SUN.x+260, y:900, to:PQ_LOBBY, toX:NPCS.tora.x+90, toY:900}]; }
 function pqWin(){
   const Q=G.pq; Q.ph='won'; Q.bk=[]; Q.car={};
-  for(const m of G.monsters) if(m.type==='snigel' && !m.dead){ m.dead=true; m.dieT=.6; if(isHostNet()) netToGuests({t:'kill', id:m.id}); }
-  pqPortal(); pqBloom(); pqSync(); pqReward(Q.run);
+  for(const m of G.monsters) if(m.d.pq && !m.dead){ m.dead=true; m.dieT=.6; if(isHostNet()) netToGuests({t:'kill', id:m.id}); }
+  pqPortal(); pqBloom(); pqSync(); pqReward(Q.run, Q.dv);
 }
 function pqFail(why){
   const Q=G.pq; if(Q){ Q.ph='lost'; pqSync(); }
@@ -3240,16 +3250,21 @@ function pqFail(why){
   log(why,'#ff9b9b'); toast(why,3500); G.pqRun=false;
   changeMap(PQ_LOBBY, NPCS.tora.x+90, 900);
 }
-const PQ_SCROLLS = [['scrStr2',15],['scrInt2',15],['scrAgi2',15],['scrAtk2',15],['scrStr3',5],['scrInt3',5],['scrAgi3',5],['scrAtk3',5],['scrGlov',4],['scrJew',4],['scrReset',4],['scrStr4',1.2],['scrInt4',1.2],['scrAgi4',1.2],['scrAtk4',1.2],['scrInt5',1]];
-function pqScroll(){ let r=Math.random()*PQ_SCROLLS.reduce((s,x)=>s+x[1],0); for(const [id,w] of PQ_SCROLLS){ r-=w; if(r<=0) return id; } return 'scrStr2'; }
-function pqReward(run){   // varje spelare får sin egen belöning (en gång per runda)
+const PQ_SCROLLS = {   // vikter per nivå: högre nivå = fler sällsynta scrolls
+  1:[['scrStr2',15],['scrInt2',15],['scrAgi2',15],['scrAtk2',15],['scrStr3',5],['scrInt3',5],['scrAgi3',5],['scrAtk3',5],['scrGlov',4],['scrJew',4],['scrReset',4],['scrStr4',1.2],['scrInt4',1.2],['scrAgi4',1.2],['scrAtk4',1.2],['scrInt5',1]],
+  2:[['scrStr2',6],['scrInt2',6],['scrAgi2',6],['scrAtk2',6],['scrStr3',8],['scrInt3',8],['scrAgi3',8],['scrAtk3',8],['scrGlov',6],['scrJew',6],['scrReset',4],['scrStr4',2.5],['scrInt4',2.5],['scrAgi4',2.5],['scrAtk4',2.5],['scrInt5',2]],
+  3:[['scrStr3',8],['scrInt3',8],['scrAgi3',8],['scrAtk3',8],['scrGlov',7],['scrJew',7],['scrReset',4],['scrStr4',5],['scrInt4',5],['scrAgi4',5],['scrAtk4',5],['scrInt5',4],['scrAtk5',2]],
+  epic:[['scrStr4',1],['scrInt4',1],['scrAgi4',1],['scrAtk4',1],['scrInt5',1],['scrAtk5',.6]]};
+function pqScroll(pool){ const L=PQ_SCROLLS[pool]||PQ_SCROLLS[1]; let r=Math.random()*L.reduce((s,x)=>s+x[1],0); for(const [id,w] of L){ r-=w; if(r<=0) return id; } return L[0][0]; }
+function pqReward(run, dv){   // varje spelare får sin egen belöning (en gång per runda)
   if(!run || G.pqPaid===run || !G.ch) return; G.pqPaid=run;
-  const ch=G.ch, exp=Math.round(expReq(ch.level)*.08), gold=400, got=[];
-  for(let i=0;i<3;i++){ const id=pqScroll(); if(stackRoom(id)>0){ addStack(id,1); got.push(id); } else got.push(null); }
+  const D=pqD(dv), ch=G.ch, exp=Math.round(expReq(ch.level)*D.exp), gold=D.gold, got=[];
+  const ids=[]; for(let i=0;i<D.scrolls;i++) ids.push(pqScroll(D.pool)); if(D.epic) ids.push(pqScroll('epic'));
+  for(const id of ids){ if(stackRoom(id)>0){ addStack(id,1); got.push(id); } else got.push(null); }
   ch.gold+=gold; gainExp(exp);
   const names=got.map(id=>id?`<b style="color:${RAR[CONS[id].rarity||'common'].color}">${CONS[id].name}</b>`:'<i>(väskan full)</i>');
-  toast(`🌻 <b>Stråla blommar!</b><br>${names.join('<br>')}<br>+${exp} EXP · +${gold} guld`,5200);
-  log(`🌻 <b>Solrosens skydd klart!</b> Belöning: ${names.join(', ')} · +${exp} EXP · +${gold} guld. En portal ut har öppnats.`,'#ffe066');
+  toast(`${D.icon} <b>Stråla blommar! (nivå ${D.n})</b><br>${names.join('<br>')}<br>+${exp} EXP · +${gold} guld`,5200);
+  log(`🌻 <b>Solrosens skydd nivå ${D.n} klart!</b> Belöning: ${names.join(', ')} · +${exp} EXP · +${gold} guld. En portal ut har öppnats.`,'#ffe066');
   SFX.quest&&SFX.quest(); markDirty(true); refreshOpen && refreshOpen();
 }
 function pqTick(dt){
@@ -3266,7 +3281,7 @@ function pqTick(dt){
   if(Q.hp<=0){ pqFail('🥀 Stråla vissnade… Sniglarna åt upp henne. Försök igen hos Tora!'); return; }
   for(let i=Q.bk.length-1;i>=0;i--) if(Q.bk[i].t<=0){ Q.bk.splice(i,1); pqSync(); }
   Q.bkT-=dt; if(Q.bkT<=0){ Q.bkT=pqBucketT(Q.n); if(Q.bk.length<2+Q.n){ pqSpawnBucket(); pqSync(); } }
-  Q.spT-=dt; if(Q.spT<=0){ Q.spT=pqSpawnT(Q.n); if(G.monsters.filter(m=>m.type==='snigel'&&!m.dead).length<10+2*Q.n) pqSpawnSlug(); }
+  Q.spT-=dt; if(Q.spT<=0){ Q.spT=pqSpawnT(Q.n,Q.dv); if(G.monsters.filter(m=>m.d.pq&&!m.dead).length<8+2*Q.n+2*Q.dv) pqSpawnSlug(); }
   for(const k of [50,25]) if(Q.hp<=k && !Q.warn[k]){ Q.warn[k]=1; toast(`🥀 Stråla har bara ${k} % kvar – stoppa sniglarna!`,2600); }
   pqNetT-=dt; if(pqNetT<=0) pqSync();
 }
@@ -3275,7 +3290,7 @@ function pqMobAI(m, dt){   // mördarsnigeln kryper mot solrosen och gnager på 
   if(!G.pq || G.pq.ph!=='run'){ m.state='idle'; return; }
   if(Math.abs(dx)>reach){ m.state='walk'; m.dir=Math.sign(dx)||m.dir; const slw=(m.slowT||0)>G.time?1-(m.slowP||0):1; m.x+=m.dir*m.d.speed*slw*dt; return; }
   m.state='idle'; m.dir=Math.sign(dx)||m.dir; m.pqBite=(m.pqBite??PQ_BITE_CD)-dt;
-  if(m.pqBite<=0){ m.pqBite=PQ_BITE_CD; G.pq.hp=Math.max(0, G.pq.hp-PQ_BITE*(m.rare?2:1)); pqHurtFx(); pqSync(); }
+  if(m.pqBite<=0){ m.pqBite=PQ_BITE_CD; G.pq.hp=Math.max(0, G.pq.hp-(G.pq.bite||PQ_BITE)*(m.rare?2:1)); pqHurtFx(); pqSync(); }
 }
 const pqSunH = () => { const Q=G.pq; return 175 + (Q ? 80*Math.min(1,Q.prog/Q.need) : 0); };
 function drawBucket(c,x,y,s,t,glow){
@@ -3322,7 +3337,7 @@ function updatePqHud(){
   const el=$('#pqHud'); if(!pqOn()){ el.classList.add('hidden'); return; }
   const Q=G.pq; el.classList.remove('hidden');
   const mm=Math.floor(Q.t/60), ss=Math.floor(Q.t%60);
-  el.querySelector('.phs').textContent='🌻 Solrosens skydd';
+  el.querySelector('.phs').textContent=`${pqD(Q.dv).icon} Solrosens skydd · nivå ${Q.dv||1}`;
   el.querySelector('.pht').textContent= Q.ph==='won' ? '✔ Stråla blommar!' : `${mm}:${String(ss).padStart(2,'0')}`;
   el.querySelector('.php i').style.width=Math.min(100,Q.prog/Q.need*100)+'%'; el.querySelector('.php b').textContent=`💧 ${Q.prog}/${Q.need}`;
   el.querySelector('.phh i').style.width=Q.hp+'%'; el.querySelector('.phh b').textContent=`🌻 ${Math.round(Q.hp)} %`;
@@ -3749,7 +3764,9 @@ function basicAttack(){
     netShot(G.projs[G.projs.length-1]);
   } else if(s.mode==='water'){   // Kolonilottaren: vattenstråle – vattnar plantor på vägen
     startAtkAnim('cast'); SFX.water();
-    const range=WATER_RANGE*s.range, t=rangedTarget(range, 100, 110, true) || rangedTarget(range, 100, 110), pt=t?null:thirstyPlant(range);
+    const range=WATER_RANGE*s.range, t0=rangedTarget(range, 100, 110, true) || rangedTarget(range, 100, 110), p0=thirstyPlant(range);
+    const dT=t0?Math.hypot(t0.x-p.x, aimY(t0,p.y-30)-(p.y-30)):1e9, dP=p0?Math.hypot(p0.x-p.x, (p0.y-16)-(p.y-30)):1e9;
+    const pt=p0 && dP<=dT ? p0 : null, t=pt ? null : t0;   // närmaste målet vinner: en planta som inte är fullvuxen vattnas hellre än en fiende längre bort
     const pr={type:'water', x:p.x+p.face*22, y:p.y-38, vx:p.face*560, vy:-90, speed:560, homing:t?.85:0, target:t, plantT:pt, g:t||pt?0:WATER_G, dmg:Math.max(1,Math.round(rollAtk()*(1+tv('ko_vatt')/100))), dist:0, maxDist:t||pt?99999:range, life:1.4, hit:new Set(), wat:new Set(), basic:true, critAdd:HIT_AIR?10:0};
     G.projs.push(pr); netShot(pr);
   } else {
@@ -3861,9 +3878,10 @@ const plantsOf = k => ((G.p && G.p.plants) || []).filter(q=>q.k===k);
 const solAlive = () => ((G.p && G.p.plants) || []).some(q=>q.k==='sol');
 function plantEff(q, sol){ return (q.prize ? 1+tv('ko_pris')/100 : 1) * (q.k!=='sol' && (sol ?? solAlive()) ? 1+tv('ko_vaxthus')/200 : 1); }   // Prisvinnaren · Växthuseffekt
 const lottAspd = () => G.p && G.p.inSun ? tv('ko_foto')/100 : 0;   // Fotosyntes
-function plantSpot(dx){   // en plats på marken framför spelaren – samma plattform om du står på en
+function platNearest(x,y){ let best=null, bd=1e9; for(const q of PLATS) if(x>=q.x1+6 && x<=q.x2-6){ const d=Math.abs(yAt(q,x)-y); if(d<bd){ bd=d; best=q; } } return best; }
+function plantSpot(dx){   // en plats framför spelaren – samma plattform om du står på en, annars (i luften) den närmaste plattformen, även en ovanför
   const p=G.p; let x=p.x+p.face*dx, pl=p.onGround && !p.climb ? p.plat : null;
-  if(!pl) pl=platBelow(x, p.y-10) || platBelow(p.x, p.y-10);
+  if(!pl) pl=platNearest(x, p.y) || platNearest(p.x, p.y);
   if(!pl) return {x:p.x, y:p.y, plat:null};
   x=clamp(x, pl.x1+14, pl.x2-14); return {x, y:yAt(pl,x), plat:pl};
 }
@@ -4125,17 +4143,14 @@ const ABIL_USE = {
   },
   pumpa(){
     startSkillAnim('cast');
-    const L=plantsOf('pump'); while(L.length>=pumpMax()){ const old=L.shift(); removePlant(old); pumpBoom(old, true); }   // den äldsta pumpan skördas (exploderar)
     addPlant('pump', plantSpot(70), {life:PUMP_LIFE, arm:.3});
   },
   nassla(){
     startSkillAnim('cast');
-    for(const q of plantsOf('nass')) if(!q.mini) removePlant(q);
     addPlant('nass', plantSpot(90), {life:nassLife(), w:nassW(), tick:.5, fb:new Map()});
   },
   solros(){
     startSkillAnim('cast');
-    for(const q of plantsOf('sol')) removePlant(q);
     addPlant('sol', plantSpot(0), {life:solLife(), tick:1, cd:.3});
     log('🌻 Du sådde en solros – stå i dess sken så helas du.','#ffe066');
   },
@@ -9694,7 +9709,10 @@ const BB_LOOK={...BOSS_LOOK, top:['#1e1a22','#0c0a10'], tricorn:['#141018','#ffd
 function snigelN(c,t,o){
   const m=o.m||{}, R=!!m.rare, eat=!!m.pqEat, walk=o.walk&&!eat;
   const s=t*(walk?6.5:1.4), bob=eat?Math.max(0,Math.sin(t*9))*5:0;
-  const P=R?{b:'#c6d0de',d:'#7e8aa0',man:'#a8b4c8',ink:SVP.ink,eye:SVP.eye,u:'rgba(240,244,250,.7)'}:{b:'#e8823a',d:'#93410f',man:'#c4561a',ink:'#3a1606',eye:'#ffcf3a',u:'rgba(250,206,146,.8)'};
+  const P=R?{b:'#c6d0de',d:'#7e8aa0',man:'#a8b4c8',ink:SVP.ink,eye:SVP.eye,u:'rgba(240,244,250,.7)'}
+    : m.type==='snigel2' ? {b:'#d8383a',d:'#6a1014',man:'#a01c22',ink:'#2a0606',eye:'#ffe066',u:'rgba(255,170,150,.75)'}   // rasande: röd
+    : m.type==='snigel3' ? {b:'#3a3436',d:'#121010',man:'#241f21',ink:'#060404',eye:'#ff6a3a',u:'rgba(255,150,60,.7)'}     // svart jättesnigel med orange fotkant
+    : {b:'#e8823a',d:'#93410f',man:'#c4561a',ink:'#3a1606',eye:'#ffcf3a',u:'rgba(250,206,146,.8)'};
   const line=P.ink, box=[-74,-108,154,112];
   shadow(c,52,5,.25);
   c.fillStyle='rgba(255,246,220,.22)'; ell(c,-48,1.5,24,2.6); c.fill();   // slemspår
@@ -9727,6 +9745,8 @@ function snigelN(c,t,o){
 }
 Object.assign(MOB,{
   snigel:   wrap((c,t,o)=>snigelN(c,t,o), .52),
+  snigel2:  wrap((c,t,o)=>snigelN(c,t,o), .54),
+  snigel3:  wrap((c,t,o)=>snigelN(c,t,o), .64),
   odla:     wrap((c,t,o)=>odlaN(c,t,o), .54),
   krokodil: wrap((c,t,o)=>krokN(c,t,o), .58),
   krokoman: wrap((c,t,o)=>krokomanN(c,t,o), .56),
@@ -12372,6 +12392,8 @@ $('#wmapBody').addEventListener('click',e=>{ const gt=e.target.closest('[data-gm
 const MOB_SPECIAL = {
   odla:'🦎 När den skadas stannar den, darrar och laddar i 1 s – sedan rusar den mot dig med +80 % fart i 5 s (10 s nedkylning).',
   krokodil:'🐊 20 % chans att förgifta dig när den biter dig (beröring): −20 % fart och 30 skada per sekund i 5 s.',
+  snigel2:'🐌 Partyquestets nivå 2: snabbare och starkare. Gnager 4 % av solrosens liv var 1,5:e s.',
+  snigel3:'🐌 Partyquestets nivå 3: stor, svart och seg. Gnager 5 % av solrosens liv var 1,5:e s.',
   snigel:'🐌 Partyquestets monster: kryper mot den strålande solrosen Stråla och gnager på henne (3 % av hennes liv var 1,5:e s). Finns bara på Solrosfältet.',
   krokoman:'🐊 Spottar gift när den är arg (laddar 0,55 s, var 3,5:e s): träffen förgiftar dig alltid – −20 % fart och 30 skada per sekund i 5 s. Armor skyddar inte.',
   krokoloco:'🧪 Miniboss: kastar giftflaskor var 5:e sekund i strid. Flaskorna blir giftpölar som ligger kvar i 10 s – gå ur dem!',
@@ -12749,7 +12771,7 @@ Object.assign(QUESTS, {
 });
 QUESTS.wh1 = {npc:'berit', name:'En flaska för själen', lvl:8, prev:'bar5',
   text:'Psst… Krögaren Knut i Lövbyn har en flaska av den goda whiskyn undanställd åt mig. Hämta den och bär hem den hit till lägret! Men akta dig: tar du skada tre gånger på vägen tappar du flaskan, och då går den i kras.',
-  goals:{whisky:1}, exp:60, gold:300, give:[['tr_spridflaska','rare']], how:'Prata med Krögaren Knut i Lövbyn, gå sedan tillbaka till Berit på Jaktmarken I. Tar du skada 3 gånger går flaskan sönder och du får hämta en ny.'};
+  goals:{whisky:1}, exp:60, gold:300, give:[['tr_spridflaska','rare']], how:['Prata med Krögaren Knut i Lövbyn.','Gå sedan tillbaka till Berit på Jaktmarken I.','Tar du skada 3 gånger går flaskan sönder – då får du hämta en ny hos Knut.']};
 for(const id in QUESTS) QUESTS[id].exp=Math.round(QUESTS[id].exp*1.2*2);   // uppdrag ger 20 % mer EXP – och sedan dubbelt
 /* EXP-kurva för uppdrag från level 8: ungefär lika mycket som 16–60 vanliga monster på uppdragets level (mer jobb = mer EXP),
    precis som de tidiga uppdragen. Uppdragen under level 8 är orörda. */
@@ -13278,13 +13300,13 @@ function renderQuest(){
       : `<div style="margin-bottom:8px">“Välkommen till Skogsrälsen! Härifrån går stocktåget till <b>Träskregionen</b> – en dyster plats där monstren är <b>level 22 och uppåt</b>. En biljett kostar <b>${TICKET_PRICE} guld</b>, och resan tar ungefär ${RIDE_T} sekunder. Tillbaka kommer du med Träskets Konduktör.”</div>${G.ch.level<22?`<div class="qlow">⚠️ Du är level ${G.ch.level} – monstren i Träskregionen är level 22 och uppåt.</div>`:''}`;
     h+=`<div style="margin:6px 0">🪙 Ditt guld: <b>${G.ch.gold}</b></div><div class="row"><button class="btn gold" data-train="${G.ui.questNpc}" ${can?'':'disabled'}>🎫 Köp biljett och åk (${TICKET_PRICE} 🪙)</button><button class="btn sec" data-qa="later">Inte nu</button></div>`;
     $('#questBody').innerHTML=h; return; }
-  if(!id && npc && npc.pq){   // partyquestet
-    const n=isHostNet()?netMemberIds().length:1, low=G.ch.level<PQ_LVL;
-    h+=`<div style="margin-bottom:6px">“Rädda <b>Stråla</b>, den strålande solrosen! Mördarsniglar kryper fram för att äta upp henne. Bär <b>vattenhinkarna</b> som dyker upp på fältet till henne – när hon fått nog blommar hon, och ni får en belöning.”</div>
-      <div class="pstat"><div class="qgoal"><span>🪣 Vattenhinkar</span><span>${pqNeed(1)} ensam · +4 per extra spelare</span></div><div class="qgoal"><span>⏱️ Tid</span><span>${PQ_TIME/60} minuter</span></div><div class="qgoal"><span>🐌 Monster</span><span>Mördarsnigel · Lv ${MOBS.snigel.lvl}</span></div><div class="qgoal"><span>🎁 Belöning</span><span>3 slumpade scrolls · EXP · 400 guld</span></div></div>
-      <div style="margin:4px 0;color:var(--muted);font-size:12px">För 2–4 spelare (går att klara ensam). Party-ledaren startar – partyt följer med. Level ${PQ_LVL}+.</div>
-      ${low?`<div class="qlow">🔒 Kräver level ${PQ_LVL} – du är level ${G.ch.level}.</div>`:''}
-      <div class="row"><button class="btn green" data-pqgo="1" ${low?'disabled':''}>🌻 ${n>1?`Starta för ${n} spelare`:'Starta'}</button><button class="btn sec" data-qa="later">Stäng</button></div>`;
+  if(!id && npc && npc.pq){   // partyquestet – tre svårighetsnivåer
+    const n=isHostNet()?netMemberIds().length:1;
+    h+=`<div style="margin-bottom:6px">“Rädda <b>Stråla</b>, den strålande solrosen! Sniglar kryper fram för att äta upp henne. Bär <b>vattenhinkarna</b> som dyker upp på fältet till henne – när hon fått nog blommar hon, och ni får en belöning.”</div>`;
+    for(const D of PQ_DIFF){ const low=G.ch.level<D.lvl, M=MOBS[D.mob];
+      h+=`<div class="pqrow${low?' low':''}"><div class="pqi"><b>${D.icon} Nivå ${D.n} – ${D.name}</b> <span class="pqlv">Lv ${D.lvl}+</span><br><span>🐌 ${M.name} Lv ${M.lvl} · 🪣 ${pqNeed(n,D.n)}${n>1?'':` (+${D.need[1]}/spelare)`} · ⏱️ ${fmtSv(D.time/60)} min</span><br><span class="pqrw">🎁 ${D.scrolls} scrolls${D.epic?' + 1 epic':''} · ${Math.round(D.exp*100)} % EXP · ${D.gold} guld</span></div>
+        <button class="btn ${low?'sec':'green'} sm" data-pqgo="${D.n}" ${low?'disabled':''}>${low?'🔒':'Starta'}</button></div>`; }
+    h+=`<div style="margin:4px 0 6px;color:var(--muted);font-size:12px">För 2–4 spelare (går att klara ensam). Party-ledaren startar – partyt följer med.${n>1?` Ni är ${n}.`:''}</div>`;
     $('#questBody').innerHTML=h; return; }
   if(!id && npc && npc.arena){
     const keys=consCount('silvernyckel');
@@ -13299,7 +13321,7 @@ function renderQuest(){
   if(st==='locked' && Q.lvl && G.ch.level<Q.lvl) h+=`<div class="qlow">🔒 Kräver level ${Q.lvl} – du är level ${G.ch.level}.</div>`;
   h+=`<div class="qshort">“${qShort(id)}”</div>`;
   if(Q.info) h+=`<div class="qinfo">${Q.info.replace(/SJ([1234])/g,(_,n)=>iconURL({base:'sjal'+n}))}</div>`;
-  if(Q.how) h+=`<div class="qhow"><b>💡 Så gör du</b><ol>${Q.how.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
+  if(Q.how) h+=`<div class="qhow"><b>💡 Så gör du</b><ol>${[].concat(Q.how).map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
   const rewards=[...(Q.pick?[`<b>välj en av</b> ${Q.pick.map(pickName).join(' / ')}`]:[]), ...(Q.choose?[`valfritt vapen (${Q.choose.map(b=>BASES[b].name).join(' / ')}, <span style="color:${RAR[Q.rarity].color}">${RAR[Q.rarity].name}</span>)`]:[]), ...questGive(Q).map(([b,r])=>{ const B=BASES[b]; return `<img src="${iconURL({base:b,rarity:r})}" alt="" style="width:22px;height:22px;vertical-align:middle;margin:0 2px"><span style="color:${RAR[r].color}">${B.name}</span>${B.fixed?` (${[...(Object.values(B.fixed).some(v=>v)?[fixedTxt(B.fixed)]:[]), ...(B.atk&&B.slot!=='vapen'?[`+${B.atk} attack`]:[]), ...(B.cdmg?[`+${B.cdmg}% kritisk skada`]:[]), ...(B.dodge?[`+${B.dodge}% undvikande`]:[])].join(', ')})`:B.slot==='vapen'?` (${WTYPE[B.wtype]}, attack ${B.atk[0]}–${B.atk[1]})`:''}`; }),
     ...(Q.cons||[]).map(([b,n])=>`<img src="${iconURL({base:b})}" alt="" style="width:22px;height:22px;vertical-align:middle;margin:0 2px">${n} ${CONS[b].name}`), ...(Q.gold?[`🪙 ${Q.gold} guld`]:[]), ...(Q.ability==='roll'?['<b style="color:#9fe0ff">🤸 Ny förmåga: Kullerbytta</b>']:[]), `${Q.exp} EXP`];
   h+=`<div class="pstat" style="font-weight:600"><div class="qtodo">🎯 Att göra</div>${Object.entries(Q.goals).map(([t,n])=>{ const v=Math.min(n,(q&&q.prog[t])||0); return `<div class="qgoal ${q&&v>=n?'ok':''}"><span>${goalName(t,n)}</span><span>${q?v+'/'+n:''}</span></div>`; }).join('')}
@@ -13319,7 +13341,7 @@ function renderQuest(){
 }
 $('#questBody').addEventListener('click',e=>{
   const tb=e.target.closest('[data-train]'); if(tb){ trainBuy(tb.dataset.train); return; }
-  if(e.target.closest('[data-pqgo]')){ enterPq(); return; }
+  { const pb=e.target.closest('[data-pqgo]'); if(pb){ enterPq(+pb.dataset.pqgo||1); return; } }
   const ar=e.target.closest('[data-arena]'); if(ar){ if(ar.dataset.arena==='buy') buyArenaKey(); else enterArena(); return; }
   const c=e.target.closest('[data-claim]'); if(c){ claimQuest(G.ui.questId, c.dataset.claim); return; }
   const a=e.target.closest('[data-qa]'); if(!a) return;
