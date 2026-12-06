@@ -6,6 +6,7 @@
 - **Beskriv ändringar kort i klartext.** Användaren är inte utvecklare – undvik kodjargong.
 - **Uppdatera den här filen i slutet av varje arbetspass**: skriv in vad som ändrats i "Ändringslogg" och vad som återstår i "Att göra / idéer".
 - Ändra inte spelets funktion, grafik eller balans om användaren inte uttryckligen bett om det.
+- **Lägg ändringar direkt på `main` och pusha** (användarens val), så att spelet uppdateras på webbplatsen utan att användaren behöver gå in på GitHub. Testa spelet innan du pushar.
 
 ## Användarens spel (ett repo per spel)
 | Spel | GitHub-repo | Spela | Status |
