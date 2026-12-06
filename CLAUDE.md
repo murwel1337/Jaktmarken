@@ -4,7 +4,7 @@
 - **Svara på svenska.**
 - **Ändra bara i det spel användaren nämner.** Rör aldrig de andra spelen utan att bli ombedd.
 - **Beskriv ändringar kort i klartext.** Användaren är inte utvecklare – undvik kodjargong.
-- **Uppdatera den här filen i slutet av varje arbetspass**: skriv in vad som ändrats i "Ändringslogg" och vad som återstår i "Att göra / idéer".
+- **Uppdatera den här filen vid varje uppladdning** (i samma commit som ändringen): skriv in vad som ändrats i "Ändringslogg" och vad som återstår i "Att göra / idéer". Användaren jobbar sporadiskt (en prompt i taget, t.ex. på tunnelbanan) och säger inte till när ett pass är slut – filen ska därför alltid vara aktuell efter varje uppladdning.
 - Ändra inte spelets funktion, grafik eller balans om användaren inte uttryckligen bett om det.
 - **Lägg ändringar direkt på `main` och pusha** (användarens val), så att spelet uppdateras på webbplatsen utan att användaren behöver gå in på GitHub. Testa spelet innan du pushar.
 
@@ -118,4 +118,5 @@ Koden är uppdelad med rubrikkommentarer. Sök på rubriken (radnumren är ungef
 - **Nästa steg (fråga användaren först):** dela upp `index.html` i mindre filer, så att framtida ändringar kräver mindre läsning.
 
 ## Ändringslogg
+- **2026-12-06:** Arbetsregler: ändringar läggs direkt på `main`, och CLAUDE.md uppdateras vid varje uppladdning.
 - **2026-12-06:** Omorganisation. `CLAUDE.md` lades till med beskrivning, filkarta och arbetsregler. Inga ändringar i spelet. Spelet ligger kvar i roten av sitt eget repo (användarens val), så länken är oförändrad.
