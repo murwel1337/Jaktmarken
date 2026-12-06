@@ -297,18 +297,24 @@ body.touch #questLog .qrows{max-height:38vh;overflow-y:auto;overscroll-behavior:
 .qcq{background:rgba(255,255,255,.04);border-radius:6px;padding:5px 8px;cursor:pointer;font-size:12.5px}
 .qcq:hover{background:rgba(214,170,98,.14)}
 .wmtabs{display:flex;gap:6px;margin-bottom:6px}
-.wm{position:relative;width:min(920px,92vw,calc((96vh - 250px)*1.96));min-width:min(560px,92vw);aspect-ratio:1100/560;border-radius:10px;overflow:hidden;border:1px solid #8a6a3e}
+.wm{position:relative;width:min(980px,92vw,calc((96vh - 250px)*1.96));min-width:min(560px,92vw);aspect-ratio:1100/560;border-radius:10px;overflow:hidden;border:1px solid #8a6a3e;container-type:inline-size}
 .wm canvas{position:absolute;inset:0;width:100%;height:100%}
 .wmn{position:absolute;transform:translate(-50%,-50%);background:none;border:none;padding:0;display:flex;flex-direction:column;align-items:center;cursor:pointer}
-.wmimg{width:18px;height:18px;border-radius:50%;border:3px solid #fff6c8;background:radial-gradient(circle at 35% 35%,#ffe27a,#e09a1a);box-shadow:0 0 0 2px #5a3a10,0 3px 6px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-size:12px}
-.wmimg.town{width:26px;height:26px;background:radial-gradient(circle at 35% 35%,#fff,#ffd27a)}
+.wmimg{width:clamp(18px,2.6cqw,28px);height:clamp(18px,2.6cqw,28px);border-radius:50%;border:2px solid #fff6c8;background:radial-gradient(circle at 35% 35%,#ffe27a,#e09a1a);box-shadow:0 0 0 2px #5a3a10,0 3px 6px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font:900 clamp(9px,1.2cqw,13px) system-ui,sans-serif;color:#2a1804}
+.wmimg.town{width:clamp(22px,3cqw,32px);height:clamp(22px,3cqw,32px);background:radial-gradient(circle at 35% 35%,#fff,#ffd27a);font-size:clamp(11px,1.6cqw,17px)}
+.wmimg.wl-green{background:radial-gradient(circle at 35% 35%,#c8f5a0,#4caa2a)}.wmimg.wl-yellow{background:radial-gradient(circle at 35% 35%,#fff3a0,#e0b01a)}
+.wmimg.wl-orange{background:radial-gradient(circle at 35% 35%,#ffd0a0,#e8741a)}.wmimg.wl-red{background:radial-gradient(circle at 35% 35%,#ffb0a0,#d0301a);color:#fff}.wmimg.wl-grey{background:radial-gradient(circle at 35% 35%,#e8e8e8,#8a8a8a)}
+.wmleg{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:11px;color:#d8c4a0}.wmleg i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid #5a3a10;margin-left:4px}
+.wl-green{background:#4caa2a}.wl-yellow{background:#e0b01a}.wl-orange{background:#e8741a}.wl-red{background:#d0301a}
+.wminfob,.wminfox{display:none}
+
 .wmpop{position:absolute;transform:translate(-50%,calc(-100% - 22px));background:rgba(255,248,225,.97);border:2px solid #8a5a22;border-radius:10px;padding:4px 8px;text-align:center;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.45);z-index:3;min-width:110px}
 .wmpop.below{transform:translate(-50%,40px)}
 .wmpop b{display:block;color:#3a2410;font:bold 13px Georgia,serif}.wmpop small{color:#7a5a30;font-size:11px}
 .wmpm{display:flex;gap:4px;justify-content:center;margin-top:2px}.wmpm span{display:flex;flex-direction:column;align-items:center}.wmpm canvas{position:static!important;width:46px!important;height:35px!important;inset:auto}.wmpm i{font-style:normal;font-size:10px;color:#3a2410;white-space:nowrap}
 .wmn.sel .wmimg{border-color:#fff;transform:scale(1.35);box-shadow:0 0 0 3px #ff5a3a,0 0 14px #ffe27a}
-.wmname{font:bold 12px Georgia,"Palatino Linotype",serif;color:#3a2410;background:rgba(255,240,205,.85);border-radius:5px;padding:0 5px;margin-top:2px;white-space:nowrap}
-.wmlv{font-size:10.5px;color:#4a3018;font-weight:800}
+.wmname{font:bold clamp(9px,1.25cqw,13px) Georgia,"Palatino Linotype",serif;color:#3a2410;background:rgba(255,240,205,.9);border-radius:5px;padding:0 .4em;margin-top:2px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.wmname em{font-style:normal;font-size:.85em;color:#8a4a00;background:#ffe27a;border-radius:4px;padding:0 3px;margin-left:3px}
 .wmq{position:absolute;top:-12px;right:-8px;width:22px;height:22px;border-radius:50%;background:#ffd23f;color:#5a3a00;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #7a5200;font-size:13px}
 .wmq.done{background:#7ee787;border-color:#2a6a2a;color:#123}
 .wmpin{position:absolute;top:-30px;font-size:24px;animation:pinb 1s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
@@ -416,7 +422,27 @@ body.touch #pqHud{top:auto;bottom:4px;padding:2px 10px 4px;min-width:170px;max-w
 .dbmon{display:flex;gap:10px;align-items:flex-start}.dbmon canvas{width:110px;height:84px;flex:none}
 .dbmobs{display:flex;gap:10px;flex-wrap:wrap}.dbmobs span{display:flex;flex-direction:column;align-items:center;font-size:12px}.dbmobs canvas{width:84px;height:64px}
 @media (max-height:460px){ .dbcard{height:96vh} .dbmon canvas{width:80px;height:61px} }.bkit:hover{background:rgba(255,215,120,.12)}
-@media (max-height:520px){ #wmapBody{display:flex;gap:10px;align-items:flex-start} .wm{width:min(640px,60vw);min-width:0} .wmtabs{margin-bottom:4px} .wmtabs .tab{padding:2px 9px;font-size:12px} .wminfo{margin-top:0;width:min(320px,34vw);max-height:calc(94vh - 70px);overflow:auto} .wmmob{min-width:0;flex:1 1 90px} }
+@media (max-height:520px){
+  #win-wmap{left:0;top:0;transform:none;width:100vw;max-width:100vw;height:100%;max-height:100%;border-radius:0}
+  #win-wmap .whead{padding:3px 6px 3px 12px;border-radius:0}
+  #win-wmap .whead .x{height:26px}
+  #wmapBody{flex:1;min-height:0;padding:6px 8px;overflow:hidden;position:relative;display:flex}
+  .wmcol{display:flex;gap:8px;flex:1;min-height:0;min-width:0;justify-content:center}
+  .wmtabs{flex-direction:column;margin:0;width:104px;flex:none}
+  .wmtabs .tab{padding:6px 6px;font-size:12px;text-align:left;line-height:1.15}
+  .wmtabs .tab span{font-size:15px}
+  .wminfob{display:block;margin-top:auto}
+  .wmleg{display:grid;grid-template-columns:1fr 1fr;margin:6px 0 0;gap:3px 2px;font-size:10px}.wmleg i{margin-left:0;margin-right:2px;vertical-align:-1px}
+  .wm{width:auto;height:100%;max-width:calc(100vw - 132px);min-width:0;max-height:100%;align-self:center}
+  .wminfo{display:none;position:absolute;right:10px;top:8px;bottom:8px;width:min(330px,46vw);margin:0;overflow:auto;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+  #wmapBody.info .wminfo{display:block}
+  .wminfox{display:block;position:sticky;top:0;float:right;margin:-2px -4px 0 6px;height:24px}
+  .wmmob{min-width:0;flex:1 1 90px}
+  .wmpop{padding:2px 6px;min-width:90px}.wmpop b{font-size:11px}.wmpop small{font-size:10px}
+  .wmpm canvas{width:36px!important;height:27px!important}.wmpm i{font-size:9px}
+  .wmpin{top:-24px;font-size:18px}.wmq{width:17px;height:17px;font-size:10px;top:-9px;right:-7px}
+}
+
 /* Hantverk */
 .cskill{background:#160f09;border:1px solid #4a3a28;border-radius:8px;padding:8px 10px;margin-bottom:8px}
 .cskill .bprog{height:9px;margin:5px 0}
@@ -1293,8 +1319,8 @@ const SKALLA_MULT = 1.6, SKALLA_DAZE = 1.5, SKALLA_VT = 5, SKALLA_VULN = 30;   /
 /* ---------- Kolonilottaren: plantor som växer i tre steg (grodd → planta → fullvuxen) ---------- */
 const PLANT_GROW = [3, 6];                        // sekunder av tillväxt till steg 2 och steg 3
 const WATER_RANGE = 300, WATER_GROW = 1, WATER_G = 420;   // vattenstrålen: räckvidd · varje vattning = +1 s tillväxt · fallhastighet
-const PUMP_MULT = [.8, 1.6, 3.0], PUMP_R = 100, PUMP_LIFE = 25;   // Pumpa: skada (× basattack) per steg · radie · livstid
-const NASS_MULT = [.15, .30, .45], NASS_SLOW = [15, 25, 35], NASS_W = 150, NASS_LIFE = 9;   // Nässlor: skada per sekund per steg · % långsammare · bredd · livstid
+const PUMP_MULT = [1.04, 2.08, 3.9], PUMP_R = 100, PUMP_LIFE = 180, PUMP_STUN = [.5, .75, 1];   /* +30 % skada · står i 3 min · bedövar efter steg */   // Pumpa: skada (× basattack) per steg · radie · livstid
+const NASS_MULT = [.15, .30, .45], NASS_SLOW = [20, 30, 40], NASS_W = 150, NASS_LIFE = 9;   // Nässlor: skada per sekund per steg · % långsammare · bredd · livstid
 const SOL_HEAL = [1, 2, 3], SOL_R = 220, SOL_LIFE = 15, SOL_SHOT = 0.8, SOL_DMG = 0.75, SOL_RANGE = 340;   // Solros: % max-HP per sekund per steg · radie · livstid · frö var 0,8 s (75 %)
 const PRIZE_T = 3, NEAR_PLANT = 200, FEBER_MAX = 5;   // Prisvinnaren efter 3 s som fullvuxen · Härdad odlare inom 200 px · Nässelfeber högst 5 gånger
 const pumpMax  = () => abilMaxChg('pumpa');
@@ -1309,7 +1335,7 @@ const solLife  = () => SOL_LIFE + tv('ko_lang');
 const solHeal  = () => SOL_HEAL.map(v=>fmtSv(v*(1+tv('ko_sol')/100)));
 const solDmg   = () => Math.round(SOL_DMG*(1+tv('ko_fro')/100)*100);
 const waterAmt = () => WATER_GROW + tv('ko_vatt')/12;
-const BOMB_R = 85, KNIV_N = 10, KNIV_G = 820;
+const BOMB_R = 85, KNIV_N = 10, KNIV_G = 820, KNIV_SIDE = 560;
 const knivN = () => KNIV_N + tv('k_fler');
 const SPELLS = {
   bombpil:  {cls:'hippie',  lvl:4, icon:'💣', name:'Bombpil',          cd:12, mp:8,  atk:true, d:()=>`Skjuter en pil som exploderar och gör ${BOMB_MULT*100}% skada på alla fiender i närheten (radie ${Math.round(BOMB_R*(1+tv('h_radie')/100))}). Fienderna blir bedövade i ${fmtSv(BOMB_STUN)} s (inte bossar).${rank('b_brand')?` Lämnar en brinnande yta i ${FIRE_T} s (totalt ${tv('b_brand')}% basskada).`:''}`},
@@ -1318,7 +1344,7 @@ const SPELLS = {
   eko:      {cls:'viskare', lvl:4, icon:'🌬️', name:'Ekande viskning',  cd:10, mp:10, atk:true, d:()=>{ const h=3+tv('v_ekohopp'), f=20-tv('v_ekoklar'); return `En viskning som gör ${ECHO_BASE}% skada och studsar vidare till ${h} fiender till. Tappar ${f}% skada per träff (${Array.from({length:h+1},(_,i)=>Math.max(0,ECHO_BASE-i*f)+'%').join(' → ')}).`; }},
   backstab: {cls:'psykopat', lvl:4,  icon:'🔪', get name(){ return G.ch&&tv('t_front')?'Frontstab':'Backstab'; }, cd:8,  mp:8,  atk:true, d:()=>tv('t_front') ? `Ett hugg med huvudhanden mot en fiende framför dig: 150% skada och +${tv('t_front')}% kritisk chans. Hugger automatiskt när du slår och den inte har nedkylning.` : `Ett hugg med huvudhanden mot en fiende framför dig: 150% skada – 250% om du står i fiendens rygg.${tv('p_rygg')?` ${tv('p_rygg')}% chans att det räknas som ryggen ändå.`:''}`},
   shadowstep:{cls:'psykopat', lvl:8, icon:'👤', name:'Shadowstep',   cd:10, mp:10, d:()=>`Du försvinner i en rökpuff och dyker upp bakom närmaste fiende framför dig, vänd mot dess rygg. Fienden blir bedövad i ${SS_STUN} s.${tv('p_skugga')?` +${tv('p_skugga')}% kritisk chans i 3 s.`:''}`},
-  knivsits: {cls:'psykopat', lvl:12, icon:'🗡️', name:'Knivig sits!', cd:12, mp:16, atk:true, d:()=>`Kastar ${knivN()} långsamma knivar åt höger och vänster som en fontän. Varje kniv som träffar gör 120% skada.`},
+  knivsits: {cls:'psykopat', lvl:12, icon:'🗡️', name:'Knivig sits!', cd:12, mp:16, atk:true, d:()=>`Kastar ${knivN()} långsamma knivar åt höger och vänster som en fontän. Varje kniv som träffar gör 120% skada. Använder du den mitt i en kullerbytta flyger knivarna rakt åt sidorna i stället.`},
   rotter:   {cls:'viskare', lvl:8, icon:'🌿', name:'Snärjande rötter', cd:20, mp:20, atk:true, d:()=>`Upp till 5 fiender framför dig fastnar i rötter i 6 sekunder och tar 30% skada per sekund.${rank('v_rothel')?' Du helas lika mycket som rötterna skadar.':''}`},
   kraftslag:{cls:'skog',    lvl:4, icon:'💥', name:'Kraftslag',        cd:6,  hp:10, hpBase:true, atk:true, d:()=>`Slår yxan kraftigt i marken framför dig – 160% skada på alla fiender i området.${tv('dj_kraft')?` Området är ${tv('dj_kraft')}% större.`:''}`},
   stockrull:{cls:'skog',    lvl:8, icon:'🪵', name:'Stockrullning',    cd:12, hp:10, hpBase:true, atk:true, d:()=>`Rullar iväg en stock framför dig. Den rullar tills den träffar en vägg (och trillar ner från kanter) och gör 80% skada på varje fiende den passerar.`},
@@ -1326,7 +1352,7 @@ const SPELLS = {
   turbo:    {cls:'gata', lvl:8,  icon:'👊', name:'Turboslag', cd:9,  mp:12, atk:true, d:()=>`${TURBO_N+tv('g_fler')} blixtsnabba slag på en halv sekund mot fienden framför dig (träffar upp till 2 fiender). Varje slag gör ${TURBO_MULT*100}% av basattacken.`},
   bodyslam: {cls:'gata', lvl:12, icon:'🤼', name:'Bodyslam',  cd:6,  mp:8,  atk:true, d:()=>`Kan bara användas i luften – hoppa först! Du kastar dig rakt ner och slår i marken: alla fiender inom ${SLAM_R} px tar ${SLAM_MULT*100}% av basattacken och slås undan.`},
   s_skalv:  {cls:'skog',    lvl:12, icon:'🌋', name:'Jordskalv',      cd:10, hp:5,  atk:true, d:()=>`Skadar alla fiender i en stor cirkel (radie ${Math.round(210*(1+tv('dj_vid')/100))}) runt dig för 30% av basattacken + ${SKALV_HP}% av ditt max-HP${tv('dj_skalv')?`, +${tv('dj_skalv')}% skada`:''}.${abilMaxChg('s_skalv')>1?' 2 laddningar.':''} Kartan skakar.`},
-  pumpa:    {cls:'lott', lvl:4,  icon:'🎃', name:'Pumpa',   cd:8,  mp:10, atk:true, d:()=>`Sår en pumpa framför dig. Den växer i tre steg (planta efter ${PLANT_GROW[0]} s, fullvuxen efter ${PLANT_GROW[1]} s – vattna den så går det fortare) och exploderar när en fiende kliver på den: ${pumpPct().join(' / ')}% av basattacken på alla fiender inom ${pumpR()} px, efter hur stor den hunnit bli. Pumpan står kvar i ${PUMP_LIFE} s.${pumpMax()>1?` ${pumpMax()} laddningar.`:''}`},
+  pumpa:    {cls:'lott', lvl:4,  icon:'🎃', name:'Pumpa',   cd:8,  mp:10, atk:true, d:()=>`Sår en pumpa framför dig. Den växer i tre steg (planta efter ${PLANT_GROW[0]} s, fullvuxen efter ${PLANT_GROW[1]} s – vattna den så går det fortare) och exploderar när en fiende kliver på den: ${pumpPct().join(' / ')}% av basattacken på alla fiender inom ${pumpR()} px, efter hur stor den hunnit bli, och bedövar dem ${PUMP_STUN.map(fmtSv).join(' / ')} s. Pumpan står kvar i upp till ${PUMP_LIFE/60} minuter.${pumpMax()>1?` ${pumpMax()} laddningar.`:''}`},
   nassla:   {cls:'lott', lvl:8,  icon:'🌿', name:'Nässlor', cd:15, mp:15, atk:true, d:()=>`Sår ett nässelsnår (${nassW()} px brett) framför dig som står i ${fmtSv(nassLife())} s. Fiender i snåret bränns varje sekund för ${nassPct().join(' / ')}% av basattacken och blir ${nassSlow().join(' / ')}% långsammare (efter steg).`},
   solros:   {cls:'lott', lvl:12, icon:'🌻', name:'Solros',  cd:30, mp:20, d:()=>`Sår en solros där du står. Den helar dig och ditt party inom ${solR()} px med ${solHeal().join(' / ')}% av max-HP per sekund (efter steg). Som fullvuxen spottar den frön på fiender (${fmtSv(1/SOL_SHOT)} skott/s, ${solDmg()}% av basattacken). Står i ${fmtSv(solLife())} s.`},
   v_irrbloss:{cls:'viskare', lvl:12, icon:'✨', name:'Irrbloss',      cd:40, mp:15, d:()=>`Frammanar ett irrbloss där du står. Det stannar kvar och skjuter på fiender (1,6 skott/s) för ${Math.round(IRR_DMG*100)}% av din basskada i ${IRR_T} sekunder.`},
@@ -1385,7 +1411,7 @@ TREES.psyko = {name:'Psyko', talents:[
 ]};
 TREES.tjur = {name:'Tjuringen', talents:[
   {id:'t_front',  tier:1, max:3, icon:'🗡️', name:'Frontstab',        v:[10,20,30], d:v=>`Backstab blir Frontstab: ingen extra skada bakifrån, men +${v}% kritisk chans. Den hugger automatiskt när du slår och den inte har nedkylning.`},
-  {id:'t_off',    tier:1, max:3, icon:'✋', name:'Stark vänsterhand', v:[10,20,30], d:v=>`Andra handen gör ${v}% mer skada.`},
+  {id:'t_off',    tier:1, max:3, icon:'✋', name:'Stark vänsterhand', v:[10,20,30], d:v=>`Andra handens kniv får ${v}% mer attack, och huggen med andra handen går ${v}% snabbare.`},
   {id:'t_cdr',    tier:2, max:3, icon:'⏳', name:'Hugg på hugg',      v:[.2,.4,.6], d:v=>`Back-/Frontstab får ${fmtSv(v)} s kortare nedkylning varje gång din basattack träffar en fiende.`},
   {id:'t_ssaspd', tier:2, max:3, icon:'⚡', name:'Ur skuggan, in i striden', v:[20,40,60], d:v=>`Shadowstep ger +${v}% attackhastighet i 3 sekunder.`},
   {id:'t_cdmg',   tier:3, max:3, icon:'💥', name:'Slaktare',          v:[10,20,30], d:v=>`+${v}% kritisk skada.`},
@@ -1465,11 +1491,11 @@ Object.assign(TREES, {
   ]},
   lott_b:{name:'Ogräset', talents:[
     {id:'ko_brann',  tier:1, max:3, icon:'🌿', name:'Brännhår',        v:[15,30,45], d:v=>`Nässlorna gör ${v}% mer skada.`},
-    {id:'ko_gods',   tier:1, max:3, icon:'🧪', name:'Gödselvatten',    v:[20,40,60], d:v=>`Vattenstrålen förgiftar fienden: ${v}% av träffens skada över 4 s. Staplas upp till 2 gånger.`},
+    {id:'ko_gods',   tier:1, max:3, icon:'🧪', name:'Gödselvatten',    v:[20,40,60], d:v=>`Vattenstrålen förgiftar fienden: ${v}% av träffens skada över 4 s. Staplas upp till 3 gånger.`},
     {id:'ko_bred',   tier:2, max:3, icon:'↔️', name:'Rotskott',        v:[20,40,60], d:v=>`Nässlorna blir ${v}% bredare och står ${fmtSv(v/20)} s längre.`},
     {id:'ko_kvav',   tier:2, max:3, icon:'🥀', name:'Kvävande ogräs',  v:[5,10,15],  d:v=>`Fiender i dina nässlor tar ${v}% mer skada av allt du gör, och nässlorna saktar ner dem ${v} procentenheter mer.`},
     {id:'ko_feber',  tier:3, max:3, icon:'🔥', name:'Nässelfeber',     v:[5,10,15],  d:v=>`Varje sekund en fiende står kvar i nässlorna gör nästa stick ${v}% mer skada (upp till ${FEBER_MAX} gånger, +${v*FEBER_MAX}%).`},
-    {id:'ko_ogras',  tier:3, max:3, icon:'🌾', name:'Ogräs överallt',  v:[1,2,3],    d:v=>`När en fiende dör i dina nässlor gror ett litet nässelsnår (halva bredden, ${2+v} s) där den föll. Högst ${v} extra snår åt gången.`},
+    {id:'ko_ogras',  tier:3, max:3, icon:'🌾', name:'Ogräs överallt',  v:[1,2,3],    d:v=>`När en fiende dör i dina nässlor gror ett litet nässelsnår (halva bredden, ${2+v} s) där den föll. Snåret är fullvuxet direkt (behöver inte vattnas). Högst ${v} extra snår åt gången.`},
   ]},
   lott_c:{name:'Växthuset', talents:[
     {id:'ko_sol',    tier:1, max:3, icon:'☀️', name:'Solsken',         v:[25,50,75], d:v=>`Solrosen helar ${v}% mer och når ${Math.round(v*.4)}% längre.`},
@@ -1634,6 +1660,7 @@ for(const [t,b] of [['pinne','barkbalte'],['stock','barkbalte'],['sten','stenvan
 // Minibossar: 30 % chans till en malm (guld, silver eller titan) som används till epic-hantverk
 const ORE_P = .30, ORES = ['malmGuld','malmSilver','malmTitan'];
 const oreMob = t => !!(MOBS[t] && (MOBS[t].mini || t==='stenappa'));
+for(const k in MOBS) if(MOBS[k].fly) MOBS[k].touch=Math.max(1,Math.round(MOBS[k].touch*.7));   /* flygande monster gör 30 % mindre skada */
 const MOB_ORDER = ['flugsvamp','blabar','mossa','kissekatt','vildhund','varg','bjorn','skata','hok','pinne','stock','drake','sten','bandit','banditboss','stenappa','jattebar','mossjatte','askdrake','solros','solstrale','eldtunga','stockholm','odla','krokodil','krokoloco','bbandit','krokoman','snigel','snigel2','snigel3'];
 /* Silvermonster: 1% chans vid varje spawn. Dubbelt så stort, 5x HP och skada, 3x EXP, droppar alltid ett föremål. */
 const RARE_CHANCE = 0.01;
@@ -1748,7 +1775,8 @@ const SFX = (()=>{
 for(const ev of ['pointerdown','keydown','touchstart']) window.addEventListener(ev, ()=>SFX.init(), {capture:true, passive:true});
 const expReqOld = l => Math.round(15*Math.pow(1.5, l-1));
 const expReqV2 = l => l<10 ? expReqOld(l) : Math.round(expReqOld(9)*Math.pow(1.15, l-9));
-const expReq = l => l<15 ? expReqV2(l) : Math.round(expReqV2(14)*Math.pow(1.2, l-14));   // +50 % per level upp till 10, +15 % per level 10–14, +20 % per level från 15
+const expReqV3 = l => l<15 ? expReqV2(l) : Math.round(expReqV2(14)*Math.pow(1.2, l-14));
+const expReq = l => l>=10 ? Math.round(expReqV3(l)*1.05) : expReqV3(l);   /* +5 % EXP per level från level 10 */   // +50 % per level upp till 10, +15 % per level 10–14, +20 % per level från 15
 const TALENT_LVL = 10;   // klassernas talangträd låses upp i level 10
 
 /* =====================================================================
@@ -2695,7 +2723,7 @@ function calcStats(ch){
   s.range = 1 + tv('n_range')/100;   // Långt håll
   const w = ch.eq.vapen;
   s.wMin = w ? w.atkMin : 1; s.wMax = w ? w.atkMax : 1;
-  s.oMin = s.dual ? w2.atkMin : 0; s.oMax = s.dual ? w2.atkMax : 0;
+  s.oMin = s.dual ? w2.atkMin*(1+tv('t_off')/100) : 0; s.oMax = s.dual ? w2.atkMax*(1+tv('t_off')/100) : 0;   /* Stark vänsterhand: +attack på andra handens kniv */
   s.bookAtk = bookAtkOf(bb);
   s.statAtk = s[C.main]*STAT_DMG*(ch.cls==='skog' ? 1+tv('s_karn')/100 : 1) + acctB('gata') + s.eqAtk + s.bookAtk + (s.glasAtk||0);   // Kärnved: mer attack från Str · Glaskanon   // klassens huvudstat ger 0,2 skada per poäng
   s.atkMin = s.wMin + s.statAtk; s.atkMax = s.wMax + s.statAtk;
@@ -2719,7 +2747,7 @@ const rageAspd = () => { const v=tv('s_raseri'); if(!v || !G.ch || !G.stats) ret
 const trAspd = () => { const v=G.tr&&G.tr.vt; return (v && v.t>0 && trk()==='vargtand' ? v.n*0.06 : 0) + (G.tr && G.tr.haste>0 ? .5 : 0); };   // Vargtand på snöre · Magisk pinne
 const atkInterval = () => BASE_ATK_T / ((G.stats.aspd + rageAspd() + trAspd() + lottAspd())*(1-tv('n_slow')/200));   // Tålamod: 5/10/15 % långsammare attacker
 // Vapnets slag + attack från huvudstat. Decimaler (t.ex. 1,2 per Str) avrundas slumpvis så snittet blir rätt.
-const rollOff = () => { const v=(randInt(G.stats.oMin,G.stats.oMax)+G.stats.statAtk)*OFF_MULT*(1+tv('t_off')/100); const f=Math.floor(v); return Math.max(1, f + (Math.random()<v-f?1:0)); };   // andra handens hugg
+const rollOff = () => { const v=(rand(G.stats.oMin,G.stats.oMax)+G.stats.statAtk)*OFF_MULT; const f=Math.floor(v); return Math.max(1, f + (Math.random()<v-f?1:0)); };   // andra handens hugg
 const rollAtk = () => { let v=randInt(G.stats.wMin,G.stats.wMax)+G.stats.statAtk; if(rank('s_vrede') && G.ch.hp<G.stats.maxHp*.3) v*=1+tv('s_vrede')/100; if(rank('n_slow')) v*=1+tv('n_slow')/100; const f=Math.floor(v); return f + (Math.random()<v-f?1:0); };
 
 /* =====================================================================
@@ -2925,7 +2953,7 @@ function updatePlayer(dt){
 
   // Klättring
   if(p.climb){
-    const r=p.climb; p.x=r.x; p.vx=0;
+    const r=p.climb; p.x=r.x; p.vx=0; p.duck=false;
     const dy = I.up ? -1 : I.down ? 1 : 0;
     p.vy = dy*PHY.climb; p.y += p.vy*dt; if(dy){ p.climbT+=dt; SFX.climb(); }
     if(p.y<=r.top){ p.y=r.top; p.climb=null; p.plat=platAt(p.x,r.top); p.onGround=!!p.plat; p.vy=0; p.ropeCd=0.25; }
@@ -2941,6 +2969,8 @@ function updatePlayer(dt){
   if(p.knockT>0) dir=0;
   const attacking = p.atkAnim>0 && p.onGround;
   if(attacking) dir=0;
+  p.duck = p.onGround && I.down && !p.climb && !(p.rollT>0) && p.knockT<=0 && !p.turbo && !p.slam && !attacking && !(p.kickT>0);   /* ducka (som i MapleStory): mindre träffyta mot projektiler */
+  if(p.duck) dir=0;
   if(p.turbo && p.onGround) dir=0;   // står still under Turboslag
   if(dir && !attacking) p.face=dir;
   if(p.rollT>0){ p.vx = p.rollDir*ROLL_SPEED*(0.6+0.4*p.rollT/ROLL_T); p.face=p.rollDir; }   // kullerbytta framåt
@@ -3016,6 +3046,7 @@ function rollEnd(){   // rullade man genom ett törnsnår? (mitten av snåret li
   if(n) G.fx.push({type:'text',x:p.x,y:p.y-p.h-20,text:`🤸 Genom ${n>1?n+' stockar':'stocken'}!`,color:'#7dff8a',t:0,dur:1.3,size:15});
 }
 function useInputs(I){
+  if(G.p){ const p=G.p; p.stillAtk = !!I.attack && !I.left && !I.right && p.onGround && !p.climb && Math.abs(p.vx)<1; }   /* Kolonilottaren: står still och håller inne attack */
   if(I.attack) useAbility('attack');
   { const p=G.p; if(p && p.rund && !p.rund.rel && !G.ch.hotbar.some((id,i)=>id==='rund' && I.hot[i]) && !Touch.skills.rund) p.rund.rel=true; }   // Rundhusspark: släpp knappen innan andra sparken
   /* Förmågor med laddningar (Jordskalv): en laddning per tryck – knappen måste släppas emellan */
@@ -3027,6 +3058,8 @@ function useInputs(I){
 }
 
 const CONTACT_H = 34;
+const DUCK_H = .5;   // duckande: träffytan mot projektiler är hälften så hög
+const hitH = p => p.duck ? p.h*DUCK_H : p.h;
 const EDGE = 13;   // man kan stå en bit ut över kanten innan man trillar   // höjden på spelarens träffyta mot monster vid beröring (huvudet räknas inte)
 const MOSS_STUN = 1, MOSS_STUN_CD = 5;
 function mossStomp(m){   // Mosstuss: hoppa på monstret och studsa upp igen
@@ -3538,7 +3571,7 @@ function jqDripTick(p, dt){
   JQ_DRIP.forEach((d,i)=>{ const s=G.drips[i];
     if(!s.fall){ s.t+=dt; if(s.t>=DRIP_CD){ s.fall=true; s.y=d.y0+10; s.vy=0; } return; }
     s.vy=Math.min(900, s.vy+1400*dt); s.y+=s.vy*dt;
-    const hitP = !p.dead && !(p.rollT>0) && Math.abs(p.x-d.x)<p.w/2+6 && s.y>p.y-p.h && s.y<p.y+4;
+    const hitP = !p.dead && !(p.rollT>0) && Math.abs(p.x-d.x)<p.w/2+6 && s.y>p.y-hitH(p) && s.y<p.y+4;
     if(hitP || s.y>=d.floor){ for(let k=0;k<12;k++) particle(d.x+rand(-6,6), Math.min(s.y,d.floor)-2, pick(['#9aff6a','#5ac83a','#d8ffb0']), rand(-120,120), rand(-200,-60), .5, rand(2,3.5), 700);
       if(hitP) jqDripHit(p, Math.sign(p.x-d.x)||-p.face||1);
       s.fall=false; s.t=0; s.y=d.y0; s.vy=0; } });
@@ -3734,7 +3767,7 @@ function whisperTarget(){
   return best;
 }
 function startAtkAnim(mode){
-  const p=G.p; p.atkCd=atkInterval(); p.atkCdMax=p.atkCd; p.atkDur=Math.min(0.36, p.atkCd*0.95); p.atkAnim=p.atkDur; p.atkMode=mode; p.atkVar=((p.atkVar||0)+1)%2;
+  const p=G.p; p.atkVar=((p.atkVar||0)+1)%2; p.atkCd=atkInterval()/(G.stats.dual && p.atkVar===1 ? 1+tv('t_off')/100 : 1); p.atkCdMax=p.atkCd; p.atkDur=Math.min(0.36, p.atkCd*0.95); p.atkAnim=p.atkDur; p.atkMode=mode;   /* Stark vänsterhand: andra handens hugg går snabbare */
 }
 // Förmågor spelar sin animation men rör inte basattackens nedkylning
 function startSkillAnim(mode){
@@ -3877,7 +3910,8 @@ function plantStage(q){ const st = q.g>=PLANT_GROW[1] ? 3 : q.g>=PLANT_GROW[0] ?
 const plantsOf = k => ((G.p && G.p.plants) || []).filter(q=>q.k===k);
 const solAlive = () => ((G.p && G.p.plants) || []).some(q=>q.k==='sol');
 function plantEff(q, sol){ return (q.prize ? 1+tv('ko_pris')/100 : 1) * (q.k!=='sol' && (sol ?? solAlive()) ? 1+tv('ko_vaxthus')/200 : 1); }   // Prisvinnaren · Växthuseffekt
-const lottAspd = () => G.p && G.p.inSun ? tv('ko_foto')/100 : 0;   // Fotosyntes
+const lottAspd = () => (G.p && G.p.inSun ? tv('ko_foto')/100 : 0) + (G.p && G.ch && G.ch.cls==='lott' && G.p.stillAtk ? LOTT_STILL : 0);   /* Fotosyntes · stå still och håll inne attack: +20 % */
+const LOTT_STILL = .2;   // Fotosyntes
 function platNearest(x,y){ let best=null, bd=1e9; for(const q of PLATS) if(x>=q.x1+6 && x<=q.x2-6){ const d=Math.abs(yAt(q,x)-y); if(d<bd){ bd=d; best=q; } } return best; }
 function plantSpot(dx){   // en plats framför spelaren – samma plattform om du står på en, annars (i luften) den närmaste plattformen, även en ovanför
   const p=G.p; let x=p.x+p.face*dx, pl=p.onGround && !p.climb ? p.plat : null;
@@ -3895,7 +3929,7 @@ function addPlant(k, S, o={}){
 function removePlant(q){ const L=G.p && G.p.plants; if(!L) return; const i=L.indexOf(q); if(i>=0) L.splice(i,1); }
 function plantWither(q){ for(let i=0;i<8;i++) particle(q.x+rand(-12,12), q.y-rand(2,26), pick(['#8a7a4a','#6a5a2a','#b8a060']), rand(-20,20), rand(-40,-5), .8, 2.6, 120); }
 function waterPlant(q){
-  if(q.st>=3) return false;
+  if(q.st>=3 || q.noWater) return false;
   q.g+=waterAmt(); plantStage(q);
   for(let i=0;i<6;i++) particle(q.x+rand(-10,10), q.y-rand(8,30), pick(['#8fd8ff','#c8f0ff','#5ab8ff']), rand(-30,30), rand(-60,10), .5, 2.4, 300);
   return true;
@@ -3916,7 +3950,7 @@ function pumpFoes(q, R){ const out=[]; for(const m of G.monsters){ if(m.dead||m.
 function pumpTouch(q){ for(const m of G.monsters){ if(m.dead||m.pend||m.spawnT>0) continue; if(Math.abs(m.x-q.x)<20+m.d.w/2 && m.y>q.y-46 && m.y<q.y+36) return true; } return false; }
 function pumpBoom(q, harvest){   // pumpan exploderar (eller skördas i förtid)
   const R=pumpR(), mult=PUMP_MULT[q.st-1]*(1+tv('ko_jatte')/100)*plantEff(q);
-  for(const m of pumpFoes(q,R)) hitMonster(m, Math.max(1,Math.round(rollAtk()*mult)), {dir:Math.sign(m.x-q.x)||1, proc:true});
+  for(const m of pumpFoes(q,R)){ hitMonster(m, Math.max(1,Math.round(rollAtk()*mult)), {dir:Math.sign(m.x-q.x)||1, proc:true}); if(!m.dead && !m.pend) stunMonster(m, PUMP_STUN[q.st-1]); }   /* bedövar 0,5–1 s efter steg */
   G.fx.push({type:'quake', x:q.x, y:q.y, t:0, dur:.45, r:R, c:'#ff9a3a'}); netFx('pump', q.x, q.y, R);
   pumpBits(q.x, q.y, q.st);
   if(q.st===3){ G.shakeT=Math.max(G.shakeT||0,.18); G.shakeMag=3; }
@@ -3927,7 +3961,7 @@ function pumpBoom(q, harvest){   // pumpan exploderar (eller skördas i förtid)
   }
 }
 function pumpBits(x, y, st){ const n=6+st*6; for(let i=0;i<n;i++) particle(x+rand(-8,8), y-12, pick(['#ff8a1a','#ffb03a','#e86a10','#fff0a0','#5a9a2a']), rand(-260,260), rand(-380,-120), .7, rand(2.5,5), 900); }
-function inNettle(q, m){ return Math.abs(m.x-q.x) < q.w/2+m.d.w/3 && m.y>q.y-50 && m.y<q.y+24; }
+function inNettle(q, m){ return Math.abs(m.x-q.x) < q.w/2+m.d.w/3 && m.y>q.y-(m.d.fly?120:50) && m.y<q.y+24; }   /* högre träffyta mot flygande */
 function inMyNettle(m){ for(const q of (G.p && G.p.plants) || []) if(q.k==='nass' && inNettle(q,m)) return true; return false; }
 function nassTick(q, dt, ef){
   q.tick-=dt; if(q.tick>0) return; q.tick+=1;
@@ -3975,7 +4009,7 @@ function lottKill(m){   // Ogräs överallt: ett litet nässelsnår gror där fi
   if(!rank('ko_ogras') || !G.p || !inMyNettle(m)) return;
   const L=G.p.plants, minis=L.filter(q=>q.mini); if(minis.length>=tv('ko_ogras')) removePlant(minis[0]);
   const pl=platBelow(m.x, m.y-10); if(!pl) return;
-  addPlant('nass', {x:m.x, y:yAt(pl,m.x), plat:pl}, {mini:true, w:nassW()/2, life:2+tv('ko_ogras'), g:PLANT_GROW[0], tick:.4, fb:new Map()});
+  addPlant('nass', {x:m.x, y:yAt(pl,m.x), plat:pl}, {mini:true, w:nassW()/2, life:2+tv('ko_ogras'), g:PLANT_GROW[1], st:3, noWater:true, tick:.4, fb:new Map()});   /* färdigväxt direkt – kan inte vattnas */
 }
 function molnbrott(m){   // Molnbrottet: regnmoln – plantorna växer ett steg, fiender nära målet tar 60 %
   G.fx.push({type:'text', x:m.x, y:m.y-m.d.h-28, text:'🌧️ Molnbrott!', color:'#9fd8ff', t:0, dur:.9, size:13});
@@ -4074,6 +4108,9 @@ const ABIL_USE_PSYKO = {
   knivsits(){
     const p=G.p; startSkillAnim('cast');
     const N=knivN(), rows=Math.ceil(N/2);
+    if(p.rollT>0){ for(let i=0;i<N;i++){ const side=i%2?1:-1, k=Math.floor(i/2);   /* rullar: knivarna flyger rakt åt höger och vänster */
+      const pr={type:'kniv', x:p.x+side*10, y:p.y-22-(k%2)*10, vx:side*(520+k*(260/rows)), vy:0, g:0, speed:0, homing:0, target:null, dmg:Math.max(1,Math.round(rollAtk()*1.2)), dist:0, maxDist:KNIV_SIDE, life:1.6, hit:new Set()};
+      G.projs.push(pr); netShot(pr); } return; }
     for(let i=0;i<N;i++){ const side=i%2?1:-1, k=Math.floor(i/2);
       const pr={type:'kniv', x:p.x+side*8, y:p.y-48, vx:side*(75+k*(235/rows)), vy:-(410+k*(220/rows)), g:KNIV_G, speed:0, homing:0, target:null, dmg:Math.max(1,Math.round(rollAtk()*1.2)), dist:0, maxDist:99999, life:2.6, hit:new Set()};
       G.projs.push(pr); netShot(pr); }
@@ -4162,6 +4199,7 @@ const ABIL_USE = {
 };
 function useAbility(id){
   const p=G.p; if(!p || p.dead || G.mode!=='game') return false;
+  if(carryBottle() && id!=='roll' && !CONS[id]){ throttleMsg('whb','🥃 Du bär whiskyflaskan i famnen – du kan inte anfalla (men du kan rulla med Kullerbyttan).','#e8b05a'); return false; }
   if(id==='attack'){ if(p.atkCd>0 || p.climb) return false; HIT_BASIC=true; HIT_AIR=airBonus(); const sr=G.stats.range; if(HIT_AIR) G.stats.range*=1.2; let ok; try{ ok=basicAttack(); } finally{ HIT_BASIC=false; HIT_AIR=false; G.stats.range=sr; }
     if(ok && G.ch.cls==='psykopat' && tv('t_front') && rank('backstab') && !((p.cds.backstab||0)>0) && G.ch.mp>=abilCost('backstab').mp && (inFrontMonsters(MELEE_RANGE*G.stats.range+10,1).length || (tv('k_kast') && rangedTarget(kastRange(),115,72)))) useAbility('backstab');   // Frontstab hugger automatiskt
     return ok; }
@@ -4706,7 +4744,7 @@ function updateMProjs(dt){
       if(f.t<f.delay && (!S || S.dead || S.stunT>0 || S.rootT>0)){ G.mprojs.splice(i,1); continue; }   // avbruten (bedövad, rotad eller död)
       if(f.t>=f.delay && !f.fired){ f.fired=true; SFX.bow&&SFX.bow(); for(let k=0;k<16;k++) particle(f.x+f.vx*rand(0,f.r),f.y+rand(-8,8),pick(f.sv?['#ffffff','#bff4ff']:['#fff6c0','#ffd23f','#ffb020']),rand(-40,40),rand(-60,20),.4,rand(2,4),0); }
       if(f.fired && !f.hitP && G.mode==='game' && p && !p.dead && p.inv<=0){ const x1=Math.min(f.x,f.x+f.vx*f.r), x2=Math.max(f.x,f.x+f.vx*f.r);
-        if(p.x+p.w/2>x1 && p.x-p.w/2<x2 && p.y-p.h<f.y+11 && p.y>f.y-11){ f.hitP=true; hurtPlayer(f.d, f.vx||1, {src:S}); } }
+        if(p.x+p.w/2>x1 && p.x-p.w/2<x2 && p.y-hitH(p)<f.y+11 && p.y>f.y-11){ f.hitP=true; hurtPlayer(f.d, f.vx||1, {src:S}); } }
       if(f.t>=f.life) G.mprojs.splice(i,1);
       continue;
     }
@@ -4732,7 +4770,7 @@ function updateMProjs(dt){
     else if(Math.random()<.8) particle(f.x-f.vx*.02,f.y,pick(['#ff7a1a','#ffd23f','#ff4a1a']),rand(-20,20),rand(-30,10),.35,3,-40);
     let hit=false;
     if(f.k==='bark' && !f.jumped && G.mode==='game' && p && !p.dead && !p.onGround && !p.climb && Math.abs(f.x-p.x)<16 && p.y<f.y-3 && f.y-p.y<110){ f.jumped=true; G.fx.push({type:'text',x:p.x,y:p.y-p.h-18,text:'🦘 Över!',color:'#7dff8a',t:0,dur:1,size:14}); questEvent('jump_bark'); }
-    if(G.mode==='game' && p && !p.dead && p.inv<=0 && Math.abs(f.x-p.x)<p.w/2+9+(f.hr||0) && f.y>p.y-p.h-(f.hr||0) && f.y<p.y+4+(f.hr||0)){ const hp0=hurtPlayer(f.d, Math.sign(f.vx)||1, {src:f.src||G.monById[f.sid]}); hit=true; if(f.k==='spit' && hp0!==false) poisonPlayer(KROK_POIS.dps, KROK_POIS.t, '🐊 Krokogift!'); }
+    if(G.mode==='game' && p && !p.dead && p.inv<=0 && Math.abs(f.x-p.x)<p.w/2+9+(f.hr||0) && f.y>p.y-hitH(p)-(f.hr||0) && f.y<p.y+4+(f.hr||0)){ const hp0=hurtPlayer(f.d, Math.sign(f.vx)||1, {src:f.src||G.monById[f.sid]}); hit=true; if(f.k==='spit' && hp0!==false) poisonPlayer(KROK_POIS.dps, KROK_POIS.t, '🐊 Krokogift!'); }
     if(hit || f.life<=0 || f.y>WORLD.h || f.x<0 || f.x>WORLD.w){
       if(hit) for(let k=0;k<14;k++) particle(f.x,f.y,f.k==='spit'?pick(['#9aff6a','#5ac83a','#d8ffb0']):f.k==='shard'?pick(['#ffffff','#bff4ff','#6ac4ff']):f.k==='bark'?pick(['#5a3a1c','#8a6038','#d8b07a']):(f.k==='axe'||f.k==='knife')?pick(['#d8d8e0','#8a8a96','#ff6b6b']):pick(['#ff7a1a','#ffd23f','#fff1b0']),rand(-140,140),rand(-140,60),.4,3.5,200);
       G.mprojs.splice(i,1);
@@ -5168,7 +5206,7 @@ function projHit(pr, m){
   if(pr.type==='water'){   // vattenstrålen (basattacken) – Gödselvatten förgiftar
     hitMonster(m, pr.dmg, {dir, basic:true, critAdd:pr.critAdd||0}); pr.hit.add(m);
     for(let i=0;i<8;i++) particle(m.x, m.y-m.d.h/2, pick(['#8fd8ff','#c8f0ff','#ffffff']), rand(-110,110), rand(-140,-20), .4, 2.4, 500);
-    if(rank('ko_gods') && !m.dead) addBleed(m, pr.dmg, {dps:pr.dmg*tv('ko_gods')/100/4, t:4, max:2, src:'ko', pois:true});
+    if(rank('ko_gods') && !m.dead) addBleed(m, pr.dmg, {dps:pr.dmg*tv('ko_gods')/100/4, t:4, max:3, src:'ko', pois:true});
     return; }
   if(pr.type==='seed'){ hitMonster(m, pr.dmg, {dir, noKb:true, proc:true}); pr.hit.add(m); sparks(m.x, m.y-m.d.h/2, '#ffd23f', 5); return; }
   hitMonster(m, pr.dmg, {dir, noKb:pr.type==='wispshot', basic:pr.type==='arrow'||pr.type==='whisper'||!!pr.basic, critAdd:pr.critAdd||0});
@@ -7589,10 +7627,12 @@ function goldGlint(c,x,y,s){ c.save(); c.globalCompositeOperation='lighter'; c.f
 const WPN_LEN = it => !it?0 : it.wtype==='kniv'?(it.req>=8?24:20) : it.wtype==='yxa'?(it.req>=8?52:it.req>=5?46:38) : it.wtype==='stav'?(it.req>=5?52:44) : it.wtype==='pinne'?32 : 0;
 /* ---------- Själva figuren ---------- */
 function drawChar(c,o){
-  const L=o.look || lookFor(o.cls||'skog', o.app), eq=o.eq||L.eq||{}, w=eq.vapen;
+  const L=o.look || lookFor(o.cls||'skog', o.app), eq0=o.eq||L.eq||{}, eq=o.bottle?{...eq0, vapen:null, vapen2:null}:eq0, w=eq.vapen;   /* whiskyflaskan: inget vapen i händerna */
   c.save(); c.scale(o.face||1,1);
+  if(o.pose==='duck'){ c.rotate(.22); c.scale(1.1,.6); }   /* duckar: hopkrupen nära marken */
   if(o.pose==='climb'){ drawBack(c,o,L,eq); c.restore(); return; }
   const P=poseOf(o), walk=o.pose==='walk', jump=o.pose==='jump';
+  if(o.bottle){ P.a=2.45; P.b=-1.85; P.ba=2.25; P.bb=-1.55; }   /* håller flaskan i famnen med båda armarna */
   const ph=(o.walkT||0)*12, sw=walk?Math.sin(ph):0;
   const breathe=o.pose==='stand'||!o.pose?Math.sin(G.time*2.2+(o.cls||'').length)*.45:0;
   const by=(walk?-Math.abs(Math.cos(ph))*1.6:0)+breathe;
@@ -7704,6 +7744,7 @@ function drawChar(c,o){
   else if(w && w.wtype!=='nave'){ c.save(); c.translate(hand.x,hand.y); c.rotate(w.wtype==='bage'&&P.name!=='shoot'&&P.name!=='bshoot'?wA:w.wtype==='bage'?P.w:wA); drawWeapon(c,w,P.d||0,P.g||0);
     if((w.req||0)>=12){ const tw=.6+.4*Math.sin(G.time*5); goldGlint(c,w.wtype==='bage'?-6:w.wtype==='stav'?0:14,w.wtype==='bage'?-29:w.wtype==='stav'?-56:-48,4.5*tw); } c.restore(); }
   const fh=armP(c,sh.x,sh.y,P.a,P.b,L,slCol,skinC,glove,robe);
+  if(o.bottle) drawCarryBottle(c, by);
   if(w && w.wtype==='nave'){ c.save(); c.translate(fh.x,fh.y); c.rotate(fh.a); drawFist(c,w,false);
     if(P.name==='jab' || P.name==='cross'){ const k=o.t||0; if(k>.08 && k<.4){ c.globalCompositeOperation='lighter'; c.strokeStyle=`rgba(255,250,220,${.8*(1-k/.4)})`; c.lineWidth=1.3; for(const dx of [-3,0,3]) line(c,dx,6,dx,14); } }
     c.restore(); }
@@ -7714,6 +7755,16 @@ function drawChar(c,o){
   c.restore(); // lutning
   c.restore(); // steg
   c.restore(); // spegling
+}
+function drawCarryBottle(c, by){   // whiskyflaskan som gubben bär i famnen (uppdraget wh1)
+  c.save(); c.translate(11,-30+by); c.rotate(.28); c.scale(1.35,1.35);
+  const g=c.createLinearGradient(-5,0,5,0); g.addColorStop(0,'#5a2a08'); g.addColorStop(.45,'#b8661a'); g.addColorStop(1,'#4a2006');
+  c.fillStyle=g; rr(c,-5,-6,10,15,3); c.fill(); c.strokeStyle='#1e0e04'; c.lineWidth=1; c.stroke();
+  c.beginPath(); c.moveTo(-3,-6); c.quadraticCurveTo(-2.2,-10,-1.8,-12); c.lineTo(1.8,-12); c.quadraticCurveTo(2.2,-10,3,-6); c.closePath(); c.fillStyle='#7a3c0c'; c.fill(); c.stroke();
+  c.fillStyle='#c8a070'; rr(c,-2,-15,4,3.6,1); c.fill(); c.stroke();
+  c.fillStyle='#f0e2c0'; rr(c,-4,-1,8,6,1); c.fill(); c.fillStyle='#8a1a10'; c.fillRect(-3,1,6,1.2); c.fillRect(-2,3,4,.9);
+  c.fillStyle='rgba(255,255,255,.4)'; rr(c,-4,-5,1.6,9,1); c.fill();
+  c.restore();
 }
 function drawBack(c,o,L,eq){
   const ph=Math.sin((o.climbT||0)*11), robe=L.sleeve==='robe';
@@ -9806,6 +9857,7 @@ function drawMonster(m){
   if(!m.dead && (m.rootT>0 || m.rooted || (m.rootVisT||0)>G.time)) drawRoots(m);
   if(!m.dead && G.bleeds.some(b=>b.pois && b.m===m) && Math.random()<.25) particle(m.x+rand(-m.d.w*.4,m.d.w*.4), m.y-rand(4,m.d.h*.8), pick(['#5ad83a','#a8f05a','#2e8a1a']), rand(-8,8), rand(-50,-20), .6, rand(1.6,2.8), -10);   // gift-bubblor
   if(!m.dead && (m.vulnT||0)>G.time){ ctx.save(); ctx.globalAlpha=.6+.3*Math.sin(G.time*8); ctx.font='13px system-ui'; ctx.textAlign='center'; ctx.fillText('💢', m.x+m.d.w*.45, m.y-m.d.h-(m.rare?m.d.h:0)+4); ctx.restore(); }
+  if(!m.dead && m.d.harden && (m.hardT>0 || m.hard)) drawThornShell(m);   /* Stenkula: taggarna är aktiva */
   if(!m.dead && (m.stunT>0 || m.stunned || (m.stunVisT||0)>G.time)) drawStunSwirl(m.x, m.y-m.d.h*(m.rare?2:1)-12, Math.max(20, m.d.w*(m.rare?.5:.34)));   // bedövad
   if(!m.dead && (m.showHp>0 || m.rare || m.d.boss)){
     const bw=m.d.arena?140:m.d.boss?84:m.rare?60:40, x=m.x-bw/2, y=m.y-Math.max(m.d.h*(m.rare?2:1)+14, mobTop(m)+9);
@@ -9815,6 +9867,21 @@ function drawMonster(m){
     ctx.font='bold 10px system-ui'; ctx.textAlign='center'; ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,.75)'; ctx.strokeText(nm,m.x,y-3); ctx.fillStyle=m.d.boss?'#ffb36b':m.rare?'#e8eef6':'#fff4dc'; ctx.fillText(nm,m.x,y-3);
   }
   if(ly) ctx.restore();
+}
+function drawThornShell(m){   // Stenkula med aktiva taggar: röd pulserande taggkrans + varningsskylt
+  const sc=m.rare?2:1, cx=m.x, cy=m.y-m.d.h*.5*sc, r=(m.d.w*.62+6)*sc, t=G.time, pu=.5+.5*Math.sin(t*10);
+  ctx.save();
+  const g=ctx.createRadialGradient(cx,cy,r*.4,cx,cy,r*1.35); g.addColorStop(0,'rgba(255,60,30,0)'); g.addColorStop(.7,`rgba(255,70,30,${.18+.14*pu})`); g.addColorStop(1,'rgba(255,60,30,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,r*1.35,0,7); ctx.fill();
+  const n=14; ctx.lineJoin='round';
+  ctx.beginPath(); for(let i=0;i<n*2;i++){ const a=i*Math.PI/n+t*.6, rr2=i%2?r*.82:r*(1.12+.06*pu); ctx.lineTo(cx+Math.cos(a)*rr2, cy+Math.sin(a)*rr2*.92); } ctx.closePath();
+  ctx.fillStyle=`rgba(255,120,60,${.16+.1*pu})`; ctx.fill(); ctx.lineWidth=2.6; ctx.strokeStyle=`rgba(255,${80+80*pu|0},40,.95)`; ctx.stroke();
+  ctx.lineWidth=1; ctx.strokeStyle='rgba(60,10,0,.8)'; ctx.stroke();
+  const y=m.y-m.d.h*sc-34;
+  ctx.font='bold 11px system-ui'; ctx.textAlign='center'; const tx='⚠️ TAGGAR'; const tw=ctx.measureText(tx).width+12;
+  ctx.fillStyle=`rgba(150,20,10,${.75+.2*pu})`; rr(ctx,cx-tw/2,y-11,tw,15,5); ctx.fill(); ctx.strokeStyle='#ffd0a0'; ctx.lineWidth=1.2; ctx.stroke();
+  ctx.fillStyle='#fff2e0'; ctx.fillText(tx,cx,y+1);
+  ctx.restore();
 }
 function drawStunSwirl(x, y, r){   // bedövad: gula stjärnor som snurrar i en ring över huvudet
   const t=G.time; ctx.save();
@@ -9956,7 +10023,7 @@ function drawOthers(){
     if(o.x<G.view.x1-80 || o.x>G.view.x2+80) continue;
     if(o.pose!=='jump' && o.pose!=='climb'){ ctx.fillStyle=art().shadowCol; ell(ctx,o.x,o.y,16,4.5); }
     if(o.pose==='dead') ctx.globalAlpha=0.35;
-    const co={cls:o.cls, app:o.app, face:o.face, pose:o.pose==='dead'?'stand':o.pose, t:o.t, walkT:o.walkT, climbT:o.climbT, eq:o.eq||{}, av:o.av||0};
+    const co={cls:o.cls, app:o.app, face:o.face, pose:o.pose==='dead'?'stand':o.pose, t:o.t, walkT:o.walkT, climbT:o.climbT, eq:o.eq||{}, av:o.av||0, bottle:!!o.bo};
     spriteFx(o.x,o.y,172,170,20,c=>drawRolling(c,co,o.rl||0),{h:78,hw:18,rim2:CLS_RIM[o.cls]});
     ctx.globalAlpha=1;
     if(o.buff && Math.random()<0.2) fxPetal(o);
@@ -9980,7 +10047,7 @@ function drawRolling(c, co, rp){   // kullerbytta: gubben hopkrupen, ett helt va
 function drawPlayer(){
   const p=G.p, ch=G.ch;
   let pose='stand';
-  if(p.climb) pose='climb'; else if(p.atkAnim>0) pose=p.atkMode; else if(!p.onGround) pose='jump'; else if(Math.abs(p.vx)>1) pose='walk';
+  if(p.climb) pose='climb'; else if(p.atkAnim>0) pose=p.atkMode; else if(!p.onGround) pose='jump'; else if(p.duck) pose='duck'; else if(Math.abs(p.vx)>1) pose='walk';
   const t=p.atkAnim>0?1-p.atkAnim/p.atkDur:0;
   if(p.onGround){ ctx.fillStyle=art().shadowCol; ell(ctx,p.x,p.y,16,4.5); }
   if(p.dead) ctx.globalAlpha=0.35;
@@ -9989,7 +10056,7 @@ function drawPlayer(){
   if(p.rollT>0) pose='jump';
   if(p.slam) pose='slam';
   if(p.kickT>0) pose=p.kickPose;
-  const co={cls:ch.cls, app:ch.app, face:p.face, pose, t, walkT:p.walkT, climbT:p.climbT, eq:ch.eq, av:p.atkVar||0, hurt:p.knockT>0};
+  const co={cls:ch.cls, app:ch.app, face:p.face, pose, t, walkT:p.walkT, climbT:p.climbT, eq:ch.eq, av:p.atkVar||0, hurt:p.knockT>0, bottle:carryBottle()};
   const rp=p.rollT>0?1-p.rollT/ROLL_T:0;
   spriteFx(p.x,p.y,172,170,20,c=>drawRolling(c,co,rp),{h:78,hw:18,rim2:CLS_RIM[ch.cls]});
   ctx.globalAlpha=1;
@@ -11323,7 +11390,7 @@ function itemHtml(it, where){
   h+=`<div class="${ch.level<it.req?'bad':''}" style="margin-top:3px">Kräver level ${it.req}</div>`;
   if(it.slot!=='trinket') h+=`<div style="color:#9fb1cb;font-size:11.5px">Uppgraderingsplatser kvar: <b>${SCROLL_SLOTS-(it.scrolls||0)}</b> / ${SCROLL_SLOTS}${it.plus?` · <span class="plus">${it.plus} lyckade</span>`:''}</div>`;
   if(it.plus) h+=`<div style="color:#7dff8a;font-size:11.5px">📜 Från scrolls: ${it.sb ? Object.entries(it.sb).map(([k,v])=>`+${v} ${k==='atk'?'attack':STATN[k]}`).join(', ') : 'okänt (scrollat innan detta sparades)'}</div>`;
-  if(it.soul) h+=`<div style="color:#d8b0ff;font-size:11.5px">🔮 Själ nivå <b>${it.soul}</b>: ${Object.entries(it.soulAdd||{}).map(([k,v])=>`+${v} ${k==='atkMin'?'min-attack':k==='atkMax'?'max-attack':k==='atk'?'attack':k==='armor'?'armor':STATN[k]}`).join(', ')}</div>`;
+  if(it.soul) h+=`<div style="color:#d8b0ff;font-size:11.5px">🔮 Själ nivå <b>${it.soul}</b>: ${Object.entries(it.soulAdd||{}).map(([k,v])=>soulTxt(k,v)).join(', ')}</div>`;
   if(it.wtype==='pinne') h+=`<div class="warn">Startvapen – bara närstrid.</div>`;
   else if(it.slot==='vapen' && it.wtype!==CLASSES[ch.cls].wtype && ch.cls!=='skog') h+=`<div class="warn">Din klass slår i närstrid med detta vapen (${CLASSES[ch.cls].name} behöver ${WTYPE[CLASSES[ch.cls].wtype].toLowerCase()}).</div>`;
   h+=`<div class="tt-sell">Säljvärde: ${sellPrice(it)} 🪙</div>`;
@@ -12132,18 +12199,28 @@ $('#craftBody').addEventListener('click',e=>{
   const c=e.target.closest('[data-craft]'); if(c && !c.disabled){ craft(G.ui.craftSel, +c.dataset.craft); }
 });
 /* ---------- Själar på utrustning ----------
-   Ge ett föremål en själ (nivå 1 lyckas alltid) och uppgradera den. Varje nivå ger +10 % av föremålets stats från innan
-   den första själen (minst +1 per stat). Själtyp efter föremålets level (som monstren): Lv 1–5 liten, 6–15 mellan, 16+ stor.
+   Ge ett föremål en själ (nivå 1 lyckas alltid) och uppgradera den. Varje nivå ger +20 % armor och +10 % attack och övriga stats
+   (räknat med tidigare själar men utan scrolls, minst +1 per stat). Själtyp efter föremålets level (som monstren): Lv 1–5 liten, 6–15 mellan, 16+ stor.
    Antal själar = baskostnad × nivå (Common 1, Uncommon 2, Rare 3 …). Chans = 0,9^(nivå−1). Ingen övre gräns. */
 const SOUL_BASE = {common:1, uncommon:2, rare:3, epic:4, legendary:5};
 const soulType = it => it.req<=5 ? 'sjal1' : it.req<=15 ? 'sjal2' : it.req<=30 ? 'sjal3' : 'sjal4';   // level 31+ kräver gigantisk själ
-function soulGain(it){   // vad nästa själsnivå lägger till (samma uträkning som soulUp)
-  const L={atkMin:'min-attack', atkMax:'max-attack', armor:'armor', atk:'attack', ...STATN}, out=[];
-  for(const k of SOUL_KEYS(it)){ const b0=it.sbase?(it.sbase[k]||0):(it[k]||0); if(b0>0) out.push(`+${Math.max(1,Math.round(b0*.1))} ${L[k]||k}`); }
+/* Själar: basstats (rustningens armor) +20 %, vapnets attack räknas som attack, övriga stats +10 % – avrundat, minst +1.
+   Räknas på föremålets nuvarande värde inklusive tidigare själar, men utan scrollbonus. */
+const SOUL_BASEK = ['armor'], SOUL_EXTRA = ['move','xp','cdmg','dodge','aspd','hpreg','cdr'];
+const SOUL_LBL = {atkMin:'min-attack', atkMax:'max-attack', armor:'armor', atk:'attack', move:'% rörelsehastighet', xp:'% EXP från monster', cdmg:'% kritisk skada', dodge:'% undvikande', aspd:'% attackhastighet', hpreg:'HP-reg', cdr:'% kortare nedkylning', ...STATN};
+const soulLbl = k => SOUL_LBL[k]||k;
+const soulTxt = (k,v) => soulLbl(k).startsWith('%') ? `+${v}${soulLbl(k)}` : `+${v} ${soulLbl(k)}`;
+function soulDeltas(it){
+  const sb=it.sb||{}, out={};
+  for(const k of SOUL_KEYS(it)){
+    const scr = it.slot==='vapen' ? ((k==='atkMin'||k==='atkMax') ? (sb.atk||0) : k==='atk' ? 0 : (sb[k]||0)) : (sb[k]||0);
+    const b0=(it[k]||0)-scr; if(b0>0) out[k]=Math.max(1, Math.round(b0*(SOUL_BASEK.includes(k)?.2:.1)));
+  }
   return out;
 }
+function soulGain(it){ return Object.entries(soulDeltas(it)).map(([k,v])=>soulTxt(k,v)); }   // vad nästa själsnivå lägger till (samma uträkning som soulUp)
 function soulCost(it){ const n=(it.soul||0)+1, cnt=(SOUL_BASE[it.rarity]||1)*n; return {n, type:soulType(it), cnt, chance:Math.pow(.9,n-1), gold:cnt*it.req*3}; }
-const SOUL_KEYS = it => it.slot==='vapen' ? ['atkMin','atkMax',...STATS] : ['armor',...STATS,'atk'];
+const SOUL_KEYS = it => it.slot==='vapen' ? ['atkMin','atkMax',...STATS,...SOUL_EXTRA] : ['armor',...STATS,'atk',...SOUL_EXTRA];
 function findGear(uid){ const ch=G.ch; const i=ch.inv.find(x=>x.uid===uid); if(i) return {it:i, eq:false}; for(const k in ch.eq) if(ch.eq[k] && ch.eq[k].uid===uid) return {it:ch.eq[k], eq:true}; return null; }
 function tutWpn(){   // vapnet som Själ i vapnet handlar om: det från Ylvas uppdrag (annars det man har på sig)
   if(!soulTut()) return null; const ch=G.ch, all=[...ch.inv, ...Object.values(ch.eq)].filter(x=>x && !isCons(x));
@@ -12170,9 +12247,8 @@ function soulUp(uid){
   takeN(c.type,c.cnt); ch.gold-=c.gold;
   const p=G.p;
   if(Math.random()<c.chance || (soulTut() && it.slot==='vapen')){   // Ylvas uppdrag: lyckas garanterat
-    if(!it.sbase){ it.sbase={}; for(const k of SOUL_KEYS(it)) it.sbase[k]=it[k]||0; }
     it.soulAdd=it.soulAdd||{};
-    for(const k of SOUL_KEYS(it)){ const b0=it.sbase[k]||0; if(b0>0){ const d=Math.max(1,Math.round(b0*.1)); it[k]=(it[k]||0)+d; it.soulAdd[k]=(it.soulAdd[k]||0)+d; } }
+    for(const [k,d] of Object.entries(soulDeltas(it))){ it[k]=(it[k]||0)+d; it.soulAdd[k]=(it.soulAdd[k]||0)+d; }
     it.soul=c.n; SFX.level&&SFX.level();
     log(`🔮 <b style="color:${RAR[it.rarity].color}">${esc(it.name)}</b> fick själ nivå <b>${c.n}</b>!`,'#c9a0ff'); toast(`🔮 Själ nivå <b>${c.n}</b>!`);
     itemFx(it.uid, true, 'soul', `🔮 Själ nivå ${c.n}!`);
@@ -12256,12 +12332,30 @@ function mapQuestMark(id){
   for(const k of npcsOn(id)){ const q=npcQuest(k); if(!q) continue; const st=questState(q); if(st==='complete') return '?'; if(st==='offer') mk='!'; else if(st==='active' && !mk) mk='📜'; }
   return mk;
 }
+/* Världskartans placering av banorna (andel av kartans bredd/höjd). Samlat här så att det är lätt att justera.
+   Utspritt så att namnen inte krockar, även på mobil. Dolda banor (t.ex. Solrosfältet) visas inte som egna punkter. */
+const WM_POS = {
+  // Lövön: start nere till vänster → Jaktmarkerna → Lövbyn (nav) → skogarna uppe, drakarna nere, arenan till höger
+  21:[.08,.86], 1:[.13,.6], 2:[.25,.36], 3:[.33,.68], 4:[.45,.42], 9:[.56,.68], 5:[.7,.5],
+  14:[.66,.2], 15:[.4,.18], 18:[.19,.12], 23:[.53,.07], 7:[.87,.17],
+  8:[.83,.74], 10:[.93,.41], 6:[.64,.88], 19:[.45,.9],
+  // Solön
+  16:[.32,.56], 22:[.15,.24], 17:[.64,.28], 32:[.74,.74], 33:[.74,.74],
+  // Träskregionen
+  25:[.13,.6], 27:[.4,.52], 28:[.42,.15], 29:[.37,.86], 30:[.66,.38], 31:[.87,.24],
+};
+for(const id in WM_POS) if(MAPS[id]) MAPS[id].wm={x:WM_POS[id][0], y:WM_POS[id][1]};
+const wmShown = (id,M) => M.wm && !M.hidden;
+function wmDiff(lo){   // färg efter hur svår banan är för din gubbe (som i WoW)
+  const d=lo-((G.ch&&G.ch.level)||1);
+  return d>=5?'red':d>=2?'orange':d>=-3?'yellow':d>=-9?'green':'grey';
+}
 const ISLES = {lov:{name:'Lövön', icon:'🍁'}, sol:{name:'Solön', icon:'🌻'}, trask:{name:'Träskregionen', icon:'🐸'}};
 const isleOf = id => (MAPS[id] && MAPS[id].isle) || 'lov';
 function paintWorld(cv, isle='lov'){
   // Världskarta i MapleStory-stil: en ö i havet med en region per bana, gula stigar mellan portalerna
   const c=cv.getContext('2d'), W=cv.width, H=cv.height, R=seeded(4711);
-  const P=Object.entries(MAPS).filter(([id,M])=>M.wm && isleOf(+id)===isle).map(([id,M])=>({id:+id, M, x:M.wm.x*W, y:M.wm.y*H, A:ART[id]||ART[1]}));
+  const P=Object.entries(MAPS).filter(([id,M])=>wmShown(+id,M) && isleOf(+id)===isle).map(([id,M])=>({id:+id, M, x:M.wm.x*W, y:M.wm.y*H, A:ART[id]||ART[1]}));
   const links=[]; for(const a of P) for(const o of a.M.portals) if(+o.to>a.id){ const b=P.find(q=>q.id===+o.to); if(b) links.push([a,b]); }
   // hav
   let g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#3a8fc8'); g.addColorStop(1,'#1b5784'); c.fillStyle=g; c.fillRect(0,0,W,H);
@@ -12305,6 +12399,32 @@ function paintWorld(cv, isle='lov'){
       for(let i=0;i<26;i++){ const an=R()*6.28, d=(.2+R()*.8)*105, X=a.x+Math.cos(an)*d, Y=a.y+Math.sin(an)*d*.6;
         c.strokeStyle='#3e8a22'; c.lineWidth=2; line(c,X,Y+5,X,Y-6); c.fillStyle='#ffd23f'; for(let k=0;k<8;k++){ const b=k/8*6.28; circ(c,X+Math.cos(b)*4,Y-8+Math.sin(b)*4,2.4); } c.fillStyle='#7a4a1a'; circ(c,X,Y-8,2.4); }
       continue; }
+    if(M.terrain==='croc' || M.terrain==='croc2'){   // krokodilträsket: gyttjiga pölar, vass och krokodilögon
+      for(let i=0;i<5;i++){ const an=R()*6.28, d=20+R()*70, X=a.x+Math.cos(an)*d, Y=a.y+Math.sin(an)*d*.55;
+        c.fillStyle='rgba(40,60,40,.75)'; ell(c,X,Y,18+R()*14,7+R()*4); c.fillStyle='rgba(120,160,110,.35)'; ell(c,X-4,Y-2,8,2.5); }
+      for(let i=0;i<14;i++){ const an=R()*6.28, d=30+R()*80, X=a.x+Math.cos(an)*d, Y=a.y+Math.sin(an)*d*.6;
+        c.strokeStyle='#3a5a22'; c.lineWidth=1.6; line(c,X,Y+3,X-1,Y-9); line(c,X+2,Y+3,X+3,Y-7); c.fillStyle='#6a4a22'; ell(c,X-1,Y-10,1.6,3.5); }
+      for(let i=0;i<(M.terrain==='croc2'?3:2);i++){ const X=a.x-50+i*45+R()*10, Y=a.y+18+R()*10; c.fillStyle='#3e5a2a'; ell(c,X,Y,9,3.5); c.fillStyle='#e8e070'; circ(c,X-4,Y-2,1.8); circ(c,X+1,Y-2,1.8); c.fillStyle='#111'; c.fillRect(X-4.4,Y-3,.9,2); c.fillRect(X+.6,Y-3,.9,2); }
+      continue; }
+    if(M.terrain==='jq'){   // hoppbanan: plattformar i trappa upp mot en flagga
+      for(let i=0;i<7;i++){ const X=a.x-48+(i%2?28:-4)+i*8, Y=a.y+30-i*13; c.fillStyle='#6a4a22'; c.fillRect(X,Y,26,5); c.fillStyle='#8a6a3a'; c.fillRect(X,Y,26,2); }
+      c.strokeStyle='#4a3a22'; c.lineWidth=2; line(c,a.x+20,a.y-62,a.x+20,a.y-40); c.fillStyle='#e83a2a'; c.beginPath(); c.moveTo(a.x+20,a.y-62); c.lineTo(a.x+36,a.y-57); c.lineTo(a.x+20,a.y-52); c.fill();
+      for(let i=0;i<10;i++){ const an=R()*6.28, d=60+R()*40; tree(a.x+Math.cos(an)*d, a.y+Math.sin(an)*d*.55, A, false); }
+      continue; }
+    if(M.terrain==='sewer'){   // ödlekällaren: en kloakmynning i sten
+      c.save(); c.translate(60,-4); c.fillStyle='#6a6a62'; c.beginPath(); c.ellipse(a.x,a.y+6,46,34,0,Math.PI,0); c.fill(); c.fillStyle='#1e2420'; c.beginPath(); c.ellipse(a.x,a.y+6,30,22,0,Math.PI,0); c.fill();
+      c.strokeStyle='#4a4a44'; c.lineWidth=2; for(let k=-2;k<=2;k++) line(c,a.x+k*11,a.y-14+Math.abs(k)*2,a.x+k*11,a.y+6);
+      c.fillStyle='rgba(110,170,90,.7)'; ell(c,a.x,a.y+12,34,6); c.restore();
+      for(let i=0;i<8;i++){ const an=R()*6.28, d=55+R()*35; tree(a.x+Math.cos(an)*d, a.y+Math.sin(an)*d*.55, A, true); }
+      continue; }
+    if(M.terrain==='swhouse'){   // träskhuset: ett snett trähus på styltor
+      c.save(); c.translate(a.x+62,a.y-4); c.rotate(-.08); c.scale(1.15,1.15);
+      c.fillStyle='rgba(30,20,10,.3)'; ell(c,0,26,40,7); c.strokeStyle='#4a3218'; c.lineWidth=3; for(const sx of [-22,-6,12,24]) line(c,sx,10,sx,26);
+      c.fillStyle='#8a5a30'; c.fillRect(-28,-22,54,34); c.fillStyle='#6a4220'; for(let y=-18;y<12;y+=6) c.fillRect(-28,y,54,1.4);
+      c.fillStyle='#5a3a5a'; c.beginPath(); c.moveTo(-34,-20); c.lineTo(-2,-46); c.lineTo(32,-20); c.fill();
+      c.fillStyle='#ffd070'; c.fillRect(-18,-12,9,9); c.fillRect(8,-12,9,9); c.fillStyle='#3a2210'; c.fillRect(-4,-4,9,16); c.restore();
+      for(let i=0;i<10;i++){ const an=R()*6.28, d=55+R()*40; tree(a.x+Math.cos(an)*d, a.y+Math.sin(an)*d*.55, A, false); }
+      continue; }
     if(M.terrain==='tower'){ c.fillStyle='rgba(30,20,10,.3)'; ell(c,a.x+3,a.y+10,24,6);
       c.fillStyle='#6a6470'; c.fillRect(a.x-14,a.y-50,28,58); c.fillStyle='#4a4450'; for(let i=0;i<4;i++) c.fillRect(a.x-16+i*9,a.y-58,6,8);
       c.fillStyle='#ffc070'; c.fillRect(a.x-4,a.y-38,8,10); c.fillRect(a.x-4,a.y-16,8,10);
@@ -12333,12 +12453,13 @@ function paintWorld(cv, isle='lov'){
   for(const [x,y,s] of [[.04,.08,1],[.36,.06,.8],[.97,.5,.9],[.2,.95,1.1]]){ c.fillStyle='rgba(255,255,255,.75)'; for(const [dx,dy,r] of [[0,0,14],[14,-6,12],[28,0,13],[14,4,12]]) circ(c,x*W+dx*s,y*H+dy*s,r*s); }
   { const x=W*.04, y=H*.9; c.fillStyle='#6a3a1a'; c.beginPath(); c.moveTo(x-20,y); c.lineTo(x+20,y); c.lineTo(x+14,y+9); c.lineTo(x-14,y+9); c.fill(); c.fillStyle='#f4ecd8'; c.beginPath(); c.moveTo(x,y-26); c.lineTo(x,y-2); c.lineTo(x+16,y-4); c.fill(); c.strokeStyle='#4a2a10'; c.lineWidth=2; line(c,x,y-28,x,y); }
   // titel och kompass
-  c.fillStyle='rgba(60,35,10,.82)'; rr(c,12,10,150,34,8); c.fill(); c.strokeStyle='#e8c25a'; c.lineWidth=2; rr(c,12,10,150,34,8); c.stroke();
-  c.fillStyle='#ffe6a0'; c.font='bold 20px Georgia,serif'; c.textAlign='center'; c.fillText(ISLES[isle].icon+' '+ISLES[isle].name,87,34);
+  c.font='bold 20px Georgia,serif'; const ttl=ISLES[isle].icon+' '+ISLES[isle].name, tW=c.measureText(ttl).width+28;
+  c.fillStyle='rgba(60,35,10,.82)'; rr(c,12,10,tW,34,8); c.fill(); c.strokeStyle='#e8c25a'; c.lineWidth=2; rr(c,12,10,tW,34,8); c.stroke();
+  c.fillStyle='#ffe6a0'; c.textAlign='center'; c.fillText(ttl,12+tW/2,34);
   // båtleden till den andra ön
   for(const a of P){ if(!a.M.station || a.M.isle!=='trask') continue;   // stocktåget mellan Lövön och Träskregionen
-    const lbl=a.M.isle==='trask'?'🚂 Tåg till Skogsrälsen (Lövön)':'🚂 Tåg till Träskregionen', up=a.y>H*.3; c.font='bold 14px Georgia,serif'; const tw=c.measureText(lbl).width+16, ly=up?a.y-58:a.y+56;
-    c.fillStyle='rgba(60,36,14,.85)'; rr(c,a.x-tw/2,ly-13,tw,24,8); c.fill(); c.fillStyle='#ffe9a8'; c.textAlign='center'; c.fillText(lbl,a.x,ly+4);
+    const lbl=a.M.isle==='trask'?'🚂 Tåg till Skogsrälsen (Lövön)':'🚂 Tåg till Träskregionen', up=a.y>H*.3; c.font='bold 14px Georgia,serif'; const tw=c.measureText(lbl).width+16, ly=up?a.y-70:a.y+56, lx=clamp(a.x,tw/2+10,W-tw/2-10);
+    c.fillStyle='rgba(60,36,14,.85)'; rr(c,lx-tw/2,ly-13,tw,24,8); c.fill(); c.fillStyle='#ffe9a8'; c.textAlign='center'; c.fillText(lbl,lx,ly+4);
     c.strokeStyle='#6a4a2a'; c.lineWidth=3; c.setLineDash([6,5]); c.beginPath(); c.moveTo(a.x,a.y+(up?-14:14)); c.lineTo(a.x,ly+(up?11:-13)); c.stroke(); c.setLineDash([]); }
   { const port=P.find(q=>q.M.portals.some(o=>o.boat)); if(port){ const toR=isle==='lov', ex=toR?W-30:30, ey=port.y+(toR?60:40);
       c.strokeStyle='rgba(255,255,255,.85)'; c.lineWidth=3; c.setLineDash([8,7]); c.beginPath(); c.moveTo(port.x,port.y+18); c.quadraticCurveTo((port.x+ex)/2,ey+30,ex,ey); c.stroke(); c.setLineDash([]);
@@ -12355,22 +12476,26 @@ const isGM = () => G.acctMode==='auth' && !!Auth.user && !Auth.anon && GM_EMAILS
 function gmTeleport(id){ const M=MAPS[id]; if(!M || !isGM() || G.mode!=='game' || !G.p || G.p.dead) return; closeWin('wmap'); if(id===G.mapId){ G.p.x=M.start.x; G.p.y=M.start.y; return; } changeMap(id, M.start.x, M.start.y); log(`🛠 GM-teleport till <b>${M.name}</b>.`,'#ffcf6a'); }
 function renderWmap(){
   const HERE=MAPS[G.mapId].hiddenOf??G.mapId;
-  let sel=MAPS[G.ui.wmSel]&&MAPS[G.ui.wmSel].wm ? G.ui.wmSel : MAPS[HERE].wm ? HERE : 10;
+  let sel=MAPS[G.ui.wmSel]&&wmShown(G.ui.wmSel,MAPS[G.ui.wmSel]) ? G.ui.wmSel : MAPS[HERE].wm ? HERE : 10;
   const isle=G.ui.wmIsle||isleOf(sel);
-  if(isleOf(sel)!==isle) sel = MAPS[HERE].wm && isleOf(HERE)===isle ? HERE : +Object.keys(MAPS).find(k=>MAPS[k].wm && isleOf(+k)===isle);
-  let h=`<div class="wmcol"><div class="wmtabs">${Object.entries(ISLES).map(([k,I])=>`<button class="tab ${k===isle?'on':''}" data-isle="${k}">${I.icon} ${I.name}${isleOf(HERE)===k?' 📍':''}</button>`).join('')}</div>`;
+  if(isleOf(sel)!==isle) sel = MAPS[HERE].wm && isleOf(HERE)===isle ? HERE : +Object.keys(MAPS).find(k=>wmShown(+k,MAPS[k]) && isleOf(+k)===isle);
+  const subs=id=>Object.entries(MAPS).filter(([i,X])=>X.hiddenOf===id && X.pq).map(([i,X])=>X);
+  let h=`<div class="wmcol"><div class="wmtabs">${Object.entries(ISLES).map(([k,I])=>`<button class="tab ${k===isle?'on':''}" data-isle="${k}"><span>${I.icon}</span> ${I.name}${isleOf(HERE)===k?' 📍':''}</button>`).join('')}<button class="tab wminfob" data-wminfo="1">📋 Info</button>
+    <div class="wmleg" title="Färgen på banans cirkel visar hur svår den är för din gubbe"><span><i class="wl-green"></i>lätt</span><span><i class="wl-yellow"></i>lagom</span><span><i class="wl-orange"></i>svår</span><span><i class="wl-red"></i>farlig</span></div></div>`;
   h+=`<div class="wm"><canvas id="wmCv" width="1100" height="560"></canvas>`;
-  for(const [sid,M] of Object.entries(MAPS)){ if(!M.wm || isleOf(+sid)!==isle) continue; const id=+sid, A=ART[id]||ART[1], [lo,hi]=mapLv(id), mk=mapQuestMark(id);
+  for(const [sid,M] of Object.entries(MAPS)){ if(!wmShown(+sid,M) || isleOf(+sid)!==isle) continue; const id=+sid, [lo,hi]=mapLv(id), mk=mapQuestMark(id);
+    const ico = M.station?'🚂':M.town?'🏠':M.jq?'🏁':'', cls = ico ? 'town' : 'wl-'+wmDiff(lo);
     h+=`<button class="wmn ${id===sel?'sel':''} ${id===HERE?'here':''}" data-wmn="${id}" style="left:${M.wm.x*100}%;top:${M.wm.y*100}%">
-      <span class="wmimg ${M.town?'town':''}">${M.town?'🏠':''}</span>
-      <span class="wmname">${M.name}</span><span class="wmlv">${M.town?(M.station?'🚂 Station':'By'):M.jq?'🏁 Hoppbana':`Lv ${lo}${hi>lo?'–'+hi:''}`}</span>
+      <span class="wmimg ${cls}">${ico||lo}</span>
+      <span class="wmname">${M.name}${subs(id).length?' <em>🌻 PQ</em>':''}</span>
       ${mk?`<span class="wmq ${mk==='?'?'done':''}">${mk}</span>`:''}${id===HERE?'<span class="wmpin">📍</span>':''}</button>`; }
-  { const S=MAPS[sel], mobs=mapMobs(sel), [l0,l1]=mapLv(sel), below=S.wm.y<.46;
-    h+=`<div class="wmpop ${below?'below':''}" style="left:${clamp(S.wm.x,.16,.84)*100}%;top:${S.wm.y*100}%"><b>${S.name}</b><small>${S.town?(S.station?'🚂 Station – inga monster':'Säker by – inga monster'):`Level ${l0}${l1>l0?'–'+l1:''}`}</small>
-      ${mobs.length?`<div class="wmpm">${mobs.map(t=>`<span><canvas data-mobq="${t}" width="84" height="64"></canvas><i>${MOBS[t].name}</i></span>`).join('')}</div>`:''}</div>`; }
+  { const S=MAPS[sel], mobs=mapMobs(sel), [l0,l1]=mapLv(sel), below=S.wm.y<.5;
+    h+=`<div class="wmpop ${below?'below':''}" style="left:${clamp(S.wm.x,.14,.86)*100}%;top:${S.wm.y*100}%"><b>${S.name}</b><small>${S.town?(S.station?'🚂 Station – inga monster':'Säker by – inga monster'):S.jq?'🏁 Hoppbana':`Level ${l0}${l1>l0?'–'+l1:''}`}</small>
+      ${mobs.length?`<div class="wmpm">${mobs.slice(0,4).map(t=>`<span><canvas data-mobq="${t}" width="84" height="64"></canvas><i>${MOBS[t].name}</i></span>`).join('')}</div>`:''}</div>`; }
   h+=`</div></div>`;
   const M=MAPS[sel], [lo,hi]=mapLv(sel);
-  h+=`<div class="wminfo"><div class="rowb"><b style="font-size:15px">${M.name}</b><span>${sel===HERE?'📍 Du är här':M.town?(M.station?'🚂 Station – inga monster':'🏡 Säker by – inga monster'):M.jq?'🏁 Hoppbana – inga monster, inga förflyttningsförmågor':`Rekommenderad level ${lo}${hi>lo?'–'+hi:''}`}</span></div>`;
+  h+=`<div class="wminfo"><button class="btn sm wminfox" data-wminfo="0">✕ Stäng</button><div class="rowb"><b style="font-size:15px">${M.name}</b><span>${sel===HERE?'📍 Du är här':M.town?(M.station?'🚂 Station – inga monster':'🏡 Säker by – inga monster'):M.jq?'🏁 Hoppbana – inga monster, inga förflyttningsförmågor':`Rekommenderad level ${lo}${hi>lo?'–'+hi:''}`}</span></div>`;
+  for(const X of subs(sel)) h+=`<div class="chint">🌻 <b>Partyquest: ${X.name}</b> – starta det hos ${npcsOn(sel).map(k=>NPCS[k].name).join(', ')||'NPC:n'} i byn.</div>`;
   h+=`<div class="wmmobs">${mapMobs(sel).map(t=>{ const d=MOBS[t]; return `<div class="wmmob"><canvas data-mobp="${t}" width="84" height="64"></canvas><b>${d.name}</b><small>Level ${d.lvl} · ${d.hp} HP</small>${(()=>{ const L=[...(d.mat?[CONS[d.mat].name]:[]), ...(d.extra||[]).map(([m])=>CONS[m].name), ...(d.loot||[]).map(([b])=>BASES[b].name), ...(d.pool.length||d.stoneWpn?['utrustning']:[])]; return L.length?`<small>Droppar: ${L.join(', ')}</small>`:''; })()}</div>`; }).join('')}</div>`;
   const npcs=npcsOn(sel);
   if(npcs.length) for(const k of npcs){ const q=npcQuest(k); h+=`<div class="chint" style="margin-top:4px">🧑 <b>${NPCS[k].name}</b> ${npcWhere(sel)}${q?` – ${QUESTS[q].name}: ${questStateTxt(q)}`:' – inga fler uppdrag'}</div>`; }
@@ -12379,14 +12504,15 @@ function renderWmap(){
   if(sel!==HERE && via.length) h+=`<div class="chint">🌀 Nås via portal från ${via.join(' eller ')}.</div>`;
   if(isGM()) h+=`<div class="chint" style="color:#ffcf6a">🛠 GM: klicka på en bana för att teleportera dit. Dolda banor: ${Object.entries(MAPS).filter(([i,X])=>X.hidden).map(([i,X])=>`<button class="btn sm" data-gmtp="${i}">${X.name}</button>`).join(' ')}</div>`;
   h+=`</div>`;
-  $('#wmapBody').innerHTML=h;
+  const body=$('#wmapBody'); body.innerHTML=h; body.classList.toggle('info', !!G.ui.wmInfo);
   paintWorld($('#wmCv'), isle);
   $$('#wmapBody [data-mobp]').forEach(cv=>drawMobPortrait(cv,cv.dataset.mobp,false,2.2));
   $$('#wmapBody [data-mobq]').forEach(cv=>drawMobPortrait(cv,cv.dataset.mobq,false,1.1));
 }
 $('#wmapBody').addEventListener('click',e=>{ const gt=e.target.closest('[data-gmtp]'); if(gt && isGM()){ gmTeleport(+gt.dataset.gmtp); return; }
   const n=e.target.closest('[data-wmn]'); if(n){ if(isGM()){ gmTeleport(+n.dataset.wmn); return; } G.ui.wmSel=+n.dataset.wmn; renderWmap(); return; }
-  const i=e.target.closest('[data-isle]'); if(i){ G.ui.wmIsle=i.dataset.isle; renderWmap(); } });
+  const i=e.target.closest('[data-isle]'); if(i){ G.ui.wmIsle=i.dataset.isle; renderWmap(); return; }
+  const f=e.target.closest('[data-wminfo]'); if(f){ G.ui.wmInfo=f.dataset.wminfo==='1' && !G.ui.wmInfo; $('#wmapBody').classList.toggle('info', !!G.ui.wmInfo); } });
 
 /* ---------- Databas: alla uppdrag, kartor och monster (nås från startskärmen, gubbvalet och menyn) ---------- */
 const MOB_SPECIAL = {
@@ -12590,7 +12716,7 @@ const QUESTS = {
     goals:{varg:30}, exp:45, classWpn:8, classRar:'uncommon', cons:[['hpPot2',3]]},
   vildsj:{npc:'ylva', name:'Själ i vapnet', prev:'vild3', startCons:[['sjal2',6]], startGold:150,
     text:'Vapnet jag smidde åt dig kan bli ännu starkare – med själar! Här får du 6 mellansjälar och lite guld. Ge vapnet själ två gånger, så visar jag hur det går till.',
-    info:`<b>🔮 Varför själar?</b> Varje själsnivå gör föremålet starkare: <b>+10 %</b> av dess ursprungliga stats (attack och Str/Int/Agi) per nivå – och det finns ingen övre gräns. Men varje nivå kostar fler själar, och chansen att lyckas sjunker lite för varje nivå. Misslyckas det försvinner själarna, men föremålet är kvar. (Under det här uppdraget lyckas det garanterat.)
+    info:`<b>🔮 Varför själar?</b> Varje själsnivå gör föremålet starkare: <b>+20 %</b> på rustningens armor och <b>+10 %</b> på attack (även vapnets) och övriga stats per nivå. Bonusen räknas på föremålets värden inklusive tidigare själar (men inte scrolls), så varje nivå ger lite mer än den förra – och det finns ingen övre gräns. Men varje nivå kostar fler själar, och chansen att lyckas sjunker lite för varje nivå. Misslyckas det försvinner själarna, men föremålet är kvar. (Under det här uppdraget lyckas det garanterat.)
       <br><br><b>⚖️ Rätt sorts själ:</b> Starkare utrustning kräver starkare själar:
       <div class="qsouls"><span><img src="SJ1" alt=""><b>Liten själ</b> utrustning level 1–5</span><span><img src="SJ2" alt=""><b>Mellansjäl</b> level 6–15</span><span><img src="SJ3" alt=""><b>Stor själ</b> level 16+</span></div>
       Ditt nya vapen är level 8 – alltså behöver det <b>mellansjälar</b>. Själar tappas av monster i samma level. I väskan kan du slå ihop 3 själar till 1 starkare, eller dela 1 till 3 svagare.`,
@@ -12684,8 +12810,8 @@ const QUESTS = {
     text:'Pinnarna och stockarna blir bara fler – snart kommer man inte fram längs ån! Fäll 80 vandrande pinnar (i Pinnskogen) och 80 vandrande stockar. Stockskogen II, till höger härifrån, är full av stockar.',
     goals:{pinne:80, stock:80}, exp:700, gold:600, give:[['tr_irrflaska','epic']], cons:[['hpPot2',10],['cbDmg',3]]},
   sten2:{npc:'kerstin', name:'Stenmarkens skräck', lvl:17,
-    text:'Stenkulorna rullar ända fram till byn nu, och folk säger att Stenpappan har vaknat på Stenmarken igen. Fäll 80 stenkulor – och fäll Stenpappan 3 gånger. Den dyker upp på den översta platån ibland.',
-    goals:{sten:80, stenappa:3}, exp:1000, gold:900, give:[['tr_stenhjarta','epic']], cons:[['cbDef',3]]},
+    text:'Stenkulorna rullar ända fram till byn nu, och folk säger att Stenpappan har vaknat på Stenmarken igen. Fäll 80 stenkulor – och fäll Stenpappan 2 gånger. Den dyker upp på den översta platån ibland.',
+    goals:{sten:80, stenappa:2}, exp:1000, gold:900, give:[['tr_stenhjarta','epic']], cons:[['cbDef',3]]},
   silver2:{npc:'ruben', name:'Glänsande pinnar', prev:'pinn1', lvl:15,
     text:'Ibland går det en pinne här som glänser som silver. Jag vill ha två silverkvistar till min samling – fäll två silverpinnar här i Pinnskogen. De är sällsynta, så håll ögonen öppna.',
     goals:{silver_pinne:2}, exp:900, gold:800, give:[['tr_spjutspets','epic']]},
@@ -12788,6 +12914,7 @@ for(const id in QUESTS) QUESTS[id].exp=Math.round(QUESTS[id].exp*1.2*2);   // up
     Q.exp=Math.round(monExp(L)*N/5)*5;
   }
 })();
+QUESTS.wh1.exp*=2;   /* whiskyleveransen ger dubbel EXP */
 for(const id in QUESTS){ const Q=QUESTS[id]; if(Q.lvl && NPCS[Q.npc] && NPCS[Q.npc].map===5) Q.lvl=Math.max(1,Q.lvl-2); }   // uppdragen i Lövbyn kräver 2 level lägre
 const QUEST_ORDER_PRE = 0;
 const QUEST_ORDER = ['gl1','gl2','gl3','bar1','bar2','bar3','bar4','bar5','skr0','skr1','skr2','skr3','jakt1','jakt2','jakt3','jakt4','jakt5','pot1','pot2','pot3','pot4','pot5','vild1','vild2','vild3','vildsj','vildlw','vild4','bo1','bo2','bo3','fag1','fag2','fag3','saga0','saga1','saga2','saga3','gunnar0','gunnar1','gunnar2','gunnar3','sten1','sten2','drak1','drak2','drak3','band1','band2','band3','silver1','silver2','pinn1','stock1','stock2','stock3','sol1','sol2','sol3','gos1','gos2','solf1','solf2'];
@@ -13172,6 +13299,7 @@ function acceptQuest(id){
 }
 /* Whiskyleveransen (wh1): Knut ger flaskan, 3 träffar med skada = flaskan går sönder och uppdraget börjar om (hämta en ny) */
 const WHISKY_HITS = 3;
+function carryBottle(){ const q=G.ch && G.ch.quests && G.ch.quests.wh1; return !!(q && q.bottle && q.state!=='done'); }   // bär flaskan i famnen: inga anfall (men man kan rulla)
 function knutTalk(){
   const q=G.ch.quests.wh1, st=questState('wh1');
   if(st==='active' && !q.bottle){ q.bottle=1; q.hits=0; questEvent('whisky'); SFX.accept&&SFX.accept();
@@ -14061,13 +14189,13 @@ function applyLook(L){
 }
 function myState(){
   const p=G.p, ch=G.ch; let pose='stand';
-  if(p.dead) pose='dead'; else if(p.rollT>0) pose='jump'; else if(p.climb) pose='climb'; else if(p.atkAnim>0) pose=p.atkMode; else if(!p.onGround) pose='jump'; else if(Math.abs(p.vx)>1) pose='walk';
-  return {t:'p', id:Net.myId, x:Math.round(p.x), y:Math.round(p.y), f:p.face, po:pose, k:p.atkAnim>0?+(1-p.atkAnim/p.atkDur).toFixed(2):0, w:+p.walkT.toFixed(2), c:+p.climbT.toFixed(2), hp:Math.ceil(ch.hp), mhp:G.stats.maxHp, b:p.buffT>0?1:0, ws:(p.wisps||[]).map(w=>[Math.round(w.x),Math.round(w.by)]), rg:p.regenT>0?1:0, m:G.mapId, v:p.atkVar||0, rl:p.rollT>0?+(1-p.rollT/ROLL_T).toFixed(2):0, pl:p.plants&&p.plants.length?p.plants.map(q=>[PLANT_K[q.k], Math.round(q.x), Math.round(q.y), q.st+(q.prize?1:0), Math.round(q.w||0), q.shotT&&G.time-q.shotT<.25?1:0]):0};
+  if(p.dead) pose='dead'; else if(p.rollT>0) pose='jump'; else if(p.climb) pose='climb'; else if(p.atkAnim>0) pose=p.atkMode; else if(!p.onGround) pose='jump'; else if(p.duck) pose='duck'; else if(Math.abs(p.vx)>1) pose='walk';
+  return {t:'p', id:Net.myId, x:Math.round(p.x), y:Math.round(p.y), f:p.face, po:pose, bo:carryBottle()?1:0, k:p.atkAnim>0?+(1-p.atkAnim/p.atkDur).toFixed(2):0, w:+p.walkT.toFixed(2), c:+p.climbT.toFixed(2), hp:Math.ceil(ch.hp), mhp:G.stats.maxHp, b:p.buffT>0?1:0, ws:(p.wisps||[]).map(w=>[Math.round(w.x),Math.round(w.by)]), rg:p.regenT>0?1:0, m:G.mapId, v:p.atkVar||0, rl:p.rollT>0?+(1-p.rollT/ROLL_T).toFixed(2):0, pl:p.plants&&p.plants.length?p.plants.map(q=>[PLANT_K[q.k], Math.round(q.x), Math.round(q.y), q.st+(q.prize?1:0), Math.round(q.w||0), q.shotT&&G.time-q.shotT<.25?1:0]):0};
 }
 function applyState(S){
   const o=G.others[S.id]; if(!o) return;
   if(!o.seen || o.map!==S.m){ o.x=S.x; o.y=S.y; o.seen=true; }
-  Object.assign(o,{tx:S.x, ty:S.y, face:S.f, pose:S.po, t:S.k, walkT:S.w, climbT:S.c, hp:S.hp, mhp:S.mhp, buff:S.b, ws:S.ws||0, rg:S.rg||0, map:S.m, av:S.v||0, rl:S.rl||0, pl:S.pl||0, last:G.time});
+  Object.assign(o,{tx:S.x, ty:S.y, face:S.f, pose:S.po, t:S.k, walkT:S.w, climbT:S.c, hp:S.hp, mhp:S.mhp, buff:S.b, ws:S.ws||0, rg:S.rg||0, map:S.m, av:S.v||0, rl:S.rl||0, pl:S.pl||0, bo:S.bo||0, last:G.time});
 }
 
 // --- Monster (värden skickar ögonblicksbilder ~10 ggr/s) ---
@@ -14113,8 +14241,8 @@ function hostOnPick(from, id){
 }
 
 // --- Kosmetiska skott & effekter från andra ---
-function netShot(pr){ if(!inParty()) return; netBroadcast({t:'shot', id:Net.myId, ty:pr.type, x:Math.round(pr.x), y:Math.round(pr.y), vx:Math.round(pr.vx), vy:Math.round(pr.vy), sp:pr.speed, h:pr.homing, tid:pr.target?pr.target.id:0, md:Math.round(Math.min(pr.maxDist,2000)), r:pr.r?Math.round(pr.r):0}); }
-function spawnCosShot(S){ if(S.id===Net.myId) return; G.projs.push({type:S.ty, g:S.ty==='kniv'?KNIV_G:S.ty==='water'&&!S.tid?WATER_G:0, cos:true, x:S.x, y:S.y, vx:S.vx, vy:S.vy, speed:S.sp, homing:S.h, target:G.monById[S.tid]||null, dist:0, maxDist:S.md, life:S.ty==='log'?LOG_LIFE:1.6, r:S.r||0, plat:null, rot:0, hit:new Set()}); }
+function netShot(pr){ if(!inParty()) return; netBroadcast({t:'shot', id:Net.myId, ty:pr.type, x:Math.round(pr.x), y:Math.round(pr.y), vx:Math.round(pr.vx), vy:Math.round(pr.vy), sp:pr.speed, h:pr.homing, tid:pr.target?pr.target.id:0, md:Math.round(Math.min(pr.maxDist,2000)), r:pr.r?Math.round(pr.r):0, ng:pr.type==='kniv'&&pr.g===0?1:0}); }
+function spawnCosShot(S){ if(S.id===Net.myId) return; G.projs.push({type:S.ty, g:S.ty==='kniv'?(S.ng?0:KNIV_G):S.ty==='water'&&!S.tid?WATER_G:0, cos:true, x:S.x, y:S.y, vx:S.vx, vy:S.vy, speed:S.sp, homing:S.h, target:G.monById[S.tid]||null, dist:0, maxDist:S.md, life:S.ty==='log'?LOG_LIFE:1.6, r:S.r||0, plat:null, rot:0, hit:new Set()}); }
 function netFx(k,x,y,r){ if(inParty()) netBroadcast({t:'fx', id:Net.myId, k, x:Math.round(x), y:Math.round(y), r:r?Math.round(r):0}); }
 function spawnNetFx(S){ if(S.id===Net.myId) return; if(S.k==='beam') G.fx.push({type:'beam', x:S.x, y:S.y, t:0, dur:1.6}); else if(S.k==='radial') G.fx.push({type:'radial', x:S.x, y:S.y, t:0, dur:.4});
   else if(S.k==='rain'){ for(let i=0;i<8;i++) (G.rainA=G.rainA||[]).push({x:S.x+rand(-RAIN_W,RAIN_W)-110, y:S.y-430, tx:S.x+rand(-RAIN_W,RAIN_W), ty:S.y, t:-i*.19, T:.32}); }   // bara utseende, skadan räknas hos den som sköt
