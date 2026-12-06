@@ -1897,7 +1897,11 @@ for(const ev of ['pointerdown','keydown','touchstart']) window.addEventListener(
 const expReqOld = l => Math.round(15*Math.pow(1.5, l-1));
 const expReqV2 = l => l<10 ? expReqOld(l) : Math.round(expReqOld(9)*Math.pow(1.15, l-9));
 const expReqV3 = l => l<15 ? expReqV2(l) : Math.round(expReqV2(14)*Math.pow(1.2, l-14));
-const expReq = l => l>=10 ? Math.round(expReqV3(l)*1.05) : expReqV3(l);   /* +5 % EXP per level från level 10 */   // +50 % per level upp till 10, +15 % per level 10–14, +20 % per level från 15
+const expReqV3b = l => l>=10 ? Math.round(expReqV3(l)*1.05) : expReqV3(l);   /* förra kurvan (sparfiler med xpv 3) */
+/* EXP-kurva v4 (2026-12-06): level 1–9 som förut (+50 %), sedan +28 % per level till 14, +22 % till 19 och +15 % från 20 */
+const EXP_STEP = l => l<=14 ? .28 : l<=19 ? .22 : .15;
+const EXP_TAB = (()=>{ const a=[0]; for(let l=1;l<=300;l++) a[l] = l<10 ? expReqOld(l) : a[l-1]*(1+EXP_STEP(l)); return a; })();
+const expReq = l => l<10 ? expReqOld(l) : Math.round(EXP_TAB[Math.min(Math.max(1,l),300)]);
 const TALENT_LVL = 10;   // klassernas talangträd låses upp i level 10
 
 /* =====================================================================
@@ -2787,7 +2791,8 @@ function fixAccount(a){
     c.eq=c.eq||{}; c.hotbar=c.hotbar||Array(9).fill(null); while(c.hotbar.length<9) c.hotbar.push(null);
     c.gold=c.gold||0; c.exp=c.exp||0; c.level=c.level||1;
     if(!c.xpv){ c.xpv=2; if(c.level>=10 && c.exp>0) c.exp=Math.min(expReqV2(c.level)-1, Math.floor(c.exp/expReqOld(c.level)*expReqV2(c.level))); }
-    if(c.xpv<3){ c.xpv=3; if(c.level>=15 && c.exp>0) c.exp=Math.min(expReq(c.level)-1, Math.floor(c.exp/expReqV2(c.level)*expReq(c.level))); }   /* ny EXP-kurva: samma andel av leveln som förut */ c.kills=c.kills||{}; c.map=MAPS[c.map]?c.map:1; c.quests=c.quests||{}; c.prof=c.prof||{}; for(const k in PROFS) c.prof[k]=c.prof[k]||{skill:1};
+    if(c.xpv<3){ c.xpv=3; if(c.level>=15 && c.exp>0) c.exp=Math.min(expReqV3b(c.level)-1, Math.floor(c.exp/expReqV2(c.level)*expReqV3b(c.level))); }
+    if(c.xpv<4){ c.xpv=4; if(c.level>=10 && c.exp>0) c.exp=Math.min(expReq(c.level)-1, Math.floor(c.exp/expReqV3b(c.level)*expReq(c.level))); }   /* EXP-kurva v4: samma andel av leveln */   /* ny EXP-kurva: samma andel av leveln som förut */ c.kills=c.kills||{}; c.map=MAPS[c.map]?c.map:1; c.quests=c.quests||{}; c.prof=c.prof||{}; for(const k in PROFS) c.prof[k]=c.prof[k]||{skill:1};
     if(c.escrow){ c.inv=[...(c.inv||[]), ...c.escrow]; delete c.escrow; } if(c.escrowGold){ c.gold=(c.gold||0)+c.escrowGold; delete c.escrowGold; }   // avbruten byteshandel
     c.inv=(c.inv||[]).filter(Boolean).map(it=>OLD_STARTERS.includes(it.base)?makeItem('pinne1'):it).filter(known);
     for(const k in c.eq){ if(c.eq[k] && OLD_STARTERS.includes(c.eq[k].base)) c.eq[k]=makeItem('pinne1'); if(c.eq[k] && !known(c.eq[k])) c.eq[k]=null; }
@@ -4605,7 +4610,7 @@ function hitMonster(m, dmg, o={}){
     if(m.hp<=0.001){ m.pend=true; trKill(m); }
     return;
   }
-  m.hp -= dmg; m.showHp = 4; m.lastBy = by; m.aggro = by; m.aggroT = 10; m.lastBasic = !!o.basic;
+  m.hp -= dmg; m.showHp = 4; m.lastBy = by; m.aggro = (o.esc && G.escort && (m.aggro==='esc' || Math.random()<.5)) ? 'esc' : by; m.aggroT = 10; m.lastBasic = !!o.basic;   /* Ivars stötar: fienden vänder sig ofta mot honom */
   if(o.noKb && !m.d.arena && !m.d.fly && !(m.rootT>0)){ const a=by===Net.myId?G.p:G.others[by]; if(a){ m.dir=Math.sign(a.x-m.x)||m.dir; m.state='walk'; m.turnT=0; m.osc=0; } }   // t.ex. irrbloss: monstret vänder sig och går mot spelaren
   if(by===Net.myId && o.kind!=='burn' && o.kind!=='root' && !o.quiet) SFX.hit(o.kind==='crit');
   if(by===Net.myId && m.type==='kissekatt' && o.kind!=='bleed') SFX.meow(m.x);   // jamar när man slår den   // monstret går mot den som anföll (som i MapleStory)
@@ -5134,6 +5139,7 @@ function arenaBossAI(m,dt,tgt){
 const onSafePlat = (x,y) => PLATS.some(pl=>pl.safe && !pl.solid && x>=pl.x1-4 && x<=pl.x2+4 && Math.abs(yAt(pl,x)-y)<6);
 function aggroTarget(m){
   const id=m.aggro; if(!id) return null; let t=null;
+  if(id==='esc'){ const e=G.escort; return e && e.mode==='ground' && Math.abs(e.x-m.x)<1200 ? e : null; }   /* Jägaren Ivar (eskorten) */
   if(id===Net.myId){ if(G.mode==='game' && G.p && !G.p.dead) t=G.p; }
   else { const o=G.others[id]; if(o && o.seen && (o.map===undefined || o.map===G.mapId) && o.pose!=='dead') t=o; }
   return t && Math.abs(t.x-m.x)<1200 && !onSafePlat(t.x,t.y) ? t : null;   // säkra platåer (t.ex. på Drakslätten) skyddar
@@ -13284,7 +13290,7 @@ QUEST_CHAINS.push({npc:'efterlyst', name:'Varulvslyan: efterlysningen'}, {npc:'i
 const npcVis = k => !NPCS[k].show || NPCS[k].show();
 
 /* ----- Eskort: Ivar hoppar ned från stenen, rullar och går sedan bara på marken. Han slåss mot fiender i vägen och måste hinna fram till portalerna ----- */
-const ESC = {hp:900, speed:200, gap:60, fight:110, cd:.8, portal:110, far:520, roll:.5, rollV:240, swing:.42};
+const ESC = {hp:900, speed:120, gap:60, fight:80, lure:220, cd:.8, portal:110, far:520, roll:.5, rollV:240, swing:.42};
 function startEscort(){
   const n=NPCS.ivar; G.escort={x:n.x, y:n.y, face:-1, hp:ESC.hp, maxHp:ESC.hp, atkCd:.5, invT:0, walkT:0, swingT:0,
     mode:'air', vx:-300, vy:-420, rollT:0, skip:platBelow(n.x,n.y)};   // hoppar ned åt vänster (mot utgången)
@@ -13319,6 +13325,10 @@ function updateEscort(dt){
     return;
   }
   /* på marken */
+  e.lureT=(e.lureT||0)-dt;
+  if(e.lureT<=0 && !isGuestNet()){ e.lureT=.5;   /* fiender nära Ivar ger sig gärna på honom */
+    for(const m of G.monsters){ if(m.dead || m.pend || m.spawnT>0 || m.d.boss || m.d.pq || Math.abs(m.x-e.x)>ESC.lure || Math.abs(m.y-e.y)>70) continue;
+      if(!m.aggro ? Math.random()<.35 : (m.aggro!=='esc' && Math.random()<.08)){ m.aggro='esc'; m.aggroT=8; } } }
   let foe=null, fd=1e9;
   for(const m of G.monsters){ if(m.dead || m.pend || m.spawnT>0) continue; const dx=Math.abs(m.x-e.x); if(dx<ESC.fight && Math.abs(m.y-e.y)<70 && dx<fd){ foe=m; fd=dx; } }
   if(foe){   // stannar och slåss mot fienden i vägen
@@ -14464,7 +14474,7 @@ function showCreate(){
       if(n.length<2){ $('#createMsg').textContent='Namnet måste vara minst 2 tecken.'; return; }
       if(G.acct.chars.some(x=>x.name.toLowerCase()===n.toLowerCase())){ $('#createMsg').textContent='Du har redan en gubbe med det namnet.'; return; }
       const C=CLASSES[cls];
-      const ch={id:uid(), name:n, cls, level:1, exp:0, gold:0, talents:{}, inv:[], eq:{vapen:makeItem(C.starter,'common'), ...(cls==='psykopat'?{vapen2:makeItem('kniv1','common')}:{})}, app:appOf(cls,app), tut:{}, hotbar:Array(9).fill(null), hp:9999, mp:9999, kills:{}, map:21, quests:{}, qv:3, prof:{scroll:{skill:1},leather:{skill:1}}, created:Date.now()};
+      const ch={id:uid(), name:n, cls, level:1, exp:0, xpv:4, gold:0, talents:{}, inv:[], eq:{vapen:makeItem(C.starter,'common'), ...(cls==='psykopat'?{vapen2:makeItem('kniv1','common')}:{})}, app:appOf(cls,app), tut:{}, hotbar:Array(9).fill(null), hp:9999, mp:9999, kills:{}, map:21, quests:{}, qv:3, prof:{scroll:{skill:1},leather:{skill:1}}, created:Date.now()};
       if(G.acct.name==='Gäst') G.acct.name=n;   // gästkontot får namn efter första gubben
       G.acct.chars.push(ch); markDirty(true); startGame(ch, true);
     }
