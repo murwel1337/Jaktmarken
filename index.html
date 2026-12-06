@@ -1755,6 +1755,23 @@ MOBS.snigel3 = mobDefine({lvl:29, name:'Svart jättesnigel', speed:46, w:66, h:3
 MOBS.krokoloco = (()=>{ const b=mobDefine({lvl:25, name:'Krokoloco', speed:46, w:70, h:118, drop:0, pool:[], map:31, boss:true, mini:true, bottles:true,
   miniMsg:'🐊 <b style="color:#9fe08a">Krokoloco</b> har vadat upp ur träsket!'}); b.hp*=12; b.touch=Math.round(b.touch*1.5); b.exp*=8; b.gold*=6; b.book=[1,5,15,40];
   b.oneOf=[['byxorKrok',.2,'rare'],['scrGlov',.4],['balteKrok',.2,'rare'],['scrReset',.2]]; return b; })();   // droppar alltid exakt en av dessa
+/* ---------- Varulvslyan: varulven och dess föremål ---------- */
+CONS.varulvsklo = {kind:'mat', name:'Varulvsklo', sell:16, desc:'En lång, krökt klo från en varulv. Används av Crafting.'};
+BASES.varPals  = {id:'varPals', slot:'brost', name:'Varulvspälsen', req:10, armor:9, fixed:{str:5,int:2,agi:5}, atk:2, hpreg:3, look:'vulv'};   // varulv 0,2 %
+BASES.manring  = {id:'manring', slot:'ring',  name:'Månskensringen', req:10, armor:1, fixed:{str:3,int:3,agi:3}, atk:2, cdmg:6, look:'vulv'};   // varulv 0,3 % (och Ivars uppdrag)
+CRB('crGlovVulv','handskar','Varulvsklorna',10,7,{str:5,int:5,agi:5},{look:'vulv',atk:2});
+MOBS.varulv = mobDefine({lvl:10, name:'Varulv', speed:66, w:64, h:96, drop:0.03, pool:['hjalm8','byxor8','brost8','yxa8','bage8','stav8','kniv8','nave8','kanna8'], maxRar:'rare', map:35, wolfman:true, mat:'varulvsklo', matP:.08, extra:[['vargpals',.12]],
+  loot:[['varPals',.002,'rare'],['manring',.003,'rare']]});
+MOBS.varulv.hp=Math.round(MOBS.varulv.hp*1.7); MOBS.varulv.exp=Math.round(MOBS.varulv.exp*1.6); MOBS.varulv.gold=Math.round(MOBS.varulv.gold*1.4); MOBS.varulv.touch=Math.round(MOBS.varulv.touch*1.15);
+const VL_REACH = 84, VL_SWIPE_D = .6, VL_CHG = .6, VL_RUSH_T = 1.3, VL_RUSH = 150, WOLF_PORTAL_P = .01, WOLF_PORTAL_T = 30;   // klornas räckvidd · skada per klös · laddning · rusning · varglyans portal
+function vlSwipeVis(m){   // klöser när en spelare är nära framför den
+  if(!m || !m.d || m.dead || (m.stunT>0) || (m.chargeT>0)) return false;
+  const near=q=>q && Math.sign(q.x-m.x)===(m.dir||1) && Math.abs(q.x-m.x)<VL_REACH && Math.abs(q.y-m.y)<70;
+  if(G.p && !G.p.dead && near(G.p)) return true;
+  for(const k in G.others){ if(near(G.others[k])) return true; }
+  return false;
+}
+LW_PAL.vulv = {main:'#5e564e',dark:'#2c2622',trim:'#d8c49a',stitch:'#ffd75a',like:'fur'};
 // Arenans fjärde boss: lika mycket starkare än Askdraken som Askdraken är starkare än Mossjätten
 MOBS.bbandit = arenaBoss({lvl:23, name:'Banditernas bandit', speed:Math.round(68*68/52), w:120, h:150, map:26, stage:4}, Math.round(7000*7000/4000), Math.round(1700*1700/1000), Math.round(500*500/320));
 MOBS.bbandit.touch = Math.round(MOBS.askdrake.touch*MOBS.askdrake.touch/MOBS.mossjatte.touch);
@@ -1765,6 +1782,7 @@ const ORE_P = .30, ORES = ['malmGuld','malmSilver','malmTitan'];
 const oreMob = t => !!(MOBS[t] && (MOBS[t].mini || t==='stenappa'));
 for(const k in MOBS) if(MOBS[k].fly) MOBS[k].touch=Math.max(1,Math.round(MOBS[k].touch*.7));   /* flygande monster gör 30 % mindre skada */
 const MOB_ORDER = ['flugsvamp','blabar','mossa','kissekatt','vildhund','varg','bjorn','skata','hok','pinne','stock','drake','sten','bandit','banditboss','stenappa','jattebar','mossjatte','askdrake','solros','solstrale','eldtunga','stockholm','odla','krokodil','krokoloco','bbandit','krokoman','snigel','snigel2','snigel3'];
+MOB_ORDER.push('varulv');   // nya monster läggs alltid sist
 /* Silvermonster: 1% chans vid varje spawn. Dubbelt så stort, 5x HP och skada, 3x EXP, droppar alltid ett föremål. */
 const RARE_CHANCE = 0.01;
 const RARE_DEFS = {};
@@ -2353,6 +2371,55 @@ function genSwampDeco(){   // Träskstationen: sliten och öde
   DECO.back.push({t:'house',x:1900,y:900,s:.95,wall:'#4a4a3a',roof:'#24241e',sign:'🚂 Träskstationen'},{t:'lamp',x:1660,y:860,s:.85},{t:'crates',x:2110,y:860,s:.75},
     {t:'barrels',x:1780,y:860,s:.7},{t:'bones',x:880,y:900,s:.8},{t:'mush',x:1240,y:900,s:.8},{t:'mush',x:2290,y:900,s:.7},{t:'tree',x:2420,y:900,s:.85});
 }
+/* ---------- Varulvslyan I–III: tre dolda banor bakom vargarnas portal ---------- */
+const VL1_PLATS = [
+  {id:'g1', x1:0, x2:2600, y:900, solid:true, floor:1},
+  {id:'a', x1:150, x2:850, y:760, floor:2}, {id:'c', x1:1750, x2:2450, y:760, floor:2},
+  {id:'b', x1:950, x2:1650, y:640, floor:3},
+  {id:'d', x1:700, x2:1200, y:520, floor:4}, {id:'e', x1:1450, x2:2050, y:520, floor:4},
+];
+const VL2_PLATS = [
+  {id:'g1', x1:0, x2:4200, y:900, solid:true, floor:1},
+  {id:'a', x1:350, x2:950, y:770, floor:2}, {id:'b', x1:1350, x2:1950, y:770, floor:2}, {id:'c', x1:2350, x2:2950, y:770, floor:2}, {id:'d', x1:3350, x2:3950, y:770, floor:2},
+  {id:'e', x1:800, x2:1450, y:640, floor:3}, {id:'f', x1:2800, x2:3450, y:640, floor:3},
+];
+const VL3_PLATS = [
+  {id:'g1', x1:0, x2:3400, y:900, solid:true, floor:1},
+  {id:'a', x1:350, x2:1000, y:760, floor:2}, {id:'b', x1:1300, x2:1950, y:760, floor:2}, {id:'c', x1:2150, x2:2650, y:760, floor:2},
+  {id:'d', x1:800, x2:1450, y:620, floor:3}, {id:'e', x1:1800, x2:2300, y:620, floor:3},
+  {id:'step', x1:2800, x2:3080, y:770, floor:2, safe:true},
+  {id:'rock', x1:3050, x2:3330, y:640, floor:3, safe:true},   // den stora stenen där Ivar gömmer sig
+];
+function genWolfDeco(){   // dyster skog: inga blommor, ben och döda buskar
+  genHuntDeco(); DECO.front=DECO.front.filter(d=>d.t!=='flower');
+  const R=seeded(3535+G.mapId);
+  for(const p of PLATS){ if(p.safe) continue; const w=p.x2-p.x1; for(let i=0;i<w/420;i++) DECO.back.push({t:'bones', x:p.x1+40+R()*(w-80), y:p.y, s:.6+R()*.4}); }
+}
+function drawVlRock(){   // stor sten under Ivars platå (Varulvslyan III)
+  if(TERRAIN!=='vlya3') return;
+  const x1=3020, x2=3360, top=632, bot=906;
+  ctx.save(); const g=ctx.createLinearGradient(0,top,0,bot); g.addColorStop(0,'#6a6660'); g.addColorStop(1,'#2e2b28'); ctx.fillStyle=g;
+  ctx.beginPath(); ctx.moveTo(x1,bot); ctx.quadraticCurveTo(x1-20,760,x1+30,top+4); ctx.quadraticCurveTo((x1+x2)/2,top-14,x2-24,top+6); ctx.quadraticCurveTo(x2+24,760,x2,bot); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#1c1a18'; ctx.lineWidth=3; ctx.stroke();
+  ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=2; for(const [a,b,c2,d] of [[3080,700,3140,790],[3240,690,3200,800],[3150,820,3260,860]]){ ctx.beginPath(); ctx.moveTo(a,b); ctx.lineTo(c2,d); ctx.stroke(); }
+  ctx.fillStyle='rgba(255,255,255,.1)'; ctx.beginPath(); ctx.ellipse(3120,690,60,22,-.2,0,7); ctx.fill();
+  ctx.restore();
+}
+Object.assign(MAPS, {
+  35:{name:'Varulvslyan I', terrain:'vlya1', hidden:true, hiddenOf:3, start:{x:150,y:900}, sign:{x:300,y:900},
+    spawns:[['varg','g1',[620,820,1020,1220,1420,1620,1820,2020,2220]], ['varulv','g1',[900,1700]], ['varg','a',[260,480,700]], ['varg','c',[1880,2100,2320]],
+      ['varulv','b',[1100,1500]], ['varg','d',[800,1050]], ['varulv','e',[1600]], ['varg','e',[1900]]],
+    portals:[{x:70, y:900, to:3, toX:1650, toY:780}, {x:2530, y:900, to:36, toX:130, toY:900}]},
+  36:{name:'Varulvslyan II', terrain:'vlya2', hidden:true, hiddenOf:3, start:{x:130,y:900},
+    spawns:[['varg','g1',[500,1100,1700,2300,2900,3500]], ['varulv','g1',[800,1400,2000,2600,3200,3800]], ['varulv','a',[500,800]], ['varg','b',[1500]], ['varulv','b',[1800]],
+      ['varulv','c',[2500,2800]], ['varg','d',[3500]], ['varulv','d',[3800]], ['varulv','e',[950,1300]], ['varg','f',[2950]], ['varulv','f',[3300]]],
+    portals:[{x:70, y:900, to:35, toX:2530, toY:900}, {x:4130, y:900, to:37, toX:130, toY:900}]},
+  37:{name:'Varulvslyan III', terrain:'vlya3', hidden:true, hiddenOf:3, start:{x:130,y:900},
+    spawns:[['varulv','g1',[500,800,1100,1400,1700,2000,2300,2600]], ['varg','g1',[650,1550,2450]], ['varulv','a',[500,850]], ['varulv','b',[1450,1800]], ['varg','b',[1620]],
+      ['varulv','c',[2300,2550]], ['varulv','d',[950,1300]], ['varg','d',[1120]], ['varulv','e',[1950,2200]]],
+    portals:[{x:70, y:900, to:36, toX:4130, toY:900}]},
+});
+MAPS[3].portals.push({x:1450, y:780, to:35, toX:150, toY:900, needQ:'vlw1'});   // öppnas av efterlysningen i Varulvslyan I
 // Björngrottan (dold karta bakom grottöppningen högst upp till höger i Jaktmarken IV): mindre karta med ovanligt många björnar
 MAPS[34] = {name:'Björngrottan', terrain:'cave', hidden:true, hiddenOf:4, start:{x:150,y:900}, sign:{x:950,y:900},
   spawns:[['bjorn','g1',[480,640,800,960,1120,1280,1440,1600,1760]], ['bjorn','L1',[200,380,560,740]], ['bjorn','R1',[1160,1340,1520,1700]],
@@ -2590,8 +2657,8 @@ function genArenaDeco(){
 }
 function genDeco(){
   DECO.back=[]; DECO.front=[]; DECO.pebbles={}; DECO.bottoms={};
-  ({town:genTownDeco, park:genParkDeco, wide:genWideDeco, tower:genTowerDeco, stone:genStoneDeco, cliff:genCliffDeco, plaza:genPlazaDeco, arena:genArenaDeco, lair:genLairDeco, cave:genCaveDeco, station:genStationDeco, swamp:genSwampDeco, swhouse:genSwHouseDeco, jq:genJqDeco, sewer:genSewerDeco, croc:genCrocDeco, croc2:genCroc2Deco, train:()=>{}}[TERRAIN] || genHuntDeco)();
-  if(!['train','jq','sewer','cave'].includes(TERRAIN)) addFerns();
+  ({town:genTownDeco, park:genParkDeco, wide:genWideDeco, tower:genTowerDeco, stone:genStoneDeco, cliff:genCliffDeco, plaza:genPlazaDeco, arena:genArenaDeco, lair:genLairDeco, cave:genCaveDeco, vlya1:genWolfDeco, vlya2:genWolfDeco, vlya3:genWolfDeco, station:genStationDeco, swamp:genSwampDeco, swhouse:genSwHouseDeco, jq:genJqDeco, sewer:genSewerDeco, croc:genCrocDeco, croc2:genCroc2Deco, train:()=>{}}[TERRAIN] || genHuntDeco)();
+  if(!['train','jq','sewer','cave','vlya1','vlya2','vlya3'].includes(TERRAIN)) addFerns();
 }
 const MOSS = (()=>{ const R=seeded(99), a=[]; for(let i=0;i<34;i++) a.push({r:4+R()*16, a:R()*Math.PI*2, l:.8+R()*2.2, c:['#5d8a33','#7fa93f','#a1bd52','#4a6e2a','#8a7a44'][Math.floor(R()*5)], w:1.2+R()*1.6}); const ch=[]; for(let i=0;i<9;i++) ch.push([R()*6.28,R()*6.28,['#6f9a3a','#9bb64e','#8a7a44'][i%3]]); return {arcs:a, chords:ch}; })();
 
@@ -3018,7 +3085,7 @@ function tapPick(sx,sy,r=44){
   const npc=npcAt(w.x,w.y); if(npc){ talkTo(npc); return; }
   const sg=signAt(w.x,w.y); if(sg){ readSign(sg); return; }
   const op=otherAt(w.x,w.y); if(op){ inspect(op); return; }
-  for(const o of curMap().portals){ if(Math.abs(w.x-o.x)<45 && w.y>o.y-110 && w.y<o.y+10){ if(portalNear(G.p)) { G.portalTap=true; return; } else throttleMsg('portal','Gå fram till portalen först.','#cfe0ff'); } }
+  for(const o of curPortals()){ if(Math.abs(w.x-o.x)<45 && w.y>o.y-110 && w.y<o.y+10){ if(portalNear(G.p)) { G.portalTap=true; return; } else throttleMsg('portal','Gå fram till portalen först.','#cfe0ff'); } }
   for(const d of G.drops){ if(d.picking) continue; const dd=Math.hypot(d.x-w.x, d.y-14-w.y); if(dd<bd){ bd=dd; best=d; } }
   if(best) tryPick(best);
 }
@@ -3031,7 +3098,7 @@ function makePlayer(x,y){
   return {x, y, vx:0, vy:0, w:28, h:58, face:1, onGround:true, plat:platAt(x,y)||platById.g1, climb:null, ropeCd:0,
     drop:null, dropT:0, atkCd:0, atkAnim:0, atkDur:.3, atkMode:'swing', walkT:0, climbT:0, inv:1.5, knockT:0, cds:{}, buffT:0, dead:false, potCd:0, hpCd:0, portalCd:0.6};
 }
-const portalNear = p => p.onGround && !p.climb ? curMap().portals.find(o=>Math.abs(p.x-o.x)<(o.boat?60:32) && Math.abs(p.y-o.y)<4) : null;
+const portalNear = p => p.onGround && !p.climb ? curPortals().find(o=>Math.abs(p.x-o.x)<(o.boat?60:32) && Math.abs(p.y-o.y)<4) : null;
 const platAt = (x,y) => PLATS.find(p=>Math.abs(yAt(p,x)-y)<2 && x>=p.x1-1 && x<=p.x2+1) || null;
 const ropeNear = p => ROPES.find(r=>Math.abs(p.x-r.x)<14 && p.y>=r.top-4 && p.y<=r.bottom+4) || null;
 
@@ -3101,7 +3168,8 @@ function updatePlayer(dt){
     G.portalTap=false;
     if(portal.closed) throttleMsg('ptlc','🔒 Den här vägen är inte öppen än – kom tillbaka senare!','#cfe0ff');
     else if(isGuestNet() && !Net.auto) throttleMsg('ptl','Bara party-ledaren kan byta karta – du följer med automatiskt.','#cfe0ff');
-    else { changeMap(portal.to, portal.toX, portal.toY); return; }
+    else if(G.escort && Math.hypot(G.escort.x-p.x, G.escort.y-p.y)>ESC.portal) throttleMsg('escp','🩹 Vänta in Ivar – han måste hinna fram till portalen innan ni går vidare.','#ffcf9a');
+    else { if(G.escort) G.escortPass=true; changeMap(portal.to, portal.toX, portal.toY); return; }
   }
   G.portalTap=false;
 
@@ -3188,6 +3256,7 @@ function checkContact(){
   for(const m of G.monsters){
     if(m.dead || m.spawnT>0.15) continue;
     const mw = m.d.w*0.38;
+    if(m.d.wolfman && !(m.stunT>0) && !(m.chargeT>0) && Math.sign(p.x-m.x)===(m.dir||1) && Math.abs(m.x-p.x)<VL_REACH && p.y>m.y-m.d.h && p.y-CONTACT_H<m.y-2){ hurtPlayer(Math.max(1,Math.round(m.d.touch*VL_SWIPE_D)), m.dir||1, {src:m, melee:true}); break; }   /* varulvens klor når längre fram */
     if(Math.abs(m.x-p.x) < mw+p.w/2-4 && p.y > m.y-m.d.h+6 && p.y-CONTACT_H < m.y-2){ hurtPlayer(m.d.touch, Math.sign(p.x-m.x)||-m.dir, {src:m, melee:true}); break; }
   }
   if(p.inv>0 || p.dead || p.rollT>0) return;
@@ -4445,6 +4514,7 @@ function usePot(base){
 /* ---------- Byta karta via portal ---------- */
 function changeMap(to, x, y){
   if(!MAPS[to]) return;
+  escortMapHook(to, x, y);   /* Ivar (eskortuppdraget) */
   if(Net.auto && Net.role) netLeave(true);   // automatisk kanal: man lämnar kartans kanal och letar upp en på nya kartan
   G.mapId=to; G.ch.map=to; setTerrain(terrainOf(to)); merchantsUpdate();
   const keep={cds:G.p.cds, cdMax:G.p.cdMax, buffT:G.p.buffT, buffMax:G.p.buffMax, regenT:G.p.regenT, regenMax:G.p.regenMax, wisps:[], wfi:G.p.wfi, wfiT:G.p.wfiT};   // irrblossen stannar på den gamla kartan
@@ -4553,6 +4623,7 @@ function killMonster(m){
   const d=m.d, killer=m.lastBy||Net.myId, party=isHostNet();
   if(killer===Net.myId) SFX.kill();
   if(party) netToGuests({t:'kill', id:m.id});
+  if(m.type==='varg' && !m.rare && !curMap().hidden && Math.random()<WOLF_PORTAL_P) spawnWolfPortal(m.x, m.plat?yAt(m.plat,m.x):m.y);   /* 1 %: portal till Varulvslyan */
   if(m.minion) return;   // bossens småmonster ger varken EXP eller drops
   // EXP: ensam 100 %. I party: den som dödar får 75 %, övriga 30 % var (+5 % party-bonus på allt)
   const ids = party ? (Net.auto ? pidGroup(killer) : netMemberIds()) : [Net.myId];   // kartans kanal: den som dödar + hens party på samma karta
@@ -5216,6 +5287,9 @@ function updateMonsters(dt){
     if(m.d.rush){ m.rushCd=Math.max(0,(m.rushCd||0)-dt); if(m.rushT>0) m.rushT-=dt;   // Ödlan: stannar och laddar 1 s när den skadats, rusar sedan mot spelaren
       if(m.rushCh>0){ m.rushCh-=dt; m.chargeT=Math.max(.01,m.rushCh); m.state='idle'; if(tgt) m.dir=Math.sign(tgt.x-m.x)||m.dir; if(m.rushCh<=0){ m.rushCh=0; m.chargeT=0; m.rushT=ODLA_RUSH_T; } }
       else if(m.rushCd<=0 && m.hurtAt!=null && G.time-m.hurtAt<.25 && tgt && !(m.rootT>0)){ m.rushCd=ODLA_CD; m.rushCh=ODLA_CHG; m.chargeT=ODLA_CHG; m.state='idle'; } }
+    if(m.d.wolfman){ m.vlCd=Math.max(0,(m.vlCd===undefined?3:m.vlCd)-dt); if(m.rushT>0) m.rushT-=dt;   // Varulven: laddar ibland och rusar mot den den slåss med
+      if(m.rushCh>0){ m.rushCh-=dt; m.chargeT=Math.max(.01,m.rushCh); m.state='idle'; if(tgt) m.dir=Math.sign(tgt.x-m.x)||m.dir; if(m.rushCh<=0){ m.rushCh=0; m.chargeT=0; m.rushT=VL_RUSH_T; } }
+      else if(tgt && m.vlCd<=0 && !(m.rootT>0) && !(m.stunT>0) && Math.abs(tgt.x-m.x)>150 && Math.abs(tgt.x-m.x)<480 && Math.abs(tgt.y-m.y)<40){ m.vlCd=rand(6,9); m.rushCh=VL_CHG; m.chargeT=VL_CHG; m.state='idle'; m.dir=Math.sign(tgt.x-m.x)||m.dir; } }
     if(m.d.bottles){ m.botCd=(m.botCd===undefined?2:m.botCd)-dt; if(m.throwT>0) m.throwT-=dt;   // Krokoloco: en giftflaska var 5:e sekund i strid
       if(tgt && m.botCd<=0 && !(m.rootT>0) && Math.abs(tgt.x-m.x)<700 && Math.abs(tgt.y-m.y)<260){ m.botCd=KROK_BOT_CD; m.throwT=.5; m.dir=Math.sign(tgt.x-m.x)||m.dir; krokBottle(m,tgt); } }
     if(m.d.spit){ m.spitCd=Math.max(0,(m.spitCd===undefined?1:m.spitCd)-dt);   // Krokoman: laddar 0,55 s och spottar gift mot den som anfallit den
@@ -5242,7 +5316,7 @@ function updateMonsters(dt){
       if(!m.osc) m.osc=rand(18,40);
       if(m.turnT>0) m.turnT-=dt;
       else if(Math.abs(dx)>m.osc){ if(Math.sign(dx)!==m.dir) m.osc=rand(18,40); m.dir=Math.sign(dx)||m.dir; }
-      const slw=((m.slowT||0)>G.time?1-(m.slowP||0):1)*(m.rushT>0?1+ODLA_RUSH/100:1);   // förgiftad: långsammare · ödlan rusar
+      const slw=((m.slowT||0)>G.time?1-(m.slowP||0):1)*(m.rushT>0?1+(m.d.wolfman?VL_RUSH:ODLA_RUSH)/100:1);   // förgiftad: långsammare · ödlan och varulven rusar
       let nx=m.x+m.dir*m.d.speed*AGGRO_SPEED*slw*dt;
       if(nx<m.plat.x1+mg || nx>m.plat.x2-mg){ m.dir=-m.dir; m.turnT=rand(.35,.8); nx=m.x+m.dir*m.d.speed*AGGRO_SPEED*slw*dt; }
       m.x=nx;
@@ -5779,6 +5853,12 @@ ART[27] = {...ART[25], rayA:.06};   // Träskhuset
 ART[28] = {...ART[25], sky:['#33403a','#6a7a6a','#aab6a2'], haze:'#8a968a'};   // Hoppbanan
 ART[29] = {...ART[20], soil:['#3a4438','#232a22','#101410'], grass:['#2a3a24','#3a4a2e','#4a5a36','#7a8a5a'], mote:'170,230,140', moteN:16, moteA:.4, gradeTop:'rgba(10,30,15,.45)', gradeBot:'rgba(0,0,0,.5)'};   // Ödlekällaren
 ART[34] = {...ART[20], soil:['#3e3c38','#26241f','#121110'], grass:['#3a3a34','#4a4a42','#5e5c50','#8a887a'], mote:'150,200,255', moteN:18, moteA:.45, gradeTop:'rgba(10,12,25,.5)', gradeBot:'rgba(0,0,0,.55)'};   // Björngrottan
+ART[35] = {...ART[3], sky:['#0a0e1c','#161e34','#2a3350'], sunPos:[.78,.12], sun:'225,232,255', cloud:'#2e3650', far:'#26304a', far2:'#1e263c', haze:'#36405a', fog:'60,70,110',
+  forest1:'#1a2630', forest2:'#121c24', forest3:'#0a1216', canopy:['#0c1814','#16261e','#22382c','#3e5244'], trunk:['#14100c','#2a2018','#4a3a2c'], grass:['#121c18','#1e2e26','#34483c','#5e7464'], soil:['#2a221c','#18120e','#0a0806'],
+  light:'190,205,255', rayA:.04, mote:'190,205,255', moteN:22, moteA:.5, leaf:['#22382c','#34483c','#3e5244'], fg:'#04070a', vign:'0,0,12', vignA:.75, gradeTop:'rgba(50,70,150,.32)', gradeBot:'rgba(0,0,20,.5)',
+  sprTop:'rgba(150,170,255,.10)', sprBot:'rgba(0,0,30,.4)', sprRim:'rgba(160,180,255,.32)', flowers:['#7a7aa0','#5a6a8a'], glow:false};   // Varulvslyan I: månskensnatt
+ART[36] = {...ART[35], sky:['#06080e','#0e121c','#1a1e2a'], fog:'40,44,60', haze:'#22263a', moteN:30, moteA:.35, vignA:.85, gradeTop:'rgba(30,30,60,.4)', gradeBot:'rgba(0,0,10,.6)'};   // Varulvslyan II: dyster och dimmig
+ART[37] = {...ART[35], sky:['#120608','#24101a','#3a1e26'], sun:'255,190,160', fog:'90,50,60', light:'255,190,170', gradeTop:'rgba(120,40,50,.3)'};   // Varulvslyan III: blodröd måne
 ART[30] = {...ART[25], sky:['#26302a','#4a5a48','#86947e'], fog:'120,150,110'};   // Krokodilträsket
 ART[31] = {...ART[30], sky:['#1c2620','#3a4a3a','#6e7e66'], fog:'110,145,100', mote:'170,255,120', moteN:22, moteA:.45};   // Krokodilträsket 2: mörkare och giftigare
 ART[32] = {...ART[17], sky:['#ff9a4a','#ffd28a','#fff4d0'], sunPos:[0.5,0.12], sun:'255,236,170', light:'255,230,160', rayA:.22};   // Solrosbacken: gyllene eftermiddag
@@ -6119,6 +6199,18 @@ function drawCaveWall(){
       ctx.fillStyle='rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(-3,-2); ctx.lineTo(-2,-h*.75); ctx.lineTo(0,-h*.9); ctx.lineTo(-.5,-2); ctx.fill(); ctx.restore(); } }
   ctx.restore();
 }
+function drawWolfPortal(o){   // vargens mörka portal (försvinner efter 30 s)
+  const t=G.time, cx=o.x, cy=o.y-50, left=Math.max(0,o.until-t), fade=Math.min(1,left/3);
+  ctx.save(); ctx.globalAlpha=fade;
+  const g=ctx.createRadialGradient(cx,cy,4,cx,cy,70); g.addColorStop(0,'rgba(255,60,40,.55)'); g.addColorStop(1,'rgba(80,0,20,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(cx,cy,70,80,0,0,7); ctx.fill();
+  for(let i=0;i<4;i++){ ctx.strokeStyle=`rgba(${200-i*30},${40+i*10},${60+i*20},.85)`; ctx.lineWidth=4-i*.6; ctx.beginPath(); ctx.ellipse(cx,cy,24-i*4,44-i*7,0,t*(2+i*.7)+i,t*(2+i*.7)+i+4.4); ctx.stroke(); }
+  ctx.fillStyle='rgba(20,0,10,.75)'; ctx.beginPath(); ctx.ellipse(cx,cy,14,26,0,0,7); ctx.fill();
+  ctx.fillStyle='#ffd23a'; circ(ctx,cx-5,cy-4,1.8); circ(ctx,cx+5,cy-4,1.8);
+  if(Math.random()<.3) particle(cx+rand(-20,20), cy+rand(-40,40), pick(['#ff5a4a','#8a1a2a','#3a0a14']), rand(-10,10), rand(-40,-10), .8, rand(2,3.5), 0);
+  ctx.font='bold 12px Georgia,"Palatino Linotype",serif'; ctx.textAlign='center'; const nm=`🐺 Varulvslyan · ${Math.ceil(left)} s`;
+  const tw=ctx.measureText(nm).width+20; ctx.fillStyle='rgba(40,8,12,.85)'; rr(ctx,cx-tw/2,cy-82,tw,19,6); ctx.fill(); ctx.fillStyle='#ffb0a0'; ctx.fillText(nm,cx,cy-68);
+  ctx.restore();
+}
 function drawCaveMouth(o){   // grottöppningen i Jaktmarken IV (och utgången i grottan)
   const x=o.x, y=o.y, t=G.time;
   ctx.save();
@@ -6273,6 +6365,7 @@ const TERRAINS = {
   jq:{w:1460, gy:JQ_GY, plats:JQ_PLATS, ropes:[], walls:[]},
   sewer:{w:2400, gy:900, plats:SEWER_PLATS, ropes:SEWER_ROPES, walls:[]},
   cave:{w:1900, gy:900, plats:CAVE_PLATS, ropes:[], walls:[]},
+  vlya1:{w:2600, gy:900, plats:VL1_PLATS, ropes:[], walls:[]}, vlya2:{w:4200, gy:900, plats:VL2_PLATS, ropes:[], walls:[]}, vlya3:{w:3400, gy:900, plats:VL3_PLATS, ropes:[], walls:[]},
   croc:{w:3000, gy:900, plats:CROC_PLATS, ropes:CROC_ROPES, walls:[]},
   croc2:{w:3200, gy:900, plats:CROC2_PLATS, ropes:CROC2_ROPES, walls:[]},
   train:{w:1500, gy:900, plats:RIDE_PLATS, ropes:[], walls:[]},
@@ -6882,10 +6975,11 @@ function drawPortalDoorway(o){   // portal inne i Träskhuset: en dörröppning 
 }
 function drawPortals(){
   const t=G.time, A=art();
-  for(const o of curMap().portals){
+  for(const o of curPortals()){
     if(o.x<G.view.x1-260||o.x>G.view.x2+260) continue;
     if(o.door){ drawDoor(o); continue; }
     if(o.cave){ drawCaveMouth(o); continue; }
+    if(o.wolf){ drawWolfPortal(o); continue; }
     if(o.boat){ drawBoat(o); continue; }
     const cx=o.x, cy=o.y-50;
     if(o.frame==='door') drawPortalDoorway(o);   // inne i Träskhuset: dörröppning i stället för stenar
@@ -9188,6 +9282,7 @@ const LOOKS={
   konduktor:{top:'#5a5244',vest:'#463e30',pants:'#3a3428',shoe:'#2a2218',hair:'#8a8478',beard:'#9a948a',hat:'captain',hatC:'#45443a',apron:'#6a5e4a',belt:'#2e2418',eye:'#4a4a3a'},
   stina:{top:'#a83a2a',stripes:'rgba(255,255,255,.35)',pants:'#3a4a6a',shoe:'#3a2a20',hair:'#c8501e',hs:'braid',hat:'beanie',hatC:'#2a4a7a',item:'pole',eye:'#2f6a9a'},
   bo:{top:'#7a5232',fur:'#4a3018',pants:'#4a3a2a',shoe:'#3a2a20',hair:'#3a2a1a',beard:'#3a2a1a',beardL:28,hat:'furhat',cape:'#5a3a1a',item:'spear',eye:'#3a4a2a'},
+  ivar:{top:'#4e5a3a',fur:'#6a5a44',pants:'#3a3a30',shoe:'#2a2018',hair:'#a07a48',beard:'#a07a48',beardL:16,hat:'furhat',cape:'#3a4a2a',item:'spear',eye:'#3a5a6a'},
   saga:{top:'#6a3a8a',robe:1,pants:'#3a2a4a',shoe:'#3a2a30',hair:'#e8c870',hs:'long',item:'staff',gem:'#e0b0ff',belt:'#e8c25a',eye:'#5a3a8a'},
   gunnar:{top:'#8a5a32',apron:'#5a3a1a',pants:'#4a3a2a',shoe:'#3a2a20',hair:'#8a4a24',hs:'bald',beard:'#8a4a24',beardL:20,item:'hammer',eye:'#3a4a6a'},
   kerstin:{top:'#7a2a2e',mail:1,belt:'#3a2a1a',pants:'#3a3a4a',shoe:'#2e2a28',hair:'#c8a050',hs:'long',hat:'captain',hatC:'#5a1418',item:'spear',cape:'#3a1a4a',eye:'#2f6a9a'},
@@ -9886,6 +9981,60 @@ function krokomanN(c,t,o){
   c.restore();
 }
 
+/* ---------- Varulven: hopkrupen tvåbent varg med långa armar och stora klor (som en deathclaw, fast vargigare) ---------- */
+function varulvN(c,t,o){
+  const m=o.m||{}, R=!!m.rare, ch=(o.charge||0)>0, rush=(m.rushT||0)>0, walk=(o.walk||rush)&&!ch, sw=vlSwipeVis(m);
+  const s=t*(walk?(rush?13:8):1), bob=walk?Math.abs(Math.sin(s))*2.6:Math.sin(t*2)*1, fb=-bob, br=Math.sin(t*2.2)*1.4;
+  const line='#140f0c', box=[-120,-196,250,202], body=R?'#dfe7f2':'#6e655c', dark=R?'#8a9ab4':'#3c352f';
+  const jaw=HURT?.4:ch?.6:sw?.45:Math.max(0,Math.sin(t*1.1+(m.id||0)))**12*.3, lean=ch?-.08:rush?.3:.14;
+  shadow(c,46,6,.3);
+  const leg=(list,hx,ph)=>{ const a=walk?Math.sin(ph)*.55:0, lift=walk?Math.max(0,Math.sin(ph+1.4))*.7:0;
+    const P=chain(list,hx,-64+fb,[[26,.38+a],[25,-.8-lift],[17,.22]],[30,21,14,11]), e=P[P.length-1]; paw(list,e[0]+9,e[1]-1,14,6); return e; };
+  const arm=(list,sx,sy,ph,near)=>{ const swing=sw?Math.sin(t*20+(near?0:Math.PI)):0;
+    const up=ch?1.25:rush?1.45:sw?.75+swing*.75:walk?.45+Math.sin(ph)*.3:.42+Math.sin(t*1.8)*.06;
+    const P=chain(list,sx,sy,[[30,up],[30,up+(ch?.35:sw?.35+swing*.25:.55)]],[17,13,10]), e=P[P.length-1]; paw(list,e[0]+3,e[1]+2,9,7); return e; };
+  c.save(); c.rotate(lean);
+  // bortre ben och arm
+  const far=[]; leg(far,-6,s+Math.PI+(walk?0:.5)); const fh=arm(far,18,-124+fb,s,0);
+  renderCre(c,'vulvFar',box,far,x=>{ x.fillStyle=dark; for(const p of far) x.fill(p); },x=>{ vgrad(x,box,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.35)']]); },line,2.6);
+  clawsAt(c,fh[0]+7,fh[1]+3,4,13,'#e8e0cc');
+  // borstig svans och raggig rygg
+  const tail=[]; for(let i=0;i<8;i++){ const k=i/7; tail.push([-26-i*7+Math.sin(t*(walk?7:1.5)-i*.5)*k*6, -70+fb*(1-k)+i*i*1.1]); }
+  const tw=[24,32,36,36,32,26,16,6];
+  c.save(); for(let i=0;i<7;i++){ c.save(); c.translate(-20-i*1.5+(i>3?-(i-3)*3:0),-92-i*9+fb); c.rotate(-1.1-i*.06); spikeRow(c,[[0,0,1-i*.06]],9,R?'#c8d4e4':'#5a524a',line); c.restore(); } c.restore();
+  // underkäke med munhåla
+  c.save(); c.translate(52,-150+fb);
+  c.fillStyle=ch?'#8a1a12':'#5a1418'; c.beginPath(); c.moveTo(0,-1); c.lineTo(50,-1); c.lineTo(Math.cos(jaw)*46,Math.sin(jaw)*46); c.closePath(); c.fill();
+  c.rotate(jaw); teethRow(c,10,44,0,6,4.5,-1,line);
+  pp(c,()=>{ c.moveTo(0,-3); c.lineTo(46,-1); c.quadraticCurveTo(54,2,48,8); c.lineTo(6,10); c.quadraticCurveTo(-4,7,0,-3); c.closePath(); },R?'#d8e0ec':'#5e564e',line,{box:[0,-3,56,14],lw:2.4});
+  c.restore();
+  // siluett: svans, ben, bål och huvud
+  const S=[]; tube(S,tail,tw);
+  const fe=leg(S,-16,s-(walk?0:.5));
+  S.push(sm([[-34,-58],[-40,-82],[-34,-108],[-16,-130+br*.4],[8,-144+br*.5],[32,-146+br*.4],[48,-132],[44,-106],[30,-80],[10,-60],[-14,-52]].map(p=>[p[0],p[1]+fb])));
+  S.push(sm([[26,-150],[30,-166],[44,-174],[60,-170],[76,-162],[96,-158],[104,-150],[98,-142],[76,-142],[54,-140],[34,-138]].map(p=>[p[0],p[1]+fb])));
+  for(const [ex,ey,ang] of [[38,-176,-.5],[52,-180,-.15]]){ const p=new Path2D(); p.moveTo(ex-7,ey+10+fb); p.lineTo(ex+Math.sin(ang)*20,ey-18+fb); p.lineTo(ex+9,ey+8+fb); p.closePath(); S.push(p); }   // öron
+  renderCre(c,'vulv',box,S,x=>{ x.fillStyle=body; for(const p of S) x.fill(p); },x=>{
+    vgrad(x,[box[0],-180+fb,box[2],190],[[0,'rgba(20,14,10,.45)'],[.3,'rgba(0,0,0,0)'],[.8,'rgba(0,0,0,.1)'],[1,'rgba(10,6,4,.5)']]);
+    rad(x,14,-96+fb,30,R?'rgba(255,255,255,.5)':'rgba(190,176,152,.75)');   // ljusare bröst
+    rad(x,-4,-128+fb,26,'rgba(255,240,220,.18)'); rad(x,60,-166+fb,18,'rgba(255,240,220,.25)'); rad(x,84,-152+fb,12,'rgba(200,186,160,.5)');
+    x.fillStyle='rgba(30,20,14,.5)'; for(const [ex,ey] of [[40,-170],[54,-174]]){ x.beginPath(); x.ellipse(ex,ey+fb,3,6,.2,0,TAU); x.fill(); }   // örongropar
+    strands(x,[-118,-194,246,200],700,57,0,[1.2,2.6],['rgba(20,14,10,.38)','rgba(230,220,200,.22)'],0);
+  },line,3.8);
+  // trasiga byxor (som en förvandlad människa)
+  pp(c,()=>{ c.moveTo(-34,-66+fb); c.lineTo(18,-64+fb); c.lineTo(14,-50+fb); c.lineTo(6,-56+fb); c.lineTo(0,-44+fb); c.lineTo(-8,-54+fb); c.lineTo(-18,-42+fb); c.lineTo(-24,-54+fb); c.lineTo(-36,-48+fb); c.closePath(); },'#3e4a5e',line,{box:[-36,-68,56,28],lw:2});
+  // närmre armen med stora klor
+  const A=[]; const he=arm(A,4,-122+fb,s+Math.PI,1);
+  renderCre(c,'vulvArm',box,A,x=>{ x.fillStyle=body; for(const p of A) x.fill(p); },x=>{ vgrad(x,[box[0],-130+fb,box[2],60],[[0,'rgba(230,220,200,.3)'],[.5,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.35)']]); strands(x,[-118,-194,246,200],200,61,0,[1,2],['rgba(20,14,10,.3)'],0); },line,3.2);
+  clawsAt(c,he[0]+8,he[1]+3,4,16,'#f4ecd8'); clawsAt(c,fe[0]+17,fe[1]-1,3,5,'#e8e0cc');
+  if(sw){ const a=.35+.35*Math.abs(Math.sin(t*20)); c.strokeStyle=`rgba(255,255,255,${a})`; c.lineWidth=3; for(let i=0;i<3;i++){ c.beginPath(); c.arc(he[0]-6,he[1]-14+i*7,30+i*3,-1.1,.6); c.stroke(); } }   // klösvep
+  // övre tänder, nos, ögon
+  teethRow(c,64,96,-150+fb,5,5,1,line);
+  c.fillStyle=line; ell(c,101,-155+fb,4,3,0); c.fill();
+  eyeM(c,62,-163+fb,6.5,6,R?'#5fe6ff':'#ffd23a',{slit:true,blink:!ch&&!sw&&blinkM(t,.6),ink:line,look:.5,glow:R?SVP.eye:'#ffcf3a',lid:ch||sw?.45:.3,lidCol:body,lidS:-.8});
+  c.restore();
+}
+
 /* ---------- Krokoloco: galningen i krokodilskinn ---------- */
 function krokolocoN(c,t,o){
   const L=LOOKS.krokoloco, sc=L.s, m=o.m||{}, thr=(m.throwT||0)>0, br=Math.sin(t*2.2+(L.ph||0))*1.1, line='#10260a', sw=Math.sin(t*(o.walk?7:1.6))*(o.walk?3:1.2);
@@ -9965,6 +10114,7 @@ Object.assign(MOB,{
   odla:     wrap((c,t,o)=>odlaN(c,t,o), .54),
   krokodil: wrap((c,t,o)=>krokN(c,t,o), .58),
   krokoman: wrap((c,t,o)=>krokomanN(c,t,o), .56),
+  varulv: wrap((c,t,o)=>varulvN(c,t,o), .54),
   krokoloco:wrap((c,t,o)=>krokolocoN(c,t,o), .95),
   bbandit:  wrap((c,t,o)=>banditN(c,t,o,BB_LOOK), 2.3),
 });
@@ -10428,7 +10578,7 @@ function render(){
   ctx.setTransform(s,0,0,s,-cx*s,-cy*s);
   G.view={x1:cx,y1:cy,x2:cx+VW/Z,y2:cy+VH/Z};
   if(TERRAIN==='lair') drawLairWall(); else if(TERRAIN==='sewer') drawSewerWall(); else if(TERRAIN==='cave') drawCaveWall();
-  drawSwampBack(); drawSwHouse(); if(TERRAIN!=='train') drawDecoBack(); drawTorches(); drawSign(); drawReadSigns(); drawWaySigns(); drawTerrain(); drawJqMarks(); drawRimLight(); drawCamp(); drawRopes(); drawPortals(); drawHazards(); drawFires(); drawDecoFront(); drawShelter(false); drawNpcs();
+  drawSwampBack(); drawSwHouse(); if(TERRAIN!=='train') drawDecoBack(); drawVlRock(); drawTorches(); drawSign(); drawReadSigns(); drawWaySigns(); drawTerrain(); drawJqMarks(); drawRimLight(); drawCamp(); drawRopes(); drawPortals(); drawHazards(); drawFires(); drawDecoFront(); drawShelter(false); drawNpcs(); drawEscort();
   drawPq(); drawPlants();
   for(const d of G.drops) drawDrop(d);
   for(const m of G.monsters) if(m.x>G.view.x1-60 && m.x<G.view.x2+60) drawMonster(m);
@@ -10559,6 +10709,10 @@ function drawConsIcon(c,id,S){
       for(const [x,y,a,s2] of [[24,44,-.35,1],[40,40,.3,1.15]]){ c.save(); c.translate(x,y); c.rotate(a); c.scale(s2,s2); const g=c.createLinearGradient(-6,-22,6,10); g.addColorStop(0,'#ffffff'); g.addColorStop(.7,'#f0e6c8'); g.addColorStop(1,'#c8b080'); c.fillStyle=g;
         c.beginPath(); c.moveTo(-8,10); c.quadraticCurveTo(-8,-10,6,-24); c.quadraticCurveTo(2,-6,8,10); c.quadraticCurveTo(0,14,-8,10); c.fill(); c.strokeStyle=ol; c.lineWidth=2; c.stroke();
         c.fillStyle='#b07a5a'; c.beginPath(); c.ellipse(0,10,8,3,0,0,7); c.fill(); c.stroke(); c.fillStyle='rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(-3,-4,1.5,6,.4,0,7); c.fill(); c.restore(); } }
+    else if(id==='varulvsklo'){ // en lång krökt klo
+      softBlob(c,32,34,26,'#c8b48a',.25); const g=c.createLinearGradient(18,14,46,52); g.addColorStop(0,'#fff6e0'); g.addColorStop(.6,'#c8b896'); g.addColorStop(1,'#5a4a36'); c.fillStyle=g;
+      c.beginPath(); c.moveTo(20,52); c.quadraticCurveTo(14,26,44,12); c.quadraticCurveTo(30,28,34,52); c.closePath(); c.fill(); c.strokeStyle=ol; c.lineWidth=2.4; c.stroke();
+      c.fillStyle='#4a3a2a'; c.beginPath(); c.ellipse(27,52,9,4,0,0,7); c.fill(); c.stroke(); }
     else if(id==='giftkortel'){ // pulserande grön körtel med en droppe
       softBlob(c,32,36,26,'#9aff6a',.35); const g=c.createRadialGradient(26,30,2,32,36,18); g.addColorStop(0,'#eaffc8'); g.addColorStop(.45,'#7ad84a'); g.addColorStop(1,'#1e5a12'); c.fillStyle=g;
       c.beginPath(); c.moveTo(16,36); c.bezierCurveTo(14,18,38,12,46,24); c.bezierCurveTo(54,36,46,52,32,52); c.bezierCurveTo(22,52,17,46,16,36); c.fill(); c.strokeStyle=ol; c.lineWidth=2.4; c.stroke();
@@ -11456,7 +11610,7 @@ function drawMinimap(){
   for(const p of PLATS){ mmc.strokeStyle=p.solid?'#8be06a':'#cfe9b8'; mmc.beginPath(); mmc.moveTo(p.x1*sx,(p.y-y0)*sy); mmc.lineTo(p.x2*sx,(p.y-y0)*sy); mmc.stroke(); }
   mmc.strokeStyle='#d8b07a'; mmc.lineWidth=Math.max(1,DPR);
   for(const r of ROPES){ mmc.beginPath(); mmc.moveTo(r.x*sx,(r.top-y0)*sy); mmc.lineTo(r.x*sx,(r.bottom-y0)*sy); mmc.stroke(); }
-  mmc.fillStyle='#b48cff'; for(const o of curMap().portals){ if(o.hidden) continue; mmc.beginPath(); mmc.arc(o.x*sx,(o.y-14-y0)*sy,3*DPR,0,7); mmc.fill(); }
+  mmc.fillStyle='#b48cff'; for(const o of curPortals()){ if(o.hidden) continue; mmc.beginPath(); mmc.arc(o.x*sx,(o.y-14-y0)*sy,3*DPR,0,7); mmc.fill(); }
   for(const k of npcsOn(G.mapId)){ const n=NPCS[k], x=n.x*sx, y=(n.y-14-y0)*sy, mk=npcMark(k);   // NPC:er, med ! eller ? för uppdrag
     mmc.fillStyle='#ff9a3a'; mmc.strokeStyle='#3a1a00'; mmc.lineWidth=1; mmc.beginPath(); mmc.rect(x-2.4*DPR,y-2.4*DPR,4.8*DPR,4.8*DPR); mmc.fill(); mmc.stroke();
     if(mk){ mmc.font=`900 ${10*DPR}px system-ui`; mmc.textAlign='center'; mmc.lineWidth=2.5*DPR; mmc.strokeStyle='#000'; mmc.strokeText(mk,x,y-4*DPR); mmc.fillStyle=mk==='!'?'#ffe033':mk==='!g'?'#a8a8a8':'#7dff8a'; mmc.fillText(mk==='!g'?'!':mk,x,y-4*DPR); } }
@@ -12275,6 +12429,7 @@ const RECIPES = [
   {id:'c_chest7',prof:'craft', out:'crChestKrok',   rar:'rare', mats:{krokfjall:24, krokland:8, solstoft:10}, gold:1200},
   {id:'c_boot8', prof:'craft', out:'crBootSlem',    rar:'rare', mats:{snigelslem:18, kronblad:8, solfro:8}, gold:700},
   {id:'c_boot7', prof:'craft', out:'crBootKrok',    rar:'rare', mats:{krokfjall:20, giftkortel:8, banditprylar:10}, gold:1000},
+  {id:'c_glovvulv', prof:'craft', out:'crGlovVulv', rar:'rare', mats:{varulvsklo:10, vargpals:8}, gold:300},
   {id:'c_hat7',  prof:'craft', out:'crHatKman',     rar:'rare', mats:{giftkortel:16, krokfjall:16, krokland:8}, gold:1200},
   {id:'c_epic1', prof:'craft', out:'crEpicCloak',   rar:'epic', mats:{solstoft:30, kronblad:20, fjader:20, malmGuld:3, malmSilver:1}, gold:3000},
   {id:'c_epic2', prof:'craft', out:'crEpicHat',     rar:'epic', mats:{krokfjall:30, drakfjall:20, smasten:20, malmTitan:3, malmSilver:1}, gold:3500},
@@ -12485,7 +12640,7 @@ $('#qlogBody').addEventListener('click',e=>{
   const m=e.target.closest('[data-wm]'); if(m){ G.ui.wmSel=+m.dataset.wm; G.ui.wmIsle=null; openWin('wmap'); return; }
   const q=e.target.closest('[data-cq]'); if(q){ G.ui.questId=q.dataset.cq; G.ui.questNpc=QUESTS[q.dataset.cq].npc; openWin('quest'); }
 });
-const npcWhere = id => MAPS[id].station ? 'på stationen' : MAPS[id].town ? 'i byn' : terrainOf(id)==='grove' ? 'vid lägret på platån i mitten av banan' : terrainOf(id)==='hunt' ? 'vid lägret på platån i mitten av banan' : 'vid lägret i början av banan';
+const npcWhere = id => id===37 ? 'uppe på den stora stenen längst till höger' : id===35 ? 'vid ingången till lyan' : MAPS[id].station ? 'på stationen' : MAPS[id].town ? 'i byn' : terrainOf(id)==='grove' ? 'vid lägret på platån i mitten av banan' : terrainOf(id)==='hunt' ? 'vid lägret på platån i mitten av banan' : 'vid lägret i början av banan';
 function mapArrivalNote(){
   if(!G.ch) return; questLogKey=null;
   for(const k of npcsOn(G.mapId)){ const id=npcQuest(k); if(id && questState(id)==='offer'){ log(`❗ ${NPCS[k].name} har ett uppdrag åt dig ${npcWhere(G.mapId)}.`,'#ffe066'); break; } }
@@ -12687,6 +12842,7 @@ const MOB_SPECIAL = {
   snigel2:'🐌 Partyquestets nivå 2: snabbare och starkare. Gnager 4 % av solrosens liv var 1,5:e s.',
   snigel3:'🐌 Partyquestets nivå 3: stor, svart och seg. Gnager 5 % av solrosens liv var 1,5:e s.',
   snigel:'🐌 Partyquestets monster: kryper mot den strålande solrosen Stråla och gnager på henne (3 % av hennes liv var 1,5:e s). Finns bara på Solrosfältet.',
+  varulv:'🐺 Klöser snabbt med klorna framför sig när du är nära (räcker längre än kroppen). Ibland laddar den en kort stund och rusar sedan mot dig med mer än dubbel fart.',
   krokoman:'🐊 Spottar gift när den är arg (laddar 0,55 s, var 3,5:e s): träffen förgiftar dig alltid – −20 % fart och 30 skada per sekund i 5 s. Armor skyddar inte.',
   krokoloco:'🧪 Miniboss: kastar giftflaskor var 5:e sekund i strid. Flaskorna blir giftpölar som ligger kvar i 10 s – gå ur dem!',
   bbandit:'🗡️ Kastar knivar i solfjäder, rökbomber som faller ner runt dig och visslar in banditer. Blir rasande under 30 % HP.',
@@ -13064,6 +13220,22 @@ Object.assign(QUESTS, {
 QUESTS.wh1 = {npc:'berit', name:'En flaska för själen', lvl:8, prev:'bar5',
   text:'Psst… Krögaren Knut i Lövbyn har en flaska av den goda whiskyn undanställd åt mig. Hämta den och bär hem den hit till lägret! Men akta dig: tar du skada tre gånger på vägen tappar du flaskan, och då går den i kras.',
   goals:{whisky:1}, exp:60, gold:300, give:[['tr_spridflaska','rare']], how:['Prata med Krögaren Knut i Lövbyn.','Gå sedan tillbaka till Berit på Jaktmarken I.','Tar du skada 3 gånger går flaskan sönder – då får du hämta en ny hos Knut.']};
+/* ---------- Varulvslyan: efterlysningstavlan och Jägaren Ivar (eskortuppdrag) ---------- */
+NPCS.efterlyst = {name:'Efterlysning', map:35, x:540, y:900, board:true};
+NPCS.ivar = {name:'Jägaren Ivar',
+  get map(){ return ivarAtCamp()?3:37; }, get x(){ return ivarAtCamp()?1770:3190; }, get y(){ return ivarAtCamp()?780:640; },
+  show:()=>!G.escort};
+function ivarAtCamp(){ const q=G.ch && G.ch.quests && G.ch.quests.vlesc; return !!(q && (q.state==='complete' || q.state==='claimed')); }
+Object.assign(QUESTS, {
+  vlw1:{npc:'efterlyst', name:'Efterlyst: varulvar', lvl:9,
+    text:'EFTERLYSES – DÖDA ELLER LEVANDE (helst döda): VARULVAR. Lägret i Jaktmarken III betalar bra för varje varulv som inte längre smyger runt i lyan. Fäll 20 varulvar, så öppnar Spårerskan Ylva en portal från lägret hit.',
+    how:['Varulvar finns i alla tre banorna i Varulvslyan – flest längst in.','De klöser snabbt om du står nära framför dem, och ibland laddar de och rusar mot dig.','Belöningen: en portal vid lägret i Jaktmarken III som leder hit, så du slipper leta efter vargportaler.'],
+    goals:{varulv:20}, exp:100, gold:700, cons:[['hpPot2',10]]},
+  vlesc:{npc:'ivar', name:'Hem till lägret', lvl:9,
+    text:'Hjälp... Varulvarna jagade mig hela vägen hit, och jag kom bara undan för att jag klättrade upp på stenen. Benet är illa skadat. Kan du följa mig tillbaka till lägret i Jaktmarken III? Jag följer efter dig – men gå inte för fort, och skydda mig!',
+    how:['Ivar följer efter dig. Gå inte för långt i förväg – han är skadad.','Står en fiende i vägen stannar Ivar och slåss. Han har en egen livsmätare – dör han får du börja om här hos honom.','Ni kan bara gå genom en portal när Ivar har hunnit fram till den. Gå Varulvslyan III → II → I → portalen till vänster i Varulvslyan I.','Byter du karta på annat sätt, eller faller, får Ivar ta sig tillbaka till stenen.'],
+    goals:{escort_ivar:1}, exp:100, gold:900, pick:[{base:'manring', rar:'rare'}, {base:'varPals', rar:'rare'}]},
+});
 for(const id in QUESTS) QUESTS[id].exp=Math.round(QUESTS[id].exp*1.2*2);   // uppdrag ger 20 % mer EXP – och sedan dubbelt
 /* EXP-kurva för uppdrag från level 8: ungefär lika mycket som 16–60 vanliga monster på uppdragets level (mer jobb = mer EXP),
    precis som de tidiga uppdragen. Uppdragen under level 8 är orörda. */
@@ -13081,6 +13253,7 @@ for(const id in QUESTS) QUESTS[id].exp=Math.round(QUESTS[id].exp*1.2*2);   // up
   }
 })();
 QUESTS.wh1.exp*=2;   /* whiskyleveransen ger dubbel EXP */
+QUESTS.vlesc.exp*=3;   /* eskorten är ett längre uppdrag */
 for(const id in QUESTS){ const Q=QUESTS[id]; if(Q.lvl && NPCS[Q.npc] && NPCS[Q.npc].map===5) Q.lvl=Math.max(1,Q.lvl-2); }   // uppdragen i Lövbyn kräver 2 level lägre
 const QUEST_ORDER_PRE = 0;
 const QUEST_ORDER = ['gl1','gl2','gl3','bar1','bar2','bar3','bar4','bar5','skr0','skr1','skr2','skr3','jakt1','jakt2','jakt3','jakt4','jakt5','pot1','pot2','pot3','pot4','pot5','vild1','vild2','vild3','vildsj','vildlw','vild4','bo1','bo2','bo3','fag1','fag2','fag3','saga0','saga1','saga2','saga3','gunnar0','gunnar1','gunnar2','gunnar3','sten1','sten2','drak1','drak2','drak3','band1','band2','band3','silver1','silver2','pinn1','stock1','stock2','stock3','sol1','sol2','sol3','gos1','gos2','solf1','solf2'];
@@ -13101,6 +13274,91 @@ QUEST_ORDER.splice(QUEST_ORDER.indexOf('bar5')+1, 0, 'cr1', 'cr2');
 QUEST_ORDER.push('wh1');   // Berits whiskyleverans
 QUEST_ORDER.splice(QUEST_ORDER.indexOf('vild2')+1, 0, 'vildcr');
 QUEST_ORDER.push('trj1','trj2','tro1','tro2');   // Myra i Träskhuset
+QUEST_ORDER.push('vlw1','vlesc');
+Object.assign(QUEST_SHORT, {vlw1:'Fäll 20 varulvar i Varulvslyan.', vlesc:'Följ Jägaren Ivar säkert tillbaka till lägret i Jaktmarken III.'});
+QUEST_CHAINS.push({npc:'efterlyst', name:'Varulvslyan: efterlysningen'}, {npc:'ivar', name:'Varulvslyan: Jägaren Ivar'});
+const npcVis = k => !NPCS[k].show || NPCS[k].show();
+
+/* ----- Eskort: Ivar följer spelarens spår, slåss mot fiender i vägen och måste hinna fram till portalerna ----- */
+const ESC = {hp:900, speed:200, gap:60, fight:110, cd:.8, portal:110, far:520};
+function startEscort(){
+  const n=NPCS.ivar; G.escort={x:n.x, y:n.y, face:-1, hp:ESC.hp, maxHp:ESC.hp, trail:[], atkCd:.5, invT:0, walkT:0, swingT:0};
+  log('🩹 <b>Jägaren Ivar</b> följer efter dig. Gå inte för fort – och skydda honom!','#ffcf9a'); toast('🩹 Ivar följer med dig.<br><small>Gå till lägret i Jaktmarken III.</small>');
+}
+function escortFail(why){
+  if(!G.escort) return; G.escort=null; G.escortPass=false;
+  log(`💔 ${why} Ivar tar sig tillbaka till stenen längst in i Varulvslyan III – prata med honom igen för att försöka på nytt.`,'#ff9b9b'); toast(`💔 ${why}`);
+}
+const escDmg = () => Math.max(1, Math.round(rollAtk()*.5));
+function updateEscort(dt){
+  const e=G.escort, p=G.p; if(!e || !p || G.mode!=='game') return;
+  if(p.dead){ escortFail('Du föll – Ivar klarade sig inte ensam.'); return; }
+  const L=e.trail[e.trail.length-1]; if(!L || Math.hypot(p.x-L.x,p.y-L.y)>8) e.trail.push({x:p.x,y:p.y});
+  if(e.trail.length>500) e.trail.splice(0,e.trail.length-500);
+  if(e.invT>0) e.invT-=dt; e.atkCd-=dt; if(e.swingT>0) e.swingT-=dt; e.walk=false;
+  let foe=null, fd=1e9;
+  for(const m of G.monsters){ if(m.dead || m.pend || m.spawnT>0) continue; const dx=Math.abs(m.x-e.x); if(dx<ESC.fight && Math.abs(m.y-e.y)<70 && dx<fd){ foe=m; fd=dx; } }
+  if(foe){   // stannar och slåss mot fienden i vägen
+    e.face=Math.sign(foe.x-e.x)||e.face;
+    if(e.atkCd<=0){ e.atkCd=ESC.cd; e.swingT=.25; hitMonster(foe, escDmg(), {dir:e.face, proc:true, esc:true}); }
+    if(fd<foe.d.w*.4+14 && e.invT<=0){ e.hp-=foe.d.touch; e.invT=1; G.fx.push({type:'text', x:e.x, y:e.y-100, text:'-'+foe.d.touch, color:'#ff7a6a', t:0, dur:.8, size:14});
+      if(e.hp<=0){ escortFail('Ivar föll i strid.'); return; } }
+  } else {
+    e.hp=Math.min(e.maxHp, e.hp+e.maxHp*.02*dt);
+    let move=ESC.speed*dt;
+    while(move>0 && Math.hypot(p.x-e.x,p.y-e.y)>ESC.gap){
+      const tp=e.trail.length?e.trail[0]:{x:p.x,y:p.y}, dx=tp.x-e.x, dy=tp.y-e.y, d=Math.hypot(dx,dy);
+      if(Math.abs(dx)>.5) e.face=Math.sign(dx); e.walk=true;
+      if(d<=move){ e.x=tp.x; e.y=tp.y; move-=d; if(e.trail.length) e.trail.shift(); else break; } else { e.x+=dx/d*move; e.y+=dy/d*move; move=0; }
+    }
+  }
+  if(e.walk) e.walkT+=dt;
+  if(Math.hypot(p.x-e.x,p.y-e.y)>ESC.far) throttleMsg('escfar','🩹 Ivar: ”Vänta på mig! Benet… jag kan inte springa så fort.”','#ffcf9a');
+}
+function escortMapHook(to, x, y){   // anropas av changeMap
+  const e=G.escort; if(!e) return;
+  if(!G.escortPass){ escortFail('Du lämnade Ivar bakom dig.'); return; }
+  G.escortPass=false; const st=MAPS[to].start||{x:150,y:900};
+  e.x=(typeof x==='number'?x:st.x)+40; e.y=typeof y==='number'?y:st.y; e.trail=[];   // Ivar går in först
+  if(to===3){ G.escort=null; questEvent('escort_ivar'); toast('🏕️ Ivar är tillbaka i lägret!<br><small>Prata med honom vid lägret.</small>'); log('🏕️ <b>Jägaren Ivar</b> är säkert tillbaka i lägret i Jaktmarken III – prata med honom där.','#7ee787'); }
+}
+function drawEscort(){
+  const e=G.escort; if(!e) return;
+  const bob=e.walk?Math.abs(Math.sin(e.walkT*9))*2:0;
+  drawNpc(ctx,'ivar',{x:e.x, y:e.y-bob, name:'Jägaren Ivar 🩹'}, e.face);
+  const w=56, k=Math.max(0,e.hp/e.maxHp), y=e.y-104; ctx.fillStyle='rgba(0,0,0,.6)'; rr(ctx,e.x-w/2-1,y-1,w+2,8,3); ctx.fill(); ctx.fillStyle=k>.5?'#5ee07a':k>.25?'#ffc23a':'#ff5a4a'; rr(ctx,e.x-w/2,y,w*k,6,3); ctx.fill();
+  if(e.swingT>0){ ctx.strokeStyle=`rgba(255,255,255,${e.swingT*3})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(e.x+e.face*26,e.y-44,26,e.face>0?-1.2:Math.PI-.6,e.face>0?.6:Math.PI+1.2); ctx.stroke(); }
+}
+function drawIvarHurt(n){   // Ivar ligger skadad på stenen
+  if(G.mapId!==37) return; const t=G.time;
+  ctx.font='16px system-ui'; ctx.textAlign='center'; ctx.fillText('🩹', n.x+16, n.y-70+Math.sin(t*2)*2);
+  if(Math.sin(t*.8)>.2){ const txt='Hjälp… varulvarna…'; ctx.font='bold 11px system-ui'; const tw=ctx.measureText(txt).width+14; ctx.fillStyle='rgba(255,255,255,.9)'; rr(ctx,n.x-tw/2,n.y-128,tw,20,8); ctx.fill(); ctx.fillStyle='#3a2a1a'; ctx.fillText(txt,n.x,n.y-114); }
+}
+function drawWantedBoard(c, n){   // efterlysningstavla
+  const x=n.x, y=n.y; c.save();
+  c.fillStyle='rgba(0,0,0,.3)'; ell(c,x,y,34,6);
+  c.fillStyle='#4a3420'; c.fillRect(x-30,y-80,6,80); c.fillRect(x+24,y-80,6,80);
+  c.fillStyle='#7a5632'; rr(c,x-42,y-96,84,58,4); c.fill(); c.strokeStyle='#2a1a0c'; c.lineWidth=2.5; c.stroke();
+  c.fillStyle='#5e4226'; for(let i=0;i<4;i++) c.fillRect(x-42,y-94+i*14,84,1.5);
+  c.save(); c.translate(x-14,y-70); c.rotate(-.06); c.fillStyle='#efe2c0'; c.fillRect(-18,-22,36,46); c.fillStyle='#8a1a10'; c.font='bold 8px Georgia,serif'; c.textAlign='center'; c.fillText('EFTERLYST',0,-13);
+  c.fillStyle='#3a342e'; c.beginPath(); c.ellipse(0,2,9,10,0,0,7); c.fill(); c.beginPath(); c.moveTo(-8,-5); c.lineTo(-6,-14); c.lineTo(-2,-7); c.moveTo(8,-5); c.lineTo(6,-14); c.lineTo(2,-7); c.fill(); c.fillStyle='#ffd23a'; circ(c,-3,0,1.6); circ(c,3,0,1.6);
+  c.fillStyle='#3a2a18'; c.font='bold 7px Georgia,serif'; c.fillText('VARULV',0,19); c.restore();
+  c.save(); c.translate(x+18,y-66); c.rotate(.08); c.fillStyle='#e6d6b0'; c.fillRect(-14,-18,28,34); c.fillStyle='rgba(60,40,20,.6)'; for(let i=0;i<5;i++) c.fillRect(-10,-12+i*6,20-(i%2)*6,1.6); c.restore();
+  c.fillStyle='#c0c0c0'; for(const [px,py] of [[-14,-92],[18,-84]]) circ(c,x+px,y+py,2);
+  c.restore();
+}
+/* ----- Vargportalen: 1 % när en varg dör, står i 30 s ----- */
+function spawnWolfPortal(x, y, send=true, left=WOLF_PORTAL_T){
+  G.tportal={x:Math.round(x), y:Math.round(y), map:G.mapId, until:G.time+left, to:35, toX:150, toY:900, wolf:true};
+  log('🐺 Vargen lämnade efter sig en mörk portal… Den leder till <b>Varulvslyan</b> och försvinner snart!','#c9a0ff'); toast('🐺 En mörk portal har öppnats!');
+  if(send && isHostNet()) netToGuests({t:'wportal', x:Math.round(x), y:Math.round(y), s:left});
+}
+function curPortals(){
+  const M=curMap(), t=G.tportal; let a=M.portals.filter(o=>!o.needQ || (G.ch && questState(o.needQ)==='claimed'));
+  if(t && t.map===G.mapId && t.until>G.time) a=a.concat([t]);
+  return a;
+}
+
 Object.assign(QUEST_SHORT, {trj1:'Riv dig på 7 olika taggbuskar på hoppbanan (portalen längst till höger).', trj2:'Ta dig upp till flaggan högst upp på hoppbanan.', tro1:'Fäll 80 ödlor och 1 silverödla i källaren (portalen på mellanvåningen).', tro2:'Fäll 80 krokodiler i krokodilträsket (portalen högst upp i huset) och Krokoloco i Krokodilträsket 2 (längst till höger).'});   // Ylva: hantverk mellan Flocken växer och Alfahannen
 for(let i=QUEST_CHAINS.length-1;i>=0;i--) if(!NPCS[QUEST_CHAINS[i].npc]) QUEST_CHAINS.splice(i,1);
 QUEST_CHAINS.splice(1, 0, {npc:'siri', name:'Hantverkarens lärling'});
@@ -13414,10 +13672,10 @@ function drawMerchProps(id,n){   // Bobs vagn och Solveigs solstånd
   ctx.restore();
 }
 const chainQuests = npc => QUEST_ORDER.filter(id=>QUESTS[id].npc===npc);
-const npcsOn = mapId => Object.keys(NPCS).filter(k=>NPCS[k].map===mapId);
+const npcsOn = mapId => Object.keys(NPCS).filter(k=>NPCS[k].map===mapId && npcVis(k));
 const CRAFT_GOAL = {craft_handskar:['par handskar','Gör handskar','par handskar'], craft_hjalm:['mössor','Gör en mössa','mössa'], craft_skor:['par skor','Gör skor','par skor'], craft_vapen:['vapen','Gör ett vapen','vapen'], craft_pot:['drycker eller elixir','Brygg drycker','dryck'], craft_elix:['elixir','Brygg elixir','elixir']};
-const goalName = (t,n) => t==='whisky' ? 'Hämta whiskyn hos Krögaren Knut i Lövbyn' : t==='jq_bush' ? `Riv dig på ${n} olika taggbuskar på hoppbanan` : t==='jq_top' ? 'Nå flaggan högst upp på hoppbanan' : t==='sol_eclipse' ? `Fäll ${SOL_N} solstrålar inom ${SOL_N} sekunder${G.solBest?` (bästa: ${G.solBest}/${SOL_N})`:''}` : t==='sol_nohit' ? `Fäll ${n} solstrålar i rad utan att ta skada` : t==='soul_wpn' ? `Ge ditt vapen själ (${n} ${n===1?'nivå':'nivåer'}) i väskan` : t==='jump_bark' ? `Hoppa över ${n} barkskott` : t==='roll_stock' ? `Rulla genom ${n} stockar med Kullerbyttan` : t.startsWith('abil_') ? `Döda ${n} ${MOBS[t.slice(5)].name.toLowerCase()} med förmågor (inte basattack)` : t==='roll_thorn' ? `Rulla genom Holgers törnsnår med Kullerbyttan${n>1?` ${n} gånger`:''}` : t==='use_elix' ? `Drick ${n} elixir` : t.startsWith('buy_') ? `Köp ${n} ${CONS[t.slice(4)].name} i butiken (B)` : t==='scroll_wpn' ? `Använd vapenscrolls på ditt vapen ${n} gånger` : t.startsWith('have_') ? `Samla ${n} ${CONS[t.slice(5)].name}` : t.startsWith('item_') ? `Lämna in ${n} ${CONS[t.slice(5)].name}` : t==='scroll' ? `Använd scrolls ${n} gånger` : CRAFT_GOAL[t] ? `Tillverka ${n} ${n===1?CRAFT_GOAL[t][2]:CRAFT_GOAL[t][0]} (hantverk, H)` : t.startsWith('silver_') ? `Döda ${n} ${RARE_DEFS[t.slice(7)].name}` : `Döda ${n} ${MOBS[t].name}`;
-const goalShort = t => t==='whisky' ? 'Whisky från Lövbyn' : t==='jq_bush' ? 'Olika taggbuskar' : t==='jq_top' ? 'Toppen av hoppbanan' : t==='sol_eclipse' ? 'Solförmörkelse' : t==='sol_nohit' ? 'Solstrålar utan skada' : t==='soul_wpn' ? 'Själ i vapnet' : t==='jump_bark' ? 'Hoppa över bark' : t==='roll_stock' ? 'Rulla genom stockar' : t.startsWith('abil_') ? MOBS[t.slice(5)].name+' (förmåga)' : t==='roll_thorn' ? 'Rulla genom törnet' : t==='use_elix' ? 'Drick elixir' : t.startsWith('buy_') ? 'Köp '+CONS[t.slice(4)].name : t==='scroll_wpn' ? 'Scrolla vapnet' : (t.startsWith('item_')||t.startsWith('have_')) ? CONS[t.slice(5)].name : t==='scroll' ? 'Scrolls' : CRAFT_GOAL[t] ? CRAFT_GOAL[t][1] : t.startsWith('silver_') ? RARE_DEFS[t.slice(7)].name : MOBS[t].name;
+const goalName = (t,n) => t==='escort_ivar' ? 'Följ Jägaren Ivar till lägret i Jaktmarken III' : t==='whisky' ? 'Hämta whiskyn hos Krögaren Knut i Lövbyn' : t==='jq_bush' ? `Riv dig på ${n} olika taggbuskar på hoppbanan` : t==='jq_top' ? 'Nå flaggan högst upp på hoppbanan' : t==='sol_eclipse' ? `Fäll ${SOL_N} solstrålar inom ${SOL_N} sekunder${G.solBest?` (bästa: ${G.solBest}/${SOL_N})`:''}` : t==='sol_nohit' ? `Fäll ${n} solstrålar i rad utan att ta skada` : t==='soul_wpn' ? `Ge ditt vapen själ (${n} ${n===1?'nivå':'nivåer'}) i väskan` : t==='jump_bark' ? `Hoppa över ${n} barkskott` : t==='roll_stock' ? `Rulla genom ${n} stockar med Kullerbyttan` : t.startsWith('abil_') ? `Döda ${n} ${MOBS[t.slice(5)].name.toLowerCase()} med förmågor (inte basattack)` : t==='roll_thorn' ? `Rulla genom Holgers törnsnår med Kullerbyttan${n>1?` ${n} gånger`:''}` : t==='use_elix' ? `Drick ${n} elixir` : t.startsWith('buy_') ? `Köp ${n} ${CONS[t.slice(4)].name} i butiken (B)` : t==='scroll_wpn' ? `Använd vapenscrolls på ditt vapen ${n} gånger` : t.startsWith('have_') ? `Samla ${n} ${CONS[t.slice(5)].name}` : t.startsWith('item_') ? `Lämna in ${n} ${CONS[t.slice(5)].name}` : t==='scroll' ? `Använd scrolls ${n} gånger` : CRAFT_GOAL[t] ? `Tillverka ${n} ${n===1?CRAFT_GOAL[t][2]:CRAFT_GOAL[t][0]} (hantverk, H)` : t.startsWith('silver_') ? `Döda ${n} ${RARE_DEFS[t.slice(7)].name}` : `Döda ${n} ${MOBS[t].name}`;
+const goalShort = t => t==='escort_ivar' ? 'Ivar till lägret' : t==='whisky' ? 'Whisky från Lövbyn' : t==='jq_bush' ? 'Olika taggbuskar' : t==='jq_top' ? 'Toppen av hoppbanan' : t==='sol_eclipse' ? 'Solförmörkelse' : t==='sol_nohit' ? 'Solstrålar utan skada' : t==='soul_wpn' ? 'Själ i vapnet' : t==='jump_bark' ? 'Hoppa över bark' : t==='roll_stock' ? 'Rulla genom stockar' : t.startsWith('abil_') ? MOBS[t.slice(5)].name+' (förmåga)' : t==='roll_thorn' ? 'Rulla genom törnet' : t==='use_elix' ? 'Drick elixir' : t.startsWith('buy_') ? 'Köp '+CONS[t.slice(4)].name : t==='scroll_wpn' ? 'Scrolla vapnet' : (t.startsWith('item_')||t.startsWith('have_')) ? CONS[t.slice(5)].name : t==='scroll' ? 'Scrolls' : CRAFT_GOAL[t] ? CRAFT_GOAL[t][1] : t.startsWith('silver_') ? RARE_DEFS[t.slice(7)].name : MOBS[t].name;
 function questState(id, ch=G.ch){
   const q=(ch.quests||{})[id], Q=QUESTS[id];
   if(q) return q.state;
@@ -13449,8 +13707,9 @@ function npcQuest(npcId){
 }
 const questLowLvl = id => { const Q=QUESTS[id]; return !G.ch.quests[id] && Q.lvl && G.ch.level<Q.lvl && (!Q.prev || questState(Q.prev)==='claimed') && !Q.needItem; };
 function npcMark(npcId){ if(!G.ch) return ''; const id=npcQuest(npcId); if(!id) return ''; const st=questState(id); return st==='offer'?'!':st==='complete'?'?':st==='locked'&&questLowLvl(id)?'!g':''; }
-function talkTo(npcId){ if(npcId==='knut'){ knutTalk(); return; } if(NPCS[npcId] && NPCS[npcId].bank){ openWin('bank'); return; } if(NPCS[npcId] && NPCS[npcId].merch){ G.ui.merch=npcId; G.ui.merchShow=null; openWin('merch'); return; } tutDone('talk'); G.ui.questNpc=npcId; G.ui.questId=npcQuest(npcId); openWin('quest'); }
-function npcNear(){ const p=G.p; if(!p) return null; for(const [id,n] of Object.entries(NPCS)) if(n.map===G.mapId && Math.abs(p.x-n.x)<42 && Math.abs(p.y-n.y)<6) return id; return null; }
+function talkTo(npcId){ if(npcId==='knut'){ knutTalk(); return; }
+  if(npcId==='ivar' && G.mapId===37 && G.ch.quests.vlesc && G.ch.quests.vlesc.state==='active' && !G.escort){ startEscort(); return; }   /* försök igen efter ett misslyckat försök */ if(NPCS[npcId] && NPCS[npcId].bank){ openWin('bank'); return; } if(NPCS[npcId] && NPCS[npcId].merch){ G.ui.merch=npcId; G.ui.merchShow=null; openWin('merch'); return; } tutDone('talk'); G.ui.questNpc=npcId; G.ui.questId=npcQuest(npcId); openWin('quest'); }
+function npcNear(){ const p=G.p; if(!p) return null; for(const [id,n] of Object.entries(NPCS)) if(n.map===G.mapId && npcVis(id) && Math.abs(p.x-n.x)<42 && Math.abs(p.y-n.y)<6) return id; return null; }
 const npcHere = id => NPCS[QUESTS[id].npc].map===G.mapId;
 function acceptQuest(id){
   if(questState(id)!=='offer') return;
@@ -13460,6 +13719,7 @@ function acceptQuest(id){
     for(const [b,n] of Q.startCons||[]){ addStack(b,n); log(`🎁 Du fick ${n} × <b>${CONS[b].name}</b> av ${NPCS[Q.npc].name}.`,'#c9a0ff'); }
     if(Q.startGold){ ch.gold+=Q.startGold; log(`🎁 Du fick ${Q.startGold} guld.`,'#ffd23f'); } } }
   if(Object.keys(QUESTS[id].goals).some(t=>t.startsWith('craft_'))){ G.ui.hiCraft=true; updateBagHi(); }   // highlighta Hantverk-knappen
+  if(id==='vlesc') startEscort();   /* eskorten börjar */
   questItemsSync(); updateBagHi();
   log(`📜 Nytt uppdrag: <b>${QUESTS[id].name}</b>`,'#ffe066'); markDirty(true); questLogKey=null; closeWin('quest');   // samtalet stängs när man accepterat
 }
@@ -13654,8 +13914,8 @@ function abandonQuest(id){   // som i WoW: uppdraget och dess framsteg försvinn
 function drawNpc(c0, id, n, face){
   const t=G.time;
   c0.fillStyle=art().shadowCol; ell(c0,n.x,n.y,16,4.5);
-  GFX.begin(); spriteFx(n.x,n.y,150,190,16,c=>{ c.scale(face,1); if(GFX.LOOKS[id]) GFX.npc(c,id,t+id.length); else drawChar(c,{look:NPC_LOOK[id], face:1, pose:'stand', t:0, walkT:0});
-  },{h:80,hw:18}); GFX.flush(n.x,n.y);
+  if(n.board) drawWantedBoard(c0,n); else GFX.begin(), spriteFx(n.x,n.y,150,190,16,c=>{ c.scale(face,1); if(GFX.LOOKS[id]) GFX.npc(c,id,t+id.length); else drawChar(c,{look:NPC_LOOK[id], face:1, pose:'stand', t:0, walkT:0});
+  },{h:80,hw:18}), GFX.flush(n.x,n.y);
   const c=c0;
   c.font='bold 11px system-ui'; c.textAlign='center';
   const tw=c.measureText(n.name).width+12; c.fillStyle='rgba(90,60,0,.82)'; rr(c,n.x-tw/2,n.y+5,tw,16,4); c.fill();
@@ -13665,7 +13925,8 @@ function drawNpc(c0, id, n, face){
 }
 function drawNpcs(){
   for(const [id,n] of Object.entries(NPCS)){
-    if(n.map!==G.mapId || n.x<G.view.x1-80 || n.x>G.view.x2+80) continue;
+    if(n.map!==G.mapId || !npcVis(id) || n.x<G.view.x1-80 || n.x>G.view.x2+80) continue;
+    if(id==='ivar') drawIvarHurt(n);
     const face = G.p ? (G.p.x<n.x?-1:1) : 1;
     if(n.merch) drawMerchProps(id, n);
     drawNpc(ctx, id, n, face);
@@ -13734,7 +13995,7 @@ function drawThornArrow(){   // Genom törnet: pil som pekar på snåret man ska
 function drawPortalArrow(){   // uppdrag med arrow:{map,to}: pil mot portalen dit man ska
   if(!G.ch || !G.p) return; const ch=G.ch;
   const id=QUEST_ORDER.find(id=>{ const A=QUESTS[id].arrow; return A && A.map===G.mapId && questState(id)==='active'; }); if(!id) return;
-  const A=QUESTS[id].arrow, po=(curMap().portals||[]).find(o=>o.to===A.to); if(!po) return;
+  const A=QUESTS[id].arrow, po=(curPortals()).find(o=>o.to===A.to); if(!po) return;
   const V=G.view, t=G.time, txt=A.txt+(po.x>G.p.x?' →':' ←');
   if(Math.abs(po.x-G.p.x)<60 && Math.abs(po.y-G.p.y)<80) return;
   ctx.save(); ctx.lineJoin='round'; ctx.fillStyle='#ff9a3a'; ctx.strokeStyle='#4a1a00'; ctx.lineWidth=3;
@@ -14465,6 +14726,7 @@ function netOnData(peer, msg){
       case 'pq':    return guestPq(msg);
       case 'refl':  if(G.p && !G.p.dead){ G.fx.push({type:'text',x:G.p.x,y:G.p.y-G.p.h-30,text:'Studs!',color:'#d8d0c0',t:0,dur:.7,size:12}); hurtPlayer(+msg.v||0, 1, {noKb:true}); } return;
       case 'dmg':   { if(msg.by===Net.myId && msg.k!=='root' && msg.k!=='burn') return; const m=G.monById[msg.id]; if(m && !m.dead){ addNum(m.x, m.y-m.d.h-6, msg.v, msg.k||'dmg', m); m.showHp=4; sparks(m.x, m.y-m.d.h/2, msg.k==='burn'?'#ff9a3a':'#fff3b0', msg.k==='burn'?2:4); } return; }
+      case 'wportal': spawnWolfPortal(msg.x, msg.y, false, msg.s); return;
       case 'kill':  { const m=G.monById[msg.id]; if(m && !m.dead){ m.dead=true; m.dieT=0.6; } return; }
       case 'drop':  return guestOnDrop(msg.d);
       case 'gone':  return guestOnGone(msg.id, msg.by);
@@ -14802,7 +15064,7 @@ function update(dt){
   G.time+=dt; if(G.shakeT>0) G.shakeT=Math.max(0,G.shakeT-dt);
   if(G.mode==='game' && G.p){ updatePlayer(dt); checkContact(); }
   G.mprojs=G.mprojs||[];
-  updatePotCd(); updateMonsters(dt); spawnTick(dt); updateProjs(dt); updateMProjs(dt); updateBombs(dt); updateRain(dt); updateHippie(dt); updateRide(dt); updateTrainSmoke(dt); updateDrops(dt); updateFx(dt); netTick(dt); updateCamera(dt);
+  updatePotCd(); updateMonsters(dt); updateEscort(dt); spawnTick(dt); updateProjs(dt); updateMProjs(dt); updateBombs(dt); updateRain(dt); updateHippie(dt); updateRide(dt); updateTrainSmoke(dt); updateDrops(dt); updateFx(dt); netTick(dt); updateCamera(dt);
   if(G.mode==='game'){ arenaTick(dt); pqTick(dt); hudT-=dt; if(hudT<=0){ hudT=0.1; updateHud(); updateArenaHud(); updatePqHud(); } }
 }
 let last=performance.now();
