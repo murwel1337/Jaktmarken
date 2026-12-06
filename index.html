@@ -235,6 +235,23 @@ body.touch #win-bag .detail .btn.sm{padding:4px 8px;font-size:12px}
 .tinfo b{color:#ffe08a}
 .tier{display:flex;align-items:center;gap:12px;padding:12px 10px 14px;border-radius:10px;margin-bottom:8px;background:rgba(255,255,255,.03);border:1px solid #2c3a55}
 .tier.locked{opacity:.6}
+.ttiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.ttiers .tier{margin:0;flex-wrap:wrap;align-content:flex-start;padding:8px 10px 14px;gap:8px 10px}
+.ttiers .tlabel{width:100%;display:flex;align-items:baseline;gap:8px}.ttiers .tlabel small{display:inline}
+@media (max-height:520px){
+  #win-tal{left:0;top:0;transform:none;width:100vw;max-width:100vw;height:100%;max-height:100%;border-radius:0}
+  #win-tal .whead{padding:3px 6px 3px 12px;border-radius:0} #win-tal .whead .x{height:26px}
+  #win-tal .wbody{flex:1;min-height:0;padding:4px 8px}
+  #win-tal .tabs{margin-bottom:3px} #win-tal .tabs .tab{padding:3px 9px;font-size:12px}
+  #win-tal .tinfo{font-size:11px;margin:0 0 3px}
+  .ttiers{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:4px}
+  .ttiers .tier{padding:3px 4px 10px;gap:9px 4px;justify-content:center}
+  .ttiers .tlabel{font-size:12px;flex-direction:column;gap:0;line-height:1.1}.ttiers .tlabel small{font-size:9px}
+  .ttiers .tnode{width:calc(50% - 3px);padding:2px 1px 4px;border-radius:8px}
+  .ttiers .tnode .ic{font-size:17px;line-height:20px} .ttiers .tnode .tn{font-size:9px;margin-top:0} .ttiers .tnode .rk{font-size:9px;bottom:-8px} .ttiers .tnode .act{font-size:7px;left:2px;top:0}
+  #win-tal .tdetail{font-size:11px;padding:4px 8px;margin-bottom:3px} #win-tal .tdetail .acts{margin-top:3px!important}
+  #win-tal .abils{display:none}
+}
 .tlabel{width:74px;font-weight:900;color:#ffe08a;font-size:16px;flex:none}
 .tlabel small{display:block;font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.2}
 .tnode{position:relative;width:96px;padding:8px 4px 8px;border-radius:10px;background:#162033;border:2px solid #3a4a66;text-align:center;cursor:pointer}
@@ -1506,6 +1523,92 @@ Object.assign(TREES, {
     {id:'ko_vaxthus',tier:3, max:3, icon:'🏡', name:'Växthuseffekt',   v:[20,40,60], d:v=>`Medan din solros står växer dina andra plantor ${v}% snabbare och gör ${v/2}% mer skada.`},
   ]},
 });
+/* ===== T4-talanger (2 per träd, kräver 9 poäng i trädet) ===== */
+const T4 = {
+  smash:[ {id:'s4_avv',  tier:4, max:3, icon:'🪵', name:'Avverkning',   v:[8,16,24], d:v=>`Alla dina attacker gör ${v}% mer skada mot fiender som har under 50% HP.`},
+          {id:'s4_blod', tier:4, max:3, icon:'🩸', name:'Blodtörst',    v:[2,4,6],   d:v=>`Varje fiende du dödar helar dig ${v}% av ditt max-HP.`} ],
+  bark: [ {id:'s4_ek',   tier:4, max:3, icon:'🌳', name:'Ekens styrka', v:[5,10,15], d:v=>`+${v}% max-HP.`},
+          {id:'s4_harts',tier:4, max:3, icon:'🍯', name:'Härdad kåda',  v:[10,20,30],d:v=>`Medan Kådläkning är aktiv tar du ${v}% mindre skada.`} ],
+  skog_c:[{id:'s4_vral', tier:4, max:3, icon:'🦍', name:'Urvrål',       v:[.5,1,1.5],d:v=>`Jordskalv bedövar fienderna i ${fmtSv(v)} s.`},
+          {id:'s4_djung',tier:4, max:3, icon:'🌴', name:'Djungelns lag',v:[3,6,9],   d:v=>`+${v}% attackhastighet för varje fiende nära dig (inom ${T4_NEAR} px, högst ${T4_NEARMAX} fiender).`} ],
+  hippie:[{id:'h4_tand', tier:4, max:3, icon:'🧨', name:'Snabbtändare', v:[1,2,3],   d:v=>`Bombpil får ${v} s kortare nedkylning.`},
+          {id:'h4_lyck', tier:4, max:3, icon:'🍀', name:'Lyckoträff',   v:[10,20,30],d:v=>`Dina kritiska träffar har ${v}% chans att sänka alla dina nedkylningar med 1 s.`} ],
+  hippie_b:[{id:'n4_hs', tier:4, max:3, icon:'🎯', name:'Huvudskott',   v:[10,20,30],d:v=>`Basattacker mot fiender längre bort än ${T4_FAR} px gör ${v}% mer skada.`} ],
+  hippie_c:[{id:'b4_stor',tier:4,max:3, icon:'💣', name:'Megasmäll',    v:[15,30,45],d:v=>`Bombpil (även Extra smällare) gör ${v}% mer skada.`},
+          {id:'b4_brand',tier:4,max:3, icon:'🔥', name:'Brandfarligt',  v:[25,50,75],d:v=>`Brinnande mark gör ${v}% mer skada.`} ],
+  schh: [ {id:'v4_mana', tier:4, max:3, icon:'🌊', name:'Manatidvatten',v:[15,30,45],d:v=>`+${v}% manaregenerering.`},
+          {id:'v4_sus',  tier:4, max:3, icon:'🔔', name:'Susande eko',  v:[1,2,3],   d:v=>`Ekande viskning får ${v} s kortare nedkylning.`} ],
+  visk_b:[{id:'v4_lang', tier:4, max:3, icon:'📜', name:'Seglivat skvaller', v:[15,30,45], d:v=>`Rykten gör ${v}% mer skada.`},
+          {id:'v4_skad', tier:4, max:3, icon:'😏', name:'Skadeglädje',  v:[3,6,9],   d:v=>`Varje fiende du dödar ger dig tillbaka ${v}% av din max-mana.`} ],
+  psyko:[ {id:'p4_gift', tier:4, max:3, icon:'☠️', name:'Dödligt gift', v:[15,30,45],d:v=>`Blödning och gift från dig gör ${v}% mer skada.`},
+          {id:'p4_ren',  tier:4, max:3, icon:'🧹', name:'Rensa bordet', v:[1,2,3],   d:v=>`Varje fiende du dödar sänker Shadowsteps nedkylning med ${v} s.`} ],
+  tjur: [ {id:'t4_rus',  tier:4, max:3, icon:'🐂', name:'Blodrus',      v:[5,10,15], d:v=>`Kritiska träffar ger +${v}% attackhastighet i 3 sekunder.`},
+          {id:'t4_sen',  tier:4, max:3, icon:'🦵', name:'Senskära',     v:[15,25,35],d:v=>`Kritiska träffar saktar ner fienden ${v}% i 2 sekunder.`} ],
+  kast: [ {id:'k4_sits', tier:4, max:3, icon:'🌀', name:'Snabb sits',   v:[2,4,6],   d:v=>`Knivig sits får ${v} s kortare nedkylning.`},
+          {id:'k4_dans', tier:4, max:3, icon:'💃', name:'Dödsdans',     v:[15,30,45],d:v=>`När du dödar en fiende har du ${v}% chans att två knivar flyger ut åt höger och vänster från den (120% skada).`} ],
+  gata_a:[{id:'g4_mur',  tier:4, max:3, icon:'🧱', name:'Tegelvägg',    v:[3,6,9],   d:v=>`Du tar ${v}% mindre skada av allt.`},
+          {id:'g4_hamn', tier:4, max:3, icon:'😠', name:'Hämnd',        v:[20,40,60],d:v=>`När du tar skada gör ditt nästa slag (inom 4 s) ${v}% mer skada.`} ],
+  gata_b:[{id:'g4_flod', tier:4, max:3, icon:'🌊', name:'Flödet',       v:[1,2,3],   d:v=>`Kombon nollställs först efter ${2+v} s utan träff (i stället för 2 s).`},
+          {id:'g4_gard', tier:4, max:3, icon:'🥊', name:'Gardering',    v:[10,20,30],d:v=>`Medan du slår Turboslag tar du ${v}% mindre skada.`} ],
+  gata_c:[{id:'g4_lyft', tier:4, max:3, icon:'🤼', name:'Suplex',       v:[1,2,3],   d:v=>`Bodyslam får ${v} s kortare nedkylning.`},
+          {id:'g4_balt', tier:4, max:3, icon:'🏆', name:'Mästarbältet', v:[4,8,12],  d:v=>`+${v}% max-HP.`} ],
+  lott_a:[{id:'ko4_skord',tier:4,max:3, icon:'🧺', name:'Skördefest',   v:[10,20,30],d:v=>`När du dödar en fiende har du ${v}% chans att få tillbaka en laddning av Pumpa.`},
+          {id:'ko4_kurb',tier:4, max:3, icon:'🎃', name:'Kurbits',      v:[15,30,45],d:v=>`Fullvuxna pumpor gör ${v}% mer skada när de exploderar.`} ],
+  lott_b:[{id:'ko4_snabb',tier:4,max:3, icon:'🌿', name:'Snabbväxande', v:[2,4,6],   d:v=>`Nässlor får ${v} s kortare nedkylning.`},
+          {id:'ko4_gift',tier:4, max:3, icon:'🧪', name:'Giftig jord',  v:[20,40,60],d:v=>`Gödselvattnets gift gör ${v}% mer skada.`} ],
+  lott_c:[{id:'ko4_skydd',tier:4,max:3, icon:'🕶️', name:'Solskydd',     v:[5,10,15], d:v=>`I solrosens sken tar du ${v}% mindre skada.`},
+          {id:'ko4_sol', tier:4, max:3, icon:'🌞', name:'Solkraft',     v:[3,6,9],   d:v=>`Solros får ${v} s kortare nedkylning.`} ],
+};
+const T4_NEAR = 160, T4_NEARMAX = 4, T4_FAR = 250;
+for(const k in T4) if(TREES[k]) TREES[k].talents.push(...T4[k]);
+const T4_CD = {bombpil:'h4_tand', eko:'v4_sus', knivsits:'k4_sits', bodyslam:'g4_lyft', nassla:'ko4_snabb', solros:'ko4_sol'};
+const t4CdSub = id => T4_CD[id] ? tv(T4_CD[id]) : 0;
+function t4Stats(s, ch){   // stats från T4-talanger
+  if(ch.cls==='skog' && tv('s4_ek')) s.maxHp=Math.round(s.maxHp*(1+tv('s4_ek')/100));
+  if(ch.cls==='gata' && tv('g4_balt')) s.maxHp=Math.round(s.maxHp*(1+tv('g4_balt')/100));
+  if(ch.cls==='viskare' && tv('v4_mana')) s.mpReg*=1+tv('v4_mana')/100;
+}
+function t4Aspd(){   // tillfällig attackhastighet från T4-talanger
+  const p=G.p; if(!p || !G.ch) return 0; let a=0;
+  if(G.ch.cls==='skog' && rank('s4_djung')){ if(!(p.t4nT>G.time)){ p.t4nT=G.time+.25; p.t4n=Math.min(T4_NEARMAX, G.monsters.filter(m=>!m.dead && !m.pend && Math.hypot(m.x-p.x, m.y-p.y)<T4_NEAR).length); } a+=(p.t4n||0)*tv('s4_djung')/100; }
+  if(G.ch.cls==='psykopat' && rank('t4_rus') && p.t4rusT>G.time) a+=tv('t4_rus')/100;
+  return a;
+}
+function t4Hit(m, dmg, o){   // skada från T4-talanger (dina egna träffar)
+  const p=G.p, c=G.ch.cls, crit=o.kind==='crit';
+  if(c==='skog' && rank('s4_avv') && m.hp<m.maxHp*.5) dmg*=1+tv('s4_avv')/100;
+  if(c==='hippie'){
+    if(crit && rank('h4_lyck') && Math.random()*100<tv('h4_lyck')) for(const k in p.cds) if(p.cds[k]>0) p.cds[k]=Math.max(0,p.cds[k]-1);
+    if(o.basic && rank('n4_hs') && Math.abs(m.x-p.x)>T4_FAR) dmg*=1+tv('n4_hs')/100;
+    if(o.kind==='burn' && rank('b4_brand')) dmg*=1+tv('b4_brand')/100;
+  }
+  if(c==='viskare' && o.rumor && rank('v4_lang')) dmg*=1+tv('v4_lang')/100;
+  if(c==='psykopat'){
+    if(o.kind==='bleed' && rank('p4_gift')) dmg*=1+tv('p4_gift')/100;
+    if(crit && rank('t4_rus')) p.t4rusT=G.time+3;
+    if(crit && rank('t4_sen')) slowMonster(m, tv('t4_sen')/100, 2);
+  }
+  if(c==='gata' && rank('g4_hamn') && p.t4hamT>G.time && (!o.kind || crit)){ dmg*=1+tv('g4_hamn')/100; p.t4hamT=0; G.fx.push({type:'text', x:m.x, y:m.y-m.d.h-30, text:'😠 Hämnd!', color:'#ff7a5a', t:0, dur:.8, size:13}); }
+  if(c==='lott' && o.pois && o.kind==='bleed' && rank('ko4_gift')) dmg*=1+tv('ko4_gift')/100;
+  return Math.max(1, Math.round(dmg));
+}
+function t4Kill(m){   // du dödade ett monster
+  const p=G.p, c=G.ch.cls, s=G.stats; if(!p || p.dead) return;
+  if(c==='skog' && rank('s4_blod')){ const hv=Math.min(s.maxHp*tv('s4_blod')/100, s.maxHp-G.ch.hp); if(hv>0){ G.ch.hp+=hv; p.healShow=(p.healShow||0)+hv; } }
+  if(c==='viskare' && rank('v4_skad')) G.ch.mp=Math.min(s.maxMp, G.ch.mp+s.maxMp*tv('v4_skad')/100);
+  if(c==='psykopat' && rank('p4_ren') && p.cds.shadowstep>0) p.cds.shadowstep=Math.max(0, p.cds.shadowstep-tv('p4_ren'));
+  if(c==='psykopat' && rank('k4_dans') && Math.random()*100<tv('k4_dans')){
+    for(const side of [-1,1]){ const pr={type:'kniv', x:m.x+side*10, y:m.y-(m.d.h||40)/2, vx:side*560, vy:0, g:0, speed:0, homing:0, target:null, dmg:Math.max(1,Math.round(rollAtk()*1.2)), dist:0, maxDist:KNIV_SIDE, life:1.4, hit:new Set([m])}; G.projs.push(pr); netShot(pr); }
+  }
+  if(c==='lott' && rank('ko4_skord') && p.cds.pumpa>0 && Math.random()*100<tv('ko4_skord')){ const one=(p.cdMax&&p.cdMax.pumpa)||ABIL.pumpa.cd(rank('pumpa')); p.cds.pumpa=Math.max(0, p.cds.pumpa-one); G.fx.push({type:'text', x:p.x, y:p.y-p.h-20, text:'🧺 +1 Pumpa', color:'#ffb45a', t:0, dur:.9, size:13}); }
+}
+function t4Def(o){   // mindre skada från T4-talanger (och Hämnd laddas)
+  const p=G.p, c=G.ch.cls; let k=1;
+  if(c==='skog' && rank('s4_harts') && p.regenT>0) k*=1-tv('s4_harts')/100;
+  if(c==='gata'){ k*=1-tv('g4_mur')/100; if(p.turbo) k*=1-tv('g4_gard')/100; if(rank('g4_hamn')) p.t4hamT=G.time+4; }
+  if(c==='lott' && p.inSun) k*=1-tv('ko4_skydd')/100;
+  return k;
+}
 const TAL = {};
 for(const [tk,t] of Object.entries(TREES)) for(const x of t.talents){ x.tree = tk; TAL[x.id] = x; }
 
@@ -2024,7 +2127,7 @@ MAPS[4] = {name:'Jaktmarken IV', start:SAFE_START, sign:{x:200,y:900}, wm:{x:.58
     ['bjorn','p4a',[920,1380]], ['bjorn','p4a',[1180]],
     ['bjorn','p4b',[2450]], ['bjorn','p4b',[2700]],
   ],
-  portals:[{x:70, y:900, to:3, toX:3110, toY:900}, {x:3110, y:900, to:9, toX:70, toY:900}],
+  portals:[{x:70, y:900, to:3, toX:3110, toY:900}, {x:3110, y:900, to:9, toX:70, toY:900}, {x:2940, y:480, to:34, toX:150, toY:900, cave:true, hidden:true}],   // grottöppningen högst upp till höger leder till Björngrottan (dold)
   theme:{sky:['#5f7f9e','#b8c8d0','#e8eef0'], mount:'#8a9cb0', hill:'#6a8a7a', hillTree:'#5a7a6a', trees:'#4a6a5a', sun:'rgba(255,250,235,'}};
 // Byn efter Jaktmarken IV – inga monster, två hantverkare
 MAPS[5] = {waySigns:[{x:560, y:900, dir:-1, tilt:.5, text:'Easier path', sub:'↖ Pinnskogen: upp för repet', subY:22}], name:'Lövbyn', town:true, terrain:'town', start:{x:240,y:900}, sign:{x:220,y:900}, wm:{x:.77,y:.64},
@@ -2250,6 +2353,11 @@ function genSwampDeco(){   // Träskstationen: sliten och öde
   DECO.back.push({t:'house',x:1900,y:900,s:.95,wall:'#4a4a3a',roof:'#24241e',sign:'🚂 Träskstationen'},{t:'lamp',x:1660,y:860,s:.85},{t:'crates',x:2110,y:860,s:.75},
     {t:'barrels',x:1780,y:860,s:.7},{t:'bones',x:880,y:900,s:.8},{t:'mush',x:1240,y:900,s:.8},{t:'mush',x:2290,y:900,s:.7},{t:'tree',x:2420,y:900,s:.85});
 }
+// Björngrottan (dold karta bakom grottöppningen högst upp till höger i Jaktmarken IV): mindre karta med ovanligt många björnar
+MAPS[34] = {name:'Björngrottan', terrain:'cave', hidden:true, hiddenOf:4, start:{x:150,y:900}, sign:{x:950,y:900},
+  spawns:[['bjorn','g1',[480,640,800,960,1120,1280,1440,1600,1760]], ['bjorn','L1',[200,380,560,740]], ['bjorn','R1',[1160,1340,1520,1700]],
+    ['bjorn','mid',[640,830,1020,1210]], ['bjorn','L3',[180,360,540]], ['bjorn','R3',[1280,1460,1640]]],
+  portals:[{x:80, y:900, to:4, toX:2930, toY:480, cave:true}]};
 // Hidden Bandit lair (dold karta bakom den trasiga källardörren i Bandittornet): två breda plan och ovanligt många banditer
 MAPS[20] = {name:'Hidden Bandit lair', terrain:'lair', hidden:true, hiddenOf:7, start:{x:130,y:900}, sign:{x:520,y:900},
   spawns:[['bandit','g1',[440,580,720,860,1000,1140,1280,1420,1560,1700,1840]], ['bandit','top',[460,600,740,880,1020,1160,1300,1440,1580]], ['bandit','sL',[240]], ['bandit','sR',[1760]]],
@@ -2482,8 +2590,8 @@ function genArenaDeco(){
 }
 function genDeco(){
   DECO.back=[]; DECO.front=[]; DECO.pebbles={}; DECO.bottoms={};
-  ({town:genTownDeco, park:genParkDeco, wide:genWideDeco, tower:genTowerDeco, stone:genStoneDeco, cliff:genCliffDeco, plaza:genPlazaDeco, arena:genArenaDeco, lair:genLairDeco, station:genStationDeco, swamp:genSwampDeco, swhouse:genSwHouseDeco, jq:genJqDeco, sewer:genSewerDeco, croc:genCrocDeco, croc2:genCroc2Deco, train:()=>{}}[TERRAIN] || genHuntDeco)();
-  if(!['train','jq','sewer'].includes(TERRAIN)) addFerns();
+  ({town:genTownDeco, park:genParkDeco, wide:genWideDeco, tower:genTowerDeco, stone:genStoneDeco, cliff:genCliffDeco, plaza:genPlazaDeco, arena:genArenaDeco, lair:genLairDeco, cave:genCaveDeco, station:genStationDeco, swamp:genSwampDeco, swhouse:genSwHouseDeco, jq:genJqDeco, sewer:genSewerDeco, croc:genCrocDeco, croc2:genCroc2Deco, train:()=>{}}[TERRAIN] || genHuntDeco)();
+  if(!['train','jq','sewer','cave'].includes(TERRAIN)) addFerns();
 }
 const MOSS = (()=>{ const R=seeded(99), a=[]; for(let i=0;i<34;i++) a.push({r:4+R()*16, a:R()*Math.PI*2, l:.8+R()*2.2, c:['#5d8a33','#7fa93f','#a1bd52','#4a6e2a','#8a7a44'][Math.floor(R()*5)], w:1.2+R()*1.6}); const ch=[]; for(let i=0;i<9;i++) ch.push([R()*6.28,R()*6.28,['#6f9a3a','#9bb64e','#8a7a44'][i%3]]); return {arcs:a, chords:ch}; })();
 
@@ -2716,6 +2824,7 @@ function calcStats(ch){
   s.hpReg = s.str*0.05*(MELEE_CLS.includes(ch.cls)?2:1) + (s.eqHpreg||0) + acctB('lott');   // Str: 0,05 HP-reg per poäng (dubbelt för närstridsklasser)
   if(G.p && G.ch===ch && G.p.regenT>0) s.hpReg *= 1 + tv('s_kada')/100;   // Kådläkning: +300%
   s.mpReg = C.noMana ? 0 : s.int*0.1;
+  t4Stats(s, ch);   /* T4-talanger */
   const w2 = ch.eq.vapen2;
   s.dual = ch.cls==='psykopat' && !!ch.eq.vapen && ch.eq.vapen.wtype==='kniv' && !!w2 && w2.wtype==='kniv';   // två knivar
   s.aspd = 1 + C.aspd + acctB('hippie')/100 + tv('h_snabb')/100 + tv('p_snabb')/100 + (s.dual ? DUAL_ASPD : 0) + (G.p && G.ch===ch && G.p.ssT>0 ? tv('t_ssaspd')/100 : 0) + (G.p && G.ch===ch && G.p.buffT>0 ? 1 : 0) + (s.eqAspd||0)/100 - (rank('g_tung')?0.05:0);   // Flower power: +100% (Agi ger inte längre attackhastighet)
@@ -2745,7 +2854,7 @@ function recalc(){
 const RAGE_CAP = 0.6;   // Bärsärk ger max +60 % attackhastighet
 const rageAspd = () => { const v=tv('s_raseri'); if(!v || !G.ch || !G.stats) return 0; return Math.min(RAGE_CAP, v*clamp(100-G.ch.hp/G.stats.maxHp*100,0,100)/100); };
 const trAspd = () => { const v=G.tr&&G.tr.vt; return (v && v.t>0 && trk()==='vargtand' ? v.n*0.06 : 0) + (G.tr && G.tr.haste>0 ? .5 : 0); };   // Vargtand på snöre · Magisk pinne
-const atkInterval = () => BASE_ATK_T / ((G.stats.aspd + rageAspd() + trAspd() + lottAspd())*(1-tv('n_slow')/200));   // Tålamod: 5/10/15 % långsammare attacker
+const atkInterval = () => BASE_ATK_T / ((G.stats.aspd + rageAspd() + trAspd() + lottAspd() + t4Aspd())*(1-tv('n_slow')/200));   // Tålamod: 5/10/15 % långsammare attacker
 // Vapnets slag + attack från huvudstat. Decimaler (t.ex. 1,2 per Str) avrundas slumpvis så snittet blir rätt.
 const rollOff = () => { const v=(rand(G.stats.oMin,G.stats.oMax)+G.stats.statAtk)*OFF_MULT; const f=Math.floor(v); return Math.max(1, f + (Math.random()<v-f?1:0)); };   // andra handens hugg
 const rollAtk = () => { let v=randInt(G.stats.wMin,G.stats.wMax)+G.stats.statAtk; if(rank('s_vrede') && G.ch.hp<G.stats.maxHp*.3) v*=1+tv('s_vrede')/100; if(rank('n_slow')) v*=1+tv('n_slow')/100; const f=Math.floor(v); return f + (Math.random()<v-f?1:0); };
@@ -3463,7 +3572,7 @@ function hurtPlayer(dmg, dir, o={}){
   if(T.invT>0 && !o.noDodge) return false;   // Kattens bjällra: osynlig
   if(!o.noDodge && trk()==='bjallra' && G.time>=(T.bjCd||0) && Math.random()<.2){ T.invT=2; T.bjCd=G.time+15; trDeaggro();
     G.fx.push({type:'text',x:p.x,y:p.y-p.h-16,text:'🔔 Puff! Borta.',color:'#e8d8ff',t:0,dur:1,size:14}); for(let i=0;i<14;i++) particle(p.x+rand(-14,14),p.y-rand(5,60),pick(['#e8d8ff','#fff','#c8b0ff']),rand(-50,50),rand(-60,0),.6,3,0); return false; }
-  let real = o.raw ? dmg : dmg*(o.melee?100/(100+(s.armorEff??s.armor)):1)*(1-elixV('def')/100)*(1-tv('s_bark')/100)*(o.melee?1-tv('g_kake')/100:1)*(1-cbtV('def')/100)*(T.drT>0?.7:1)*(T.big>0?.6:1)*(trk()==='rotfaste'&&T.still>=.5?.8:1)*(p.nearPlant?1-tv('ko_hard')/100:1);   // Järnkäke · Barkhudsbrygd · Hundvisslan   /* armor minskar BARA beröringsskada (o.melee), inte monstrens förmågor, projektiler, gift eller taggbuskar */
+  let real = o.raw ? dmg : dmg*(o.melee?100/(100+(s.armorEff??s.armor)):1)*(1-elixV('def')/100)*(1-tv('s_bark')/100)*t4Def(o)*(o.melee?1-tv('g_kake')/100:1)*(1-cbtV('def')/100)*(T.drT>0?.7:1)*(T.big>0?.6:1)*(trk()==='rotfaste'&&T.still>=.5?.8:1)*(p.nearPlant?1-tv('ko_hard')/100:1);   // Järnkäke · Barkhudsbrygd · Hundvisslan   /* armor minskar BARA beröringsskada (o.melee), inte monstrens förmågor, projektiler, gift eller taggbuskar */
   if(T.sh && T.sh.v>0 && T.sh.t>0){ const ab=Math.min(T.sh.v, real); T.sh.v-=ab; real-=ab; addNum(p.x+14, p.y-p.h-14, ab, 'dmg'); if(T.sh.v<=0.01){ T.sh=null; G.fx.push({type:'text',x:p.x,y:p.y-p.h-30,text:'Skölden brast!',color:'#cfe0ff',t:0,dur:.9,size:13}); } if(real<=0.001){ if(!o.noKb) p.inv=Math.max(p.inv,HURT_INV*.5); return true; } }   // sköld tar skadan först
   G.ch.hp -= real; SFX.hurt(); if(real>0){ solNoHitReset(); whiskyHit(); }
   if(o.melee && o.src && o.src.d && o.src.d.pois && real>0 && Math.random()<KROK_POIS.chance) poisonPlayer(KROK_POIS.dps, KROK_POIS.t, '🐊 Krokodilgift!');   /* krokodilens bett */
@@ -3596,6 +3705,7 @@ function jqTick(p){
   if(questState('trj2')==='active') questEvent('jq_top');
 }
 function trKill(m){   // du dödade ett monster
+  if(G.ch && G.p) t4Kill(m);   /* T4-talanger */
   if(G.ch && G.ch.cls==='lott') lottKill(m);
   if(G.ch && G.ch.cls==='skog' && G.p && rank('dj_efter') && G.p.cds.s_skalv>0) G.p.cds.s_skalv=Math.max(0,G.p.cds.s_skalv-tv('dj_efter'));   /* Efterskalv */
   if(G.ch && G.ch.cls==='hippie' && G.p){
@@ -3949,7 +4059,7 @@ function waterTick(pr){   // vattenstrålen vattnar dina plantor på vägen (en 
 function pumpFoes(q, R){ const out=[]; for(const m of G.monsters){ if(m.dead||m.pend||m.spawnT>0) continue; if(Math.hypot(m.x-q.x, aimY(m,q.y-20)-(q.y-20)) < R+m.d.w/3) out.push(m); } return out; }
 function pumpTouch(q){ for(const m of G.monsters){ if(m.dead||m.pend||m.spawnT>0) continue; if(Math.abs(m.x-q.x)<20+m.d.w/2 && m.y>q.y-46 && m.y<q.y+36) return true; } return false; }
 function pumpBoom(q, harvest){   // pumpan exploderar (eller skördas i förtid)
-  const R=pumpR(), mult=PUMP_MULT[q.st-1]*(1+tv('ko_jatte')/100)*plantEff(q);
+  const R=pumpR(), mult=PUMP_MULT[q.st-1]*(1+tv('ko_jatte')/100)*plantEff(q)*(q.st>=3?1+tv('ko4_kurb')/100:1);   /* Kurbits */
   for(const m of pumpFoes(q,R)){ hitMonster(m, Math.max(1,Math.round(rollAtk()*mult)), {dir:Math.sign(m.x-q.x)||1, proc:true}); if(!m.dead && !m.pend) stunMonster(m, PUMP_STUN[q.st-1]); }   /* bedövar 0,5–1 s efter steg */
   G.fx.push({type:'quake', x:q.x, y:q.y, t:0, dur:.45, r:R, c:'#ff9a3a'}); netFx('pump', q.x, q.y, R);
   pumpBits(q.x, q.y, q.st);
@@ -4172,7 +4282,7 @@ const ABIL_USE = {
     const p=G.p, s=G.stats, R=210*(1+tv('dj_vid')/100), v=SKALV_HP, dk=1+tv('dj_skalv')/100;   // Vidsträckt skalv · Vrålande skalv
     for(const m of G.monsters){
       if(m.dead||m.spawnT>0||m.pend) continue;
-      if(Math.hypot(m.x-p.x,aimY(m,p.y-30)-(p.y-30))<R+m.d.w/3) hitMonster(m, Math.max(1,Math.round((rollAtk()*0.3 + s.maxHp*v/100)*dk)), {dir:Math.sign(m.x-p.x)||1});
+      if(Math.hypot(m.x-p.x,aimY(m,p.y-30)-(p.y-30))<R+m.d.w/3) hitMonster(m, Math.max(1,Math.round((rollAtk()*0.3 + s.maxHp*v/100)*dk)), {dir:Math.sign(m.x-p.x)||1}); if(rank('s4_vral') && !m.dead && !m.pend) stunMonster(m, tv('s4_vral'));   /* Urvrål */
     }
     G.fx.push({type:'quake', x:p.x, y:p.y, t:0, dur:.55, r:R, c:'#ff9a3a'}); netFx('quake2', p.x, p.y, R);
     G.shakeT=0.4; G.shakeMag=7;   // kartan skakar för spelaren
@@ -4214,7 +4324,7 @@ function useAbility(id){
   if(c.mp && G.ch.mp<c.mp){ throttleMsg('mana2','Inte tillräckligt med mana!','#9cc6ff'); return false; }
   if(c.hp && G.ch.hp<=c.hp+1){ throttleMsg('hp2','Inte tillräckligt med HP!','#ff9b9b'); return false; }
   if(a.can && !a.can()) return false;
-  const cd=a.fixedCd ? a.cd(r) : a.cd(r)*(1-G.stats.cdr/100)*(1-cbtV('cdr')/100);   // Tidsbrygd
+  const cd=a.fixedCd ? a.cd(r) : Math.max(1,a.cd(r)-t4CdSub(id))*(1-G.stats.cdr/100)*(1-cbtV('cdr')/100);   // Tidsbrygd
   G.ch.mp-=c.mp; G.ch.hp-=c.hp; p.cds[id]=(abilMaxChg(id)>1?(p.cds[id]||0):0)+cd; p.cdMax=p.cdMax||{}; p.cdMax[id]=cd;
   if(G.ui.newSp && G.ui.newSp.id===id){ G.ui.newSp=null; buildHotbar(); renderTouchSkills(); }
   ABIL_USE[id](r); SFX.skill(id);
@@ -4393,7 +4503,7 @@ function hitMonster(m, dmg, o={}){
   if(!o.kind && !o.by && G.stats && Math.random()<(G.stats.crit+(o.critAdd||0)+(HIT_BASIC&&HIT_AIR?10:0))/100){ dmg=Math.max(2,Math.round(dmg*(CRIT_MULT+(G.stats.cdmg||0)/100))); o={...o, kind:'crit'}; }
   if(!o.by && G.ch && G.p && dmg>0 && (!o.kind || o.kind==='crit')) dmg=trHit(m, dmg, o);   // stridsdryck och trinkets
   if(!o.by && G.ch && G.ch.cls==='gata' && G.p && dmg>0 && (!o.kind || o.kind==='crit')){   // Gatuslagskämpe: Kombo, Slutslag och Knockout
-    const p=G.p; if(G.time-(p.comboT||0)>2) p.combo=0; p.comboT=G.time;
+    const p=G.p; if(G.time-(p.comboT||0)>2+tv('g4_flod')) p.combo=0;   /* Flödet */ p.comboT=G.time;
     if(tv('g_kombo')) dmg=Math.round(dmg*(1+Math.min(p.combo*2, tv('g_kombo'))/100));
     if(tv('g_slut') && p.combo>=SLUT_N){ dmg=Math.round(dmg*tv('g_slut')/100); p.combo=0; o={...o, noKb:false};
       G.fx.push({type:'text', x:m.x, y:m.y-m.d.h-30, text:'💥 Slutslag!', color:'#ff9a3a', t:0, dur:1, size:16}); G.shakeT=0.2; G.shakeMag=3; }
@@ -4408,6 +4518,7 @@ function hitMonster(m, dmg, o={}){
   if(o.basic && !o.by && G.p && G.p.cds.turbo>0 && tv('g_rytm')) G.p.cds.turbo=Math.max(0,G.p.cds.turbo-tv('g_rytm'));   // Rytm
   if(o.basic && !o.by && G.p && G.p.cds.backstab>0 && tv('t_cdr')) G.p.cds.backstab=Math.max(0,G.p.cds.backstab-tv('t_cdr'));   // Hugg på hugg (även som gäst)
   if(!o.by && G.ch && G.ch.cls==='lott' && dmg>0 && rank('ko_kvav') && inMyNettle(m)) dmg=Math.max(1,Math.round(dmg*(1+tv('ko_kvav')/100)));   // Kvävande ogräs
+  if(!o.by && G.ch && G.p && dmg>0) dmg=t4Hit(m, dmg, o);   /* T4-talanger */
   const by = o.by || Net.myId;
   if(isGuestNet()){
     // Gäst: visa direkt, låt värden avgöra (värden äger monstren)
@@ -5244,7 +5355,7 @@ function bounceArrow(from, count, dmg, hitSet){
 const EXTRA_BOMB_DELAY = .22;   // Extra smällare: sekunder efter basattacken
 function fireBomb(t, range, extra){   // Bombpil (även från Extra smällare)
   const p=G.p; bombFlash(p, extra);
-  const pr={type:'bomb', x:p.x+p.face*18, y:p.y-(extra?40:33), vx:p.face*820, vy:extra?-30:0, speed:820, homing:1, target:t, dmg:Math.round(rollAtk()*BOMB_MULT), r:BOMB_R*(1+tv('h_radie')/100), dist:0, maxDist:t?99999:range, life:1.6, hit:new Set()};
+  const pr={type:'bomb', x:p.x+p.face*18, y:p.y-(extra?40:33), vx:p.face*820, vy:extra?-30:0, speed:820, homing:1, target:t, dmg:Math.round(rollAtk()*BOMB_MULT*(1+tv('b4_stor')/100)), r:BOMB_R*(1+tv('h_radie')/100), dist:0, maxDist:t?99999:range, life:1.6, hit:new Set()};
   G.projs.push(pr); netShot(pr);
   if(extra){ SFX.skill&&SFX.skill('bombpil'); G.fx.push({type:'text', x:p.x, y:p.y-p.h-46, text:'🎆 Extra smällare!', color:'#ffb45a', t:0, dur:.8, size:12}); }
 }
@@ -5667,6 +5778,7 @@ ART[26] = {...ART[10], sky:['#16121c','#4a2a3a','#d0a050'], mote:'255,215,120', 
 ART[27] = {...ART[25], rayA:.06};   // Träskhuset
 ART[28] = {...ART[25], sky:['#33403a','#6a7a6a','#aab6a2'], haze:'#8a968a'};   // Hoppbanan
 ART[29] = {...ART[20], soil:['#3a4438','#232a22','#101410'], grass:['#2a3a24','#3a4a2e','#4a5a36','#7a8a5a'], mote:'170,230,140', moteN:16, moteA:.4, gradeTop:'rgba(10,30,15,.45)', gradeBot:'rgba(0,0,0,.5)'};   // Ödlekällaren
+ART[34] = {...ART[20], soil:['#3e3c38','#26241f','#121110'], grass:['#3a3a34','#4a4a42','#5e5c50','#8a887a'], mote:'150,200,255', moteN:18, moteA:.45, gradeTop:'rgba(10,12,25,.5)', gradeBot:'rgba(0,0,0,.55)'};   // Björngrottan
 ART[30] = {...ART[25], sky:['#26302a','#4a5a48','#86947e'], fog:'120,150,110'};   // Krokodilträsket
 ART[31] = {...ART[30], sky:['#1c2620','#3a4a3a','#6e7e66'], fog:'110,145,100', mote:'170,255,120', moteN:22, moteA:.45};   // Krokodilträsket 2: mörkare och giftigare
 ART[32] = {...ART[17], sky:['#ff9a4a','#ffd28a','#fff4d0'], sunPos:[0.5,0.12], sun:'255,236,170', light:'255,230,160', rayA:.22};   // Solrosbacken: gyllene eftermiddag
@@ -5969,6 +6081,56 @@ function buildTerrain(A,ts){
 function addFerns(){ const R=seeded(2468); for(const p of PLATS){ if(p.wood) continue; const w=p.x2-p.x1; for(let i=0;i<w/260;i++){ const x=p.x1+30+R()*(w-60); DECO.back.push({t:'fern',x,y:yAt(p,x),s:.7+R()*.5}); } } }
 genDeco();
 // Byter terräng (jaktmark ↔ by) när man går till en karta med annan terräng
+/* ---------- Björngrottan: dold grotta högst upp till höger i Jaktmarken IV ---------- */
+const CAVE_PLATS = [
+  {id:'g1',  x1:0,    x2:1900, y:900, solid:true, floor:1},
+  {id:'L1',  x1:120,  x2:820,  y:770, floor:2},
+  {id:'R1',  x1:1080, x2:1780, y:770, floor:2},
+  {id:'mid', x1:560,  x2:1340, y:640, floor:3},
+  {id:'L3',  x1:100,  x2:700,  y:510, floor:4},
+  {id:'R3',  x1:1200, x2:1800, y:510, floor:4},
+];
+let CAVE_ROCKS=[], CAVE_STAL=[], CAVE_CRYS=[];
+function genCaveDeco(){
+  TORCHES=[]; const R=seeded(3434); CAVE_ROCKS=[]; CAVE_STAL=[]; CAVE_CRYS=[];
+  for(let i=0;i<70;i++) CAVE_ROCKS.push({x:R()*1900, y:330+R()*560, r:30+R()*70, s:R()});
+  for(let x=20;x<1900;x+=38+R()*40) CAVE_STAL.push({x, L:30+R()*90, w:10+R()*16});
+  for(const [x,y] of [[260,770],[900,640],[1560,770],[420,510],[1480,510],[1840,900],[60,900],[1200,900]]) CAVE_CRYS.push({x, y, n:3+(R()*3|0), ph:R()*6, col:R()<.5?'#7ad8ff':'#b48cff'});
+  DECO.back.push({t:'bones',x:520,y:900,s:.9},{t:'bones',x:1380,y:900,s:.8},{t:'mush',x:760,y:900,s:.8},{t:'mush',x:1640,y:770,s:.7},{t:'bones',x:300,y:510,s:.7},{t:'mush',x:1000,y:640,s:.6});
+}
+function drawCaveWall(){
+  const V=G.view, t=G.time, y0=V.y1-4, y1=906;
+  ctx.save();
+  const g=ctx.createLinearGradient(0,y0,0,y1); g.addColorStop(0,'#0a0b0e'); g.addColorStop(.5,'#1c1d22'); g.addColorStop(1,'#26231e'); ctx.fillStyle=g; ctx.fillRect(V.x1-4,y0,V.x2-V.x1+8,y1-y0);
+  for(const r of CAVE_ROCKS){ if(r.x<V.x1-r.r||r.x>V.x2+r.r) continue; const gg=ctx.createRadialGradient(r.x-r.r*.3,r.y-r.r*.3,r.r*.1,r.x,r.y,r.r); gg.addColorStop(0,`rgba(${70+r.s*30|0},${66+r.s*26|0},${62+r.s*20|0},.55)`); gg.addColorStop(1,'rgba(20,20,24,0)'); ctx.fillStyle=gg; ctx.beginPath(); ctx.ellipse(r.x,r.y,r.r,r.r*.75,r.s,0,7); ctx.fill(); }
+  // taket med droppstenar
+  const top=Math.min(y0,330); ctx.fillStyle='#0c0c10'; ctx.fillRect(V.x1-4,top,V.x2-V.x1+8,380-top);
+  for(const s of CAVE_STAL){ if(s.x<V.x1-30||s.x>V.x2+30) continue; const gg=ctx.createLinearGradient(s.x-s.w/2,0,s.x+s.w/2,0); gg.addColorStop(0,'#2a2a30'); gg.addColorStop(.5,'#4a4a52'); gg.addColorStop(1,'#1a1a1e'); ctx.fillStyle=gg;
+    ctx.beginPath(); ctx.moveTo(s.x-s.w/2,378); ctx.quadraticCurveTo(s.x-s.w*.2,378+s.L*.6,s.x,378+s.L); ctx.quadraticCurveTo(s.x+s.w*.2,378+s.L*.6,s.x+s.w/2,378); ctx.fill();
+    const dp=(t*.35+s.x*.01)%1; if(s.L>80){ ctx.fillStyle=`rgba(150,200,255,${.6*(1-dp)})`; circ(ctx,s.x,378+s.L+dp*120,2); } }
+  // lysande kristaller
+  ctx.globalCompositeOperation='lighter';
+  for(const c of CAVE_CRYS){ if(c.x<V.x1-60||c.x>V.x2+60) continue; const a=.55+.25*Math.sin(t*1.6+c.ph);
+    const gl=ctx.createRadialGradient(c.x,c.y-14,2,c.x,c.y-14,70); gl.addColorStop(0,c.col+'66'); gl.addColorStop(1,c.col+'00'); ctx.globalAlpha=a; ctx.fillStyle=gl; ctx.fillRect(c.x-70,c.y-84,140,140); ctx.globalAlpha=1; }
+  ctx.globalCompositeOperation='source-over';
+  for(const c of CAVE_CRYS){ if(c.x<V.x1-60||c.x>V.x2+60) continue;
+    for(let i=0;i<c.n;i++){ const ox=(i-(c.n-1)/2)*9, h=18+((i*37+c.x)%20), an=(i-(c.n-1)/2)*.25;
+      ctx.save(); ctx.translate(c.x+ox,c.y); ctx.rotate(an); ctx.fillStyle=c.col; ctx.beginPath(); ctx.moveTo(-5,0); ctx.lineTo(-4,-h*.8); ctx.lineTo(0,-h); ctx.lineTo(4,-h*.8); ctx.lineTo(5,0); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(-3,-2); ctx.lineTo(-2,-h*.75); ctx.lineTo(0,-h*.9); ctx.lineTo(-.5,-2); ctx.fill(); ctx.restore(); } }
+  ctx.restore();
+}
+function drawCaveMouth(o){   // grottöppningen i Jaktmarken IV (och utgången i grottan)
+  const x=o.x, y=o.y, t=G.time;
+  ctx.save();
+  ctx.fillStyle='#4a4640'; ctx.beginPath(); ctx.moveTo(x-62,y+2); ctx.quadraticCurveTo(x-70,y-70,x-30,y-108); ctx.quadraticCurveTo(x,y-124,x+34,y-106); ctx.quadraticCurveTo(x+72,y-70,x+62,y+2); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#22201c'; ctx.lineWidth=3; ctx.stroke();
+  for(const [dx,dy,r] of [[-52,-30,14],[-44,-74,12],[-16,-104,11],[20,-104,12],[46,-72,13],[54,-26,14]]){ ctx.fillStyle='#5e5a52'; ctx.beginPath(); ctx.ellipse(x+dx,y+dy,r,r*.8,dx*.02,0,7); ctx.fill(); ctx.strokeStyle='#2a2824'; ctx.lineWidth=2; ctx.stroke(); ctx.fillStyle='rgba(255,255,255,.12)'; ctx.beginPath(); ctx.ellipse(x+dx-r*.3,y+dy-r*.3,r*.4,r*.25,0,0,7); ctx.fill(); }
+  const g=ctx.createRadialGradient(x,y-30,4,x,y-36,60); g.addColorStop(0,'#000'); g.addColorStop(.8,'#0a0a0c'); g.addColorStop(1,'#1e1c1a');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(x-40,y+2); ctx.quadraticCurveTo(x-46,y-60,x-14,y-84); ctx.quadraticCurveTo(x,y-90,x+16,y-84); ctx.quadraticCurveTo(x+46,y-60,x+40,y+2); ctx.closePath(); ctx.fill();
+  const b=Math.sin(t*.7); if(b>-.6){ ctx.fillStyle='#ffcf5a'; ctx.globalAlpha=.75; circ(ctx,x-8,y-48,2.2); circ(ctx,x+6,y-48,2.2); ctx.globalAlpha=1; }   // något tittar ut ur mörkret…
+  ctx.fillStyle='#3a5a2a'; for(let i=0;i<7;i++){ const gx=x-58+i*19; ctx.beginPath(); ctx.moveTo(gx,y+2); ctx.lineTo(gx+3,y-10-(i%3)*4); ctx.lineTo(gx+6,y+2); ctx.fill(); }
+  ctx.restore();
+}
 /* ---------- Hidden Bandit lair: banditernas gömda källare (dold karta) ---------- */
 const LAIR_PLATS = [
   {id:'g1',  x1:0,    x2:2000, y:900, solid:true, floor:1},
@@ -6110,6 +6272,7 @@ const TERRAINS = {
   swhouse:{w:2600, gy:900, plats:SWHOUSE_PLATS, ropes:SWHOUSE_ROPES, walls:[]},
   jq:{w:1460, gy:JQ_GY, plats:JQ_PLATS, ropes:[], walls:[]},
   sewer:{w:2400, gy:900, plats:SEWER_PLATS, ropes:SEWER_ROPES, walls:[]},
+  cave:{w:1900, gy:900, plats:CAVE_PLATS, ropes:[], walls:[]},
   croc:{w:3000, gy:900, plats:CROC_PLATS, ropes:CROC_ROPES, walls:[]},
   croc2:{w:3200, gy:900, plats:CROC2_PLATS, ropes:CROC2_ROPES, walls:[]},
   train:{w:1500, gy:900, plats:RIDE_PLATS, ropes:[], walls:[]},
@@ -6557,7 +6720,7 @@ function drawAtmos(){
   }
   ctx.globalAlpha=1;
   // förgrund
-  for(const L of BG.fg) if(!((TERRAIN==='tower'||TERRAIN==='lair'||TERRAIN==='sewer') && L===BG.fg[0])) drawBgLayer(L,.94);   // inga hängande löv mitt i tornet
+  for(const L of BG.fg) if(!((TERRAIN==='tower'||TERRAIN==='lair'||TERRAIN==='sewer'||TERRAIN==='cave') && L===BG.fg[0])) drawBgLayer(L,.94);   // inga hängande löv mitt i tornet
   ctx.setTransform(DPR,0,0,DPR,0,0);
   // färgton och vinjett
   if(!PERF.low && !IS_FF){
@@ -6722,6 +6885,7 @@ function drawPortals(){
   for(const o of curMap().portals){
     if(o.x<G.view.x1-260||o.x>G.view.x2+260) continue;
     if(o.door){ drawDoor(o); continue; }
+    if(o.cave){ drawCaveMouth(o); continue; }
     if(o.boat){ drawBoat(o); continue; }
     const cx=o.x, cy=o.y-50;
     if(o.frame==='door') drawPortalDoorway(o);   // inne i Träskhuset: dörröppning i stället för stenar
@@ -10263,7 +10427,7 @@ function render(){
   const cx=Math.round((G.cam.x+shx)*s)/s, cy=Math.round((G.cam.y+shy)*s)/s;
   ctx.setTransform(s,0,0,s,-cx*s,-cy*s);
   G.view={x1:cx,y1:cy,x2:cx+VW/Z,y2:cy+VH/Z};
-  if(TERRAIN==='lair') drawLairWall(); else if(TERRAIN==='sewer') drawSewerWall();
+  if(TERRAIN==='lair') drawLairWall(); else if(TERRAIN==='sewer') drawSewerWall(); else if(TERRAIN==='cave') drawCaveWall();
   drawSwampBack(); drawSwHouse(); if(TERRAIN!=='train') drawDecoBack(); drawTorches(); drawSign(); drawReadSigns(); drawWaySigns(); drawTerrain(); drawJqMarks(); drawRimLight(); drawCamp(); drawRopes(); drawPortals(); drawHazards(); drawFires(); drawDecoFront(); drawShelter(false); drawNpcs();
   drawPq(); drawPlants();
   for(const d of G.drops) drawDrop(d);
@@ -11938,6 +12102,7 @@ function renderTal(){
   const acc=!!tree.account, tl=acc?G.acct.talents:ch.talents, av=charAvail(), spent=treeSpent(tl,tk);
   h+=`<div class="tinfo"><span>${acc?'Kontopoäng':'Talangpoäng'} kvar: <b>${av}</b></span><span>Spenderat i ${tree.name}: <b>${spent}</b></span></div>`;
   if(!acc && ch.level<TALENT_LVL) h+=`<div class="pstat" style="color:#ffe08a">🔒 Talangträden låses upp i level ${TALENT_LVL}. Från level ${TALENT_LVL} får du 1 talangpoäng per level. (Kontobonusen hittar du under fliken 🌍 Kontobonus.)</div>`;
+  h+=`<div class="ttiers">`;
   for(const tier of [...new Set(tree.talents.map(x=>x.tier))].sort()){
     const need=tierReq(tier), locked = spent<need;
     h+=`<div class="tier ${locked?'locked':''}"><div class="tlabel">T${tier}${tier>1?`<small>${locked?`kräver ${need} poäng i trädet (${spent}/${need})`:'upplåst'}</small>`:''}</div>`;
@@ -11947,6 +12112,7 @@ function renderTal(){
     }
     h+=`</div>`;
   }
+  h+=`</div>`;
   const sel=TAL[G.ui.talSel];
   if(sel && sel.tree===tk){
     const r=tl[sel.id]||0;
