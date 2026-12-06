@@ -2390,6 +2390,10 @@ const VL3_PLATS = [
   {id:'step', x1:2800, x2:3080, y:770, floor:2, safe:true},
   {id:'rock', x1:3050, x2:3330, y:640, floor:3, safe:true},   // den stora stenen där Ivar gömmer sig
 ];
+/* rep så att man når alla plattformar i Varulvslyan */
+const VL1_ROPES = [{x:300, top:760, bottom:900}, {x:2300, top:760, bottom:900}, {x:1300, top:640, bottom:900}, {x:1080, top:520, bottom:640}, {x:1900, top:520, bottom:760}];
+const VL2_ROPES = [{x:500, top:770, bottom:900}, {x:1650, top:770, bottom:900}, {x:2500, top:770, bottom:900}, {x:3800, top:770, bottom:900}, {x:880, top:640, bottom:770}, {x:3400, top:640, bottom:770}];
+const VL3_ROPES = [{x:450, top:760, bottom:900}, {x:1600, top:760, bottom:900}, {x:2550, top:760, bottom:900}, {x:900, top:620, bottom:760}, {x:2200, top:620, bottom:760}, {x:2850, top:770, bottom:900}, {x:3290, top:640, bottom:900}];
 function genWolfDeco(){   // dyster skog: inga blommor, ben och döda buskar
   genHuntDeco(); DECO.front=DECO.front.filter(d=>d.t!=='flower');
   const R=seeded(3535+G.mapId);
@@ -3168,7 +3172,7 @@ function updatePlayer(dt){
     G.portalTap=false;
     if(portal.closed) throttleMsg('ptlc','🔒 Den här vägen är inte öppen än – kom tillbaka senare!','#cfe0ff');
     else if(isGuestNet() && !Net.auto) throttleMsg('ptl','Bara party-ledaren kan byta karta – du följer med automatiskt.','#cfe0ff');
-    else if(G.escort && Math.hypot(G.escort.x-p.x, G.escort.y-p.y)>ESC.portal) throttleMsg('escp','🩹 Vänta in Ivar – han måste hinna fram till portalen innan ni går vidare.','#ffcf9a');
+    else if(G.escort && (Math.abs(G.escort.x-p.x)>ESC.portal || G.escort.mode!=='ground')) throttleMsg('escp','🩹 Vänta in Ivar – han måste hinna fram till portalen innan ni går vidare.','#ffcf9a');
     else { if(G.escort) G.escortPass=true; changeMap(portal.to, portal.toX, portal.toY); return; }
   }
   G.portalTap=false;
@@ -6365,7 +6369,7 @@ const TERRAINS = {
   jq:{w:1460, gy:JQ_GY, plats:JQ_PLATS, ropes:[], walls:[]},
   sewer:{w:2400, gy:900, plats:SEWER_PLATS, ropes:SEWER_ROPES, walls:[]},
   cave:{w:1900, gy:900, plats:CAVE_PLATS, ropes:[], walls:[]},
-  vlya1:{w:2600, gy:900, plats:VL1_PLATS, ropes:[], walls:[]}, vlya2:{w:4200, gy:900, plats:VL2_PLATS, ropes:[], walls:[]}, vlya3:{w:3400, gy:900, plats:VL3_PLATS, ropes:[], walls:[]},
+  vlya1:{w:2600, gy:900, plats:VL1_PLATS, ropes:VL1_ROPES, walls:[]}, vlya2:{w:4200, gy:900, plats:VL2_PLATS, ropes:VL2_ROPES, walls:[]}, vlya3:{w:3400, gy:900, plats:VL3_PLATS, ropes:VL3_ROPES, walls:[]},
   croc:{w:3000, gy:900, plats:CROC_PLATS, ropes:CROC_ROPES, walls:[]},
   croc2:{w:3200, gy:900, plats:CROC2_PLATS, ropes:CROC2_ROPES, walls:[]},
   train:{w:1500, gy:900, plats:RIDE_PLATS, ropes:[], walls:[]},
@@ -13279,10 +13283,11 @@ Object.assign(QUEST_SHORT, {vlw1:'Fäll 20 varulvar i Varulvslyan.', vlesc:'Föl
 QUEST_CHAINS.push({npc:'efterlyst', name:'Varulvslyan: efterlysningen'}, {npc:'ivar', name:'Varulvslyan: Jägaren Ivar'});
 const npcVis = k => !NPCS[k].show || NPCS[k].show();
 
-/* ----- Eskort: Ivar följer spelarens spår, slåss mot fiender i vägen och måste hinna fram till portalerna ----- */
-const ESC = {hp:900, speed:200, gap:60, fight:110, cd:.8, portal:110, far:520};
+/* ----- Eskort: Ivar hoppar ned från stenen, rullar och går sedan bara på marken. Han slåss mot fiender i vägen och måste hinna fram till portalerna ----- */
+const ESC = {hp:900, speed:200, gap:60, fight:110, cd:.8, portal:110, far:520, roll:.5, rollV:240, swing:.42};
 function startEscort(){
-  const n=NPCS.ivar; G.escort={x:n.x, y:n.y, face:-1, hp:ESC.hp, maxHp:ESC.hp, trail:[], atkCd:.5, invT:0, walkT:0, swingT:0};
+  const n=NPCS.ivar; G.escort={x:n.x, y:n.y, face:-1, hp:ESC.hp, maxHp:ESC.hp, atkCd:.5, invT:0, walkT:0, swingT:0,
+    mode:'air', vx:-300, vy:-420, rollT:0, skip:platBelow(n.x,n.y)};   // hoppar ned åt vänster (mot utgången)
   log('🩹 <b>Jägaren Ivar</b> följer efter dig. Gå inte för fort – och skydda honom!','#ffcf9a'); toast('🩹 Ivar följer med dig.<br><small>Gå till lägret i Jaktmarken III.</small>');
 }
 function escortFail(why){
@@ -13290,44 +13295,81 @@ function escortFail(why){
   log(`💔 ${why} Ivar tar sig tillbaka till stenen längst in i Varulvslyan III – prata med honom igen för att försöka på nytt.`,'#ff9b9b'); toast(`💔 ${why}`);
 }
 const escDmg = () => Math.max(1, Math.round(rollAtk()*.5));
+GFX.LOOKS.ivarF = {...GFX.LOOKS.ivar, item:null};   // Ivar utan spjut på ryggen (spjutet ritas i handen när han stöter)
+const escGround = pl => pl.solid || pl.y>=GY-2;   // marken (Ivar kan inte klättra upp på plattformar)
+function escGroundY(x){ const pl=PLATS.find(q=>escGround(q) && x>=q.x1 && x<=q.x2); return pl?yAt(pl,x):GY; }
 function updateEscort(dt){
   const e=G.escort, p=G.p; if(!e || !p || G.mode!=='game') return;
   if(p.dead){ escortFail('Du föll – Ivar klarade sig inte ensam.'); return; }
-  const L=e.trail[e.trail.length-1]; if(!L || Math.hypot(p.x-L.x,p.y-L.y)>8) e.trail.push({x:p.x,y:p.y});
-  if(e.trail.length>500) e.trail.splice(0,e.trail.length-500);
   if(e.invT>0) e.invT-=dt; e.atkCd-=dt; if(e.swingT>0) e.swingT-=dt; e.walk=false;
+  if(e.mode==='air'){   // hopp/fall med tyngdkraft, landar på första plattformen under
+    const oy=e.y; e.vy=Math.min(PHY.maxFall, e.vy+PHY.g*dt); e.x=clamp(e.x+e.vx*dt, 20, WORLD.w-20); e.y+=e.vy*dt;
+    if(e.vy>0) for(const pl of PLATS){ if(pl===e.skip || e.x<pl.x1 || e.x>pl.x2) continue; const py=yAt(pl,e.x);
+      if(oy<=py+2 && e.y>=py){ e.y=py; e.vy=0; e.skip=null;
+        if(escGround(pl)){ e.mode='roll'; e.rollT=ESC.roll; e.face=Math.sign(e.vx)||e.face; for(let i=0;i<6;i++) particle(e.x+rand(-14,14), e.y-4, '#8a7a66', rand(-60,60), rand(-90,-20), .5, 3); }
+        else { e.mode='plat'; e.pl=pl; e.pdir=Math.sign(e.vx)||Math.sign(G.p.x-e.x)||e.face; }
+        break; } }
+    if(e.y>GY+200){ e.y=escGroundY(e.x); e.mode='ground'; }
+    return;
+  }
+  if(e.mode==='roll'){ e.rollT-=dt; e.x=clamp(e.x+e.face*ESC.rollV*(.4+e.rollT/ESC.roll)*dt, 20, WORLD.w-20); e.y=escGroundY(e.x); if(e.rollT<=0) e.mode='ground'; return; }
+  if(e.mode==='plat'){   // står på en plattform: gå vidare åt samma håll till kanten och hoppa ned
+    const pl=e.pl, dir=e.pdir||e.face; e.face=dir; e.walk=true; e.walkT+=dt; e.x+=dir*ESC.speed*dt;
+    if(e.x<pl.x1 || e.x>pl.x2){ e.mode='air'; e.vx=dir*200; e.vy=-260; e.skip=pl; } else e.y=yAt(pl,e.x);
+    return;
+  }
+  /* på marken */
   let foe=null, fd=1e9;
   for(const m of G.monsters){ if(m.dead || m.pend || m.spawnT>0) continue; const dx=Math.abs(m.x-e.x); if(dx<ESC.fight && Math.abs(m.y-e.y)<70 && dx<fd){ foe=m; fd=dx; } }
   if(foe){   // stannar och slåss mot fienden i vägen
     e.face=Math.sign(foe.x-e.x)||e.face;
-    if(e.atkCd<=0){ e.atkCd=ESC.cd; e.swingT=.25; hitMonster(foe, escDmg(), {dir:e.face, proc:true, esc:true}); }
+    if(e.atkCd<=0){ e.atkCd=ESC.cd; e.swingT=ESC.swing; e.hitPend=foe; }
+    if(e.hitPend && e.swingT>0 && e.swingT<ESC.swing*.55){ const f=e.hitPend; e.hitPend=null; if(!f.dead) hitMonster(f, escDmg(), {dir:e.face, proc:true, esc:true}); }   // träffen landar när spjutet sticks fram
     if(fd<foe.d.w*.4+14 && e.invT<=0){ e.hp-=foe.d.touch; e.invT=1; G.fx.push({type:'text', x:e.x, y:e.y-100, text:'-'+foe.d.touch, color:'#ff7a6a', t:0, dur:.8, size:14});
       if(e.hp<=0){ escortFail('Ivar föll i strid.'); return; } }
   } else {
-    e.hp=Math.min(e.maxHp, e.hp+e.maxHp*.02*dt);
-    let move=ESC.speed*dt;
-    while(move>0 && Math.hypot(p.x-e.x,p.y-e.y)>ESC.gap){
-      const tp=e.trail.length?e.trail[0]:{x:p.x,y:p.y}, dx=tp.x-e.x, dy=tp.y-e.y, d=Math.hypot(dx,dy);
-      if(Math.abs(dx)>.5) e.face=Math.sign(dx); e.walk=true;
-      if(d<=move){ e.x=tp.x; e.y=tp.y; move-=d; if(e.trail.length) e.trail.shift(); else break; } else { e.x+=dx/d*move; e.y+=dy/d*move; move=0; }
-    }
+    e.hitPend=null; e.hp=Math.min(e.maxHp, e.hp+e.maxHp*.02*dt);
+    const dx=p.x-e.x;
+    if(Math.abs(dx)>ESC.gap && e.swingT<=0){ e.face=Math.sign(dx); e.walk=true; e.x+=e.face*Math.min(ESC.speed*dt, Math.abs(dx)-ESC.gap); }
+    else if(Math.abs(dx)>4 && !e.walk) e.face=Math.sign(dx);
   }
+  e.x=clamp(e.x,20,WORLD.w-20); e.y=escGroundY(e.x);
   if(e.walk) e.walkT+=dt;
-  if(Math.hypot(p.x-e.x,p.y-e.y)>ESC.far) throttleMsg('escfar','🩹 Ivar: ”Vänta på mig! Benet… jag kan inte springa så fort.”','#ffcf9a');
+  if(Math.abs(p.x-e.x)>ESC.far) throttleMsg('escfar','🩹 Ivar: ”Vänta på mig! Benet… jag kan inte springa så fort.”','#ffcf9a');
 }
 function escortMapHook(to, x, y){   // anropas av changeMap
   const e=G.escort; if(!e) return;
   if(!G.escortPass){ escortFail('Du lämnade Ivar bakom dig.'); return; }
   G.escortPass=false; const st=MAPS[to].start||{x:150,y:900};
-  e.x=(typeof x==='number'?x:st.x)+40; e.y=typeof y==='number'?y:st.y; e.trail=[];   // Ivar går in först
+  e.x=(typeof x==='number'?x:st.x)+40; e.y=(typeof y==='number'?y:st.y)-2; e.mode='air'; e.vx=0; e.vy=0; e.skip=null; e.swingT=0; e.hitPend=null;   // Ivar går in först
   if(to===3){ G.escort=null; questEvent('escort_ivar'); toast('🏕️ Ivar är tillbaka i lägret!<br><small>Prata med honom vid lägret.</small>'); log('🏕️ <b>Jägaren Ivar</b> är säkert tillbaka i lägret i Jaktmarken III – prata med honom där.','#7ee787'); }
 }
 function drawEscort(){
   const e=G.escort; if(!e) return;
-  const bob=e.walk?Math.abs(Math.sin(e.walkT*9))*2:0;
-  drawNpc(ctx,'ivar',{x:e.x, y:e.y-bob, name:'Jägaren Ivar 🩹'}, e.face);
+  const t=G.time, bob=e.walk?Math.abs(Math.sin(e.walkT*9))*2:0;
+  let rot=0, sc=1, lunge=0, thrust=null;
+  if(e.mode==='roll'){ const k=1-Math.max(0,e.rollT)/ESC.roll; rot=k*Math.PI*2; sc=.82+.18*Math.abs(Math.cos(k*Math.PI)); }   // kullerbytta framåt
+  else if(e.mode==='air') rot=clamp(e.vy/1600,-.25,.3);
+  if(e.swingT>0){ const k=1-e.swingT/ESC.swing;   // spjutstöt: ta sats bakåt, stöt fram, dra tillbaka
+    thrust = k<.35 ? -12*(k/.35) : k<.55 ? -12+46*((k-.35)/.2) : 34*(1-(k-.55)/.45);
+    lunge = thrust*.25; rot = (k<.35 ? -.08*(k/.35) : k<.55 ? -.08+.26*((k-.35)/.2) : .18*(1-(k-.55)/.45)); }
+  ctx.fillStyle=art().shadowCol; ell(ctx,e.x,groundAt(e.x,e.y),16,4.5);
+  GFX.begin(); spriteFx(e.x, e.y-bob, 150, 190, 16, c=>{
+    c.scale(e.face,1); c.translate(lunge,0);
+    if(e.mode==='roll'){ c.translate(0,-30); c.rotate(rot); c.scale(sc,sc); c.translate(0,30); } else if(rot) c.rotate(rot);
+    GFX.npc(c, thrust!==null?'ivarF':'ivar', t+4);
+    if(thrust!==null){   // spjutet hålls vågrätt och sticks framåt
+      const x0=-26+thrust, x1=40+thrust, y=-40;
+      c.lineCap='round'; c.strokeStyle='#2a1a0c'; c.lineWidth=4.5; c.beginPath(); c.moveTo(x0,y); c.lineTo(x1,y); c.stroke();
+      c.strokeStyle='#8a5a2e'; c.lineWidth=2.4; c.stroke();
+      c.fillStyle='#d8e0ea'; c.strokeStyle='#2a3038'; c.lineWidth=1.4; c.beginPath(); c.moveTo(x1+16,y); c.lineTo(x1,y-5); c.lineTo(x1-3,y); c.lineTo(x1,y+5); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle='#e8eef5'; circ(c,-6+thrust*.15,y,4.2); c.strokeStyle='#3a2a1a'; c.lineWidth=1.2; c.beginPath(); c.arc(-6+thrust*.15,y,4.2,0,7); c.stroke();   // handen
+    }
+  },{h:80,hw:18}); GFX.flush(e.x,e.y-bob);
+  ctx.font='bold 11px system-ui'; ctx.textAlign='center'; const nm='Jägaren Ivar 🩹', tw=ctx.measureText(nm).width+12, gy=e.y;
+  ctx.fillStyle='rgba(90,60,0,.82)'; rr(ctx,e.x-tw/2,gy+5,tw,16,4); ctx.fill(); ctx.fillStyle='#ffe9a8'; ctx.fillText(nm,e.x,gy+17);
   const w=56, k=Math.max(0,e.hp/e.maxHp), y=e.y-104; ctx.fillStyle='rgba(0,0,0,.6)'; rr(ctx,e.x-w/2-1,y-1,w+2,8,3); ctx.fill(); ctx.fillStyle=k>.5?'#5ee07a':k>.25?'#ffc23a':'#ff5a4a'; rr(ctx,e.x-w/2,y,w*k,6,3); ctx.fill();
-  if(e.swingT>0){ ctx.strokeStyle=`rgba(255,255,255,${e.swingT*3})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(e.x+e.face*26,e.y-44,26,e.face>0?-1.2:Math.PI-.6,e.face>0?.6:Math.PI+1.2); ctx.stroke(); }
+  if(e.swingT>0 && e.swingT<ESC.swing*.55){ const a=e.swingT/(ESC.swing*.55); ctx.strokeStyle=`rgba(255,255,255,${a*.8})`; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(e.x+e.face*30,e.y-40); ctx.lineTo(e.x+e.face*(70+20*(1-a)),e.y-40); ctx.stroke(); }
 }
 function drawIvarHurt(n){   // Ivar ligger skadad på stenen
   if(G.mapId!==37) return; const t=G.time;
