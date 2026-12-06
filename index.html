@@ -13290,7 +13290,7 @@ QUEST_CHAINS.push({npc:'efterlyst', name:'Varulvslyan: efterlysningen'}, {npc:'i
 const npcVis = k => !NPCS[k].show || NPCS[k].show();
 
 /* ----- Eskort: Ivar hoppar ned från stenen, rullar och går sedan bara på marken. Han slåss mot fiender i vägen och måste hinna fram till portalerna ----- */
-const ESC = {hp:900, speed:120, gap:60, fight:80, lure:220, cd:.8, portal:110, far:520, roll:.5, rollV:240, swing:.42};
+const ESC = {hp:900, speed:120, gap:60, fight:110, lure:220, chase:300, leash:450, cd:.8, portal:110, far:520, roll:.5, rollV:240, swing:.42};
 function startEscort(){
   const n=NPCS.ivar; G.escort={x:n.x, y:n.y, face:-1, hp:ESC.hp, maxHp:ESC.hp, atkCd:.5, invT:0, walkT:0, swingT:0,
     mode:'air', vx:-300, vy:-420, rollT:0, skip:platBelow(n.x,n.y)};   // hoppar ned åt vänster (mot utgången)
@@ -13338,9 +13338,15 @@ function updateEscort(dt){
     if(fd<foe.d.w*.4+14 && e.invT<=0){ e.hp-=foe.d.touch; e.invT=1; G.fx.push({type:'text', x:e.x, y:e.y-100, text:'-'+foe.d.touch, color:'#ff7a6a', t:0, dur:.8, size:14});
       if(e.hp<=0){ escortFail('Ivar föll i strid.'); return; } }
   } else {
-    e.hitPend=null; e.hp=Math.min(e.maxHp, e.hp+e.maxHp*.02*dt);
+    e.hitPend=null;
+    let near=null, nd=1e9;   /* fiender en bit bort (lite kortare än hippiens pilar): Ivar går fram och slåss, men inte för långt från dig */
+    for(const m of G.monsters){ if(m.dead || m.pend || m.spawnT>0 || m.d.pq || Math.abs(m.y-e.y)>70) continue; const d=Math.abs(m.x-e.x);
+      if(d<ESC.chase && d<nd && Math.abs(m.x-p.x)<ESC.leash){ near=m; nd=d; } }
+    if(near && e.swingT<=0){ e.face=Math.sign(near.x-e.x)||e.face; e.walk=true; e.x+=e.face*Math.min(ESC.speed*dt, Math.max(0,nd-ESC.fight*.6)); }
+    else e.hp=Math.min(e.maxHp, e.hp+e.maxHp*.02*dt);
     const dx=p.x-e.x;
-    if(Math.abs(dx)>ESC.gap && e.swingT<=0){ e.face=Math.sign(dx); e.walk=true; e.x+=e.face*Math.min(ESC.speed*dt, Math.abs(dx)-ESC.gap); }
+    if(near){}
+    else if(Math.abs(dx)>ESC.gap && e.swingT<=0){ e.face=Math.sign(dx); e.walk=true; e.x+=e.face*Math.min(ESC.speed*dt, Math.abs(dx)-ESC.gap); }
     else if(Math.abs(dx)>4 && !e.walk) e.face=Math.sign(dx);
   }
   e.x=clamp(e.x,20,WORLD.w-20); e.y=escGroundY(e.x);
