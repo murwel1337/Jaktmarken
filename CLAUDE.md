@@ -277,7 +277,7 @@ Specialfallen sitter direkt i koden: `s4_vral` i Jordskalv-loopen, `b4_stor` i `
 - **En laddning per tryck:** `useAbility` sätter `p.chgHold[id]`. `useInputs` anropar inte förmågan igen förrän knappen (tangent eller mobilknapp) släppts.
 - `paintCd` visar antalet laddningar i `.cnt` (på mobil uppe till höger på knappen).
 
-**Hippien:** Snajp (`n_slow`, `n_range`, `n_glas`, `n_wait`, `n_kill`, `n4_hs`), Boomer (`b_brand`, `b_extra`, `b_kedja`, `b4_stor`, `b4_brand`). Bombpil 150 %, bedövar 1,5 s, 12 s nedkylning. Pilarna når 125 px uppåt (`HIPPIE_UP`).
+**Hippien:** Snajp (`n_slow` Tålamod: −5/10/15 % attackhastighet, +10/20/30 % skada **bara på basattacken** (i `basicAttack`, inte i `rollAtk`), `n_range`, `n_glas`, `n_wait`, `n_kill`, `n4_hs`), Boomer (`b_brand`, `b_extra`, `b_kedja`, `b4_stor`, `b4_brand`). Bombpil 150 %, bedövar 1,5 s, 12 s nedkylning. Pilarna når 125 px uppåt (`HIPPIE_UP`).
 - **Förutse dödsfall:** `inboundDmg(m)` = skadan i pilar/bomber som redan flyger mot monstret (+ väntande bomber), `doomed(m)` = den räcker för att döda. `rangedTarget(range, ned, upp, avoidDoomed)` hoppar över dömda mål. Basattacken och Bombpil väljer i första hand ett odömt mål (annars närmaste).
 - **Extra smällare (`b_extra`):** läggs i `G.bombQ` och skjuts `EXTRA_BOMB_DELAY=0.22` s efter pilen med egen animation (`bshoot`). Hittar den inget odömt mål inom räckhåll skjuts den **inte** (ingen bomb ut i tomma intet). `updateBombQ` körs i `updateHippie`.
 - **Animation `bshoot`** (Bombpil och Extra smällare): luta bakåt, bågen snett upp, lång spänning, kraftig rekyl (`ANIM.bshoot`, `poseOf`). `bombFlash` ger gnistor och rök vid bågen. Posen skickas över nätet som vanligt.
@@ -476,9 +476,13 @@ Specialfallen sitter direkt i koden: `s4_vral` i Jordskalv-loopen, `b4_stor` i `
   - `map`/`x`/`y` kan vara getters, så att NPC:n flyttar beroende på uppdragsläget (Ivar).
   - `board:true` ritar en efterlysningstavla (`drawWantedBoard`) i stället för en figur.
   - `npcWhere(id)` ger texten om var NPC:n står (specialfall för 35 och 37).
+- **`bar6` "Själar i det nya vapnet"** (Berit, efter `bar5`): ge det nya vapnet (`ch.qWpn`, från `bar4`) själ 3 gånger. Ger 6 små själar + 90 guld vid start (`startCons`/`startGold`) och ligger i `SOUL_TQ` (lyckas garanterat, guidas med `soulTutBar`).
+- **Pil till nästa bana** (`PATH_ARROW`, `pathArrow()` i `drawPortalArrow`): på Gläntan (21) → JM I, JM I → JM II, JM II → JM III, när alla uppdrag hos NPC:erna på banan är `claimed` och man inte har tagit något uppdrag på nästa bana än.
 - **Stenpappa-uppdraget (`sten2`):** 80 stenkulor + **2** Stenpappor (förut 3).
-- **Leveransuppdrag `wh1` "En flaska för själen"** (Berit, lvl 8, efter `bar5`):
-  - Prata med **Krögaren Knut** (`NPCS.knut`, Lövbyn x 1620, `knutTalk`). Du får flaskan (`q.bottle`, mål `whisky`) och uppdraget blir klart. Lämna sedan in hos Berit.
+- **Leveransuppdrag `wh1` "En flaska för själen"** (lvl 8, efter `bar5`) **tas hos Krögaren Knut i Lövbyn** (`npc:'knut'`, `NPCS.knut` x 1620) och **lämnas in hos Berit** (`turnIn:'berit'`):
+  - **`turnIn`** (nytt fält): `qNpc(id)` ger inlämnings-NPC:n när uppdraget är `complete`, annars `npc`. Används i `npcQuest`, `npcHere`, toasts och uppdragsfönstret.
+  - `knutTalk()` returnerar `false` när uppdraget kan erbjudas (då öppnas vanliga dialogen). `acceptQuest('wh1')` → `knutGive()` ger flaskan direkt (`q.bottle`, mål `whisky` → klart). Går flaskan sönder ger Knut en ny.
+  - `carryBottle()` gäller bara när uppdraget är `active`/`complete` (förut bars flaskan kvar efter inlämning).
   - Varje träff som gör skada (`whiskyHit` i `hurtPlayer`, inte gift-tick) räknas. Vid **3** (`WHISKY_HITS`) går flaskan sönder, uppdraget går tillbaka till aktivt utan flaska och du hämtar en ny hos Knut.
   - **Medan du bär flaskan** (`carryBottle()`) håller gubben den i famnen i stället för vapnet (`drawCarryBottle`, `o.bottle`, nät `bo`). Han kan inte anfalla eller använda förmågor och trinkets, men kan rulla och använda drycker (spärren sitter i början av `useAbility`).
   - Belöning: **dubbel EXP** (`QUESTS.wh1.exp*=2`), 300 guld och Spridflaskan. Mönstret kan återanvändas för fler leveransuppdrag.
@@ -491,7 +495,8 @@ Specialfallen sitter direkt i koden: `s4_vral` i Jordskalv-loopen, `b4_stor` i `
   - **`vlw1` "Efterlyst: varulvar"** (`NPCS.efterlyst`, tavlan i Varulvslyan I, lvl 9): döda 20 varulvar → EXP, 700 guld, 10 `hpPot2` och **en fast portal vid lägret i Jaktmarken III** (`MAPS[3].portals` med `needQ:'vlw1'`, x 1450, y 780 → 35).
   - **`vlesc` "Hem till lägret"** (`NPCS.ivar` Jägaren Ivar, lvl 9, **eskortuppdrag**): följ Ivar från stenen i Varulvslyan III till lägret i Jaktmarken III → EXP (×3), 900 guld och valfritt Månskensringen eller Varulvspälsen. När uppdraget är `complete`/`claimed` står Ivar vid lägret (karta 3, x 1770, y 780, `ivarAtCamp()`), annars på stenen.
 - **Eskortsystemet** (`G.escort`, sparas inte):
-  - Konstanter `ESC={hp:900, speed:120, gap:60, fight:110, lure:220, chase:300, leash:450, cd:.8, portal:110, far:520, …}` (farten sänkt 40 % 2026-12-06).
+  - Konstanter `ESC={hp:630, speed:120, gap:60, fight:110, lure:220, chase:300, leash:450, cd:.8/.7, portal:110, far:520, …}` (farten sänkt 40 % 2026-12-06; HP −30 % och anfall 30 % långsammare 2026-12-08).
+  - **Medan `vlesc` är aktivt på karta 35–37** (`escQuestOn()`): inga silvermonster, och `escExtraSpawns()` lägger till 50 % fler spawnpunkter på marken (`g1`), mitt emellan de befintliga (anropas i `initSpawns` och `startEscort`, bara värd/solo).
   - **Ivar går mot fiender:** en fiende på marken inom `chase` 300 px (hippiens pilar når 360) får Ivar att gå fram och slåss, så länge fienden är inom `leash` 450 px från spelaren. Annars följer han spelaren.
   - **Fiender riktar sig mot Ivar:** monster kan ha `m.aggro='esc'` (`aggroTarget` returnerar då `G.escort` när han står på marken). Var 0,5 s: fiender inom 220 px utan mål tar honom med 35 % chans, fiender som jagar en spelare byter med 8 %. Hans egna stötar ger 50 % chans (och behåller 'esc'). Bara hos värden/solo.
   - Startar när uppdraget accepteras (`acceptQuest` → `startEscort()`), eller när man pratar med Ivar på karta 37 medan uppdraget är aktivt och ingen eskort pågår (efter ett misslyckat försök eller en omladdning).
@@ -523,6 +528,7 @@ Specialfallen sitter direkt i koden: `s4_vral` i Jordskalv-loopen, `b4_stor` i `
 - `fixAccount()` och `startGame` migrerar gamla sparfiler.
 - Inloggning: namn + pinkod, Google eller gäst. Namnkonton kan skyddas med Google (`protectGoogle`, `lockName`, `reconcileName`).
 - Spelet sparar lokalt direkt och i molnet efter en kort fördröjning (`markDirty`, `saveNow`).
+- **Speltid** `ch.playT` (sekunder, sparas per gubbe): `playTick(raw)` i `frame` räknar bara när senaste knapptryck/touch/musrörelse (`lastAct`) är högst `AFK_T=60` s gammal. Visas under klassnamnet i väskan (`#playTime`, `fmtPlay`).
 - Körtid som **inte** sparas: `G.escort`, `G.tportal`, plantor, PQ-läge.
 
 ### 3.14 Grafiksäkerhet
@@ -696,3 +702,6 @@ Specialfallen sitter direkt i koden: `s4_vral` i Jordskalv-loopen, `b4_stor` i `
 35. **Rep i Varulvslyan I–III** (`VL1/VL2/VL3_ROPES`) så att alla plattformar går att nå (även `step` och `rock` vid Ivar). **Ivar flyger inte längre:** hoppar ned från stenen, rullar och går bara på marken; spjutstöt som attackanimation. Förklarade EXP-kurvan för användaren (inget ändrat).
 36. **Ny EXP-kurva** (v4, se 3.2): från level 10 +28 % / 15 +22 % / 20 +15 % per level, gamla gubbar behåller sin andel. **Ivar:** 40 % långsammare, slåss bara mot fiender inom 80 px, och fiender ger sig oftare på honom.
 37. Ivars räckvidd tillbaka till 110 px (förra ändringen var en feltolkning). I stället **går han nu mot fiender inom 300 px** och slåss, om fienden är inom 450 px från spelaren.
+
+**2026-12-08:**
+38. Eskorten (`vlesc` aktivt, Varulvslyan I–III): inga silvermonster och 50 % fler monster på marken. Ivar −30 % HP (630) och anfaller 30 % långsammare. Pil mot nästa bana på Gläntan, JM I och JM II när alla uppdrag där är klara. Nytt uppdrag `bar6` (själ i nya vapnet 3 gånger). Whiskyuppdraget tas hos Knut i Lövbyn (nytt `turnIn`-fält) och flaskan försvinner nu efter inlämning. Tålamod ger bara basattacken bonusskada. Aktiv speltid per gubbe visas i väskan.

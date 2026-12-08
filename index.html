@@ -1452,7 +1452,7 @@ TREES.visk_b = {name:'Baktalare', talents:[
 ]};
 const WFI_T = 5, BOMB_MULT = 1.5, BOMB_STUN = 1.5, FIRE_T = 5;   // Wait for it: en laddning var 5:e s · Bombpil: 150 % skada, bedövar 1,5 s · brinnande mark 5 s
 TREES.hippie_b = {name:'Snajp', talents:[
-  {id:'n_slow',  tier:1, max:3, icon:'🐢', name:'Tålamod',     v:[10,20,30], d:v=>`Du skjuter ${v/2}% långsammare, men alla dina attacker och förmågor gör ${v}% mer skada.`},
+  {id:'n_slow',  tier:1, max:3, icon:'🐢', name:'Tålamod',     v:[10,20,30], d:v=>`Du skjuter ${v/2}% långsammare, men din basattack gör ${v}% mer skada.`},
   {id:'n_range', tier:1, max:3, icon:'🔭', name:'Långt håll',  v:[10,20,30], d:v=>`+${v}% räckvidd.`},
   {id:'n_glas',  tier:2, max:3, icon:'🍷', name:'Glaskanon', need:['n_slow',3], v:[30,20,10], d:v=>`−${v} Str (mindre HP), men varje Str du har kvar ger även +0,1 attack. Fler nivåer = mindre avdrag.`},
   {id:'n_wait',  tier:3, max:3, icon:'⏳', name:'Wait for it', v:[20,30,40], d:(v,r)=>`Var ${WFI_T}:e sekund laddar du upp en pil. Nästa basattack gör +${v}% skada. Du kan ha upp till ${r} laddning${r>1?'ar':''}.`},
@@ -2933,7 +2933,7 @@ const trAspd = () => { const v=G.tr&&G.tr.vt; return (v && v.t>0 && trk()==='var
 const atkInterval = () => BASE_ATK_T / ((G.stats.aspd + rageAspd() + trAspd() + lottAspd() + t4Aspd())*(1-tv('n_slow')/200));   // Tålamod: 5/10/15 % långsammare attacker
 // Vapnets slag + attack från huvudstat. Decimaler (t.ex. 1,2 per Str) avrundas slumpvis så snittet blir rätt.
 const rollOff = () => { const v=(rand(G.stats.oMin,G.stats.oMax)+G.stats.statAtk)*OFF_MULT; const f=Math.floor(v); return Math.max(1, f + (Math.random()<v-f?1:0)); };   // andra handens hugg
-const rollAtk = () => { let v=randInt(G.stats.wMin,G.stats.wMax)+G.stats.statAtk; if(rank('s_vrede') && G.ch.hp<G.stats.maxHp*.3) v*=1+tv('s_vrede')/100; if(rank('n_slow')) v*=1+tv('n_slow')/100; const f=Math.floor(v); return f + (Math.random()<v-f?1:0); };
+const rollAtk = () => { let v=randInt(G.stats.wMin,G.stats.wMax)+G.stats.statAtk; if(rank('s_vrede') && G.ch.hp<G.stats.maxHp*.3) v*=1+tv('s_vrede')/100; const f=Math.floor(v); return f + (Math.random()<v-f?1:0); };
 
 /* =====================================================================
    INPUT (tangentbord, mus, touch)
@@ -3974,6 +3974,7 @@ function basicAttack(){
     startAtkAnim('shoot'); SFX.bow();
     const range = BOW_RANGE*s.range, t = rangedTarget(range, 115, HIPPIE_UP, true) || rangedTarget(range, 115, HIPPIE_UP);   // hippie når lite längre nedåt och uppåt · hoppar över mål som redan kommer att dö
     let dmg=rollAtk(), wfi=false;
+    if(rank('n_slow')) dmg=Math.round(dmg*(1+tv('n_slow')/100));   // Tålamod: bara basattacken
     if(p.wfi>0 && rank('n_wait')){ p.wfi--; wfi=true; dmg=Math.round(dmg*(1+tv('n_wait')/100)); G.fx.push({type:'text', x:p.x, y:p.y-p.h-34, text:'⏳ Wait for it!', color:'#ffd23f', t:0, dur:.8, size:13}); }   // Wait for it
     G.projs.push({type:'arrow', x:p.x+p.face*18, y:p.y-33, vx:p.face*900, vy:0, speed:900, homing:1, target:t, dmg, dist:0, maxDist:t?99999:range, life:1.6, hit:new Set(), canBounce:true, chain:0, wfi, critAdd:HIT_AIR?10:0});
     netShot(G.projs[G.projs.length-1]);
@@ -4818,10 +4819,19 @@ function initSpawns(){
   G.spawns=[]; G.monsters=[]; G.monById={};
   for(const [type,pid,xs] of curMap().spawns) for(const x of xs) G.spawns.push({type, plat:platById[pid], x, monster:null, deadAt:-99});
   for(const sp of G.spawns) spawnMonster(sp, true);
+  escExtraSpawns(true);
   G.spawnTimer=0;
 }
+/* Eskortuppdraget (vlesc): inga silvermonster och 50 % fler monster på marken (g1) i Varulvslyan I–III */
+function escQuestOn(){ const q=G.ch && G.ch.quests && G.ch.quests.vlesc; return !!(q && q.state==='active' && [35,36,37].includes(G.mapId)); }
+function escExtraSpawns(instant){
+  if(!escQuestOn() || G.spawns.escX || isGuestNet()) return; G.spawns.escX=true;
+  const g=G.spawns.filter(sp=>sp.plat===platById.g1).sort((a,b)=>a.x-b.x), n=g.length, k=Math.round(n*.5); if(n<2) return;
+  for(let i=0;i<k;i++){ const j=Math.min(n-2, Math.floor((i+.5)*(n-1)/k)), a=g[j], b=g[j+1];   // mitt emellan befintliga punkter, jämnt utspritt
+    const sp={type:(i%2?a:b).type, plat:a.plat, x:Math.round((a.x+b.x)/2), monster:null, deadAt:-99, escX:true}; G.spawns.push(sp); spawnMonster(sp, instant); }
+}
 function spawnMonster(sp, instant){
-  const rare=!MOBS[sp.type].boss && G.mapId!==21 && !curMap().jq && !curMap().pq && Math.random()<RARE_CHANCE*(MAPS[G.mapId]&&MAPS[G.mapId].hidden?2:1), d=mobDef(sp.type, rare);
+  const rare=!MOBS[sp.type].boss && G.mapId!==21 && !escQuestOn() && !curMap().jq && !curMap().pq && Math.random()<RARE_CHANCE*(MAPS[G.mapId]&&MAPS[G.mapId].hidden?2:1), d=mobDef(sp.type, rare);
   if(rare && G.mode==='game'){ log(`✦ En <b style="color:#e8eef6">${d.name}</b> har dykt upp!`,'#cfd8e6'); SFX.silver&&SFX.silver(); }
   const m={type:sp.type, d, sp, plat:sp.plat, x:sp.x, y:yAt(sp.plat,sp.x), hp:d.hp, maxHp:d.hp, dir:Math.random()<.5?-1:1, state:'idle', timer:rand(.3,2),
     t:rand(0,10), rot:0, kb:0, kbT:0, hurtT:0, showHp:0, dead:false, dieT:0, spawnT:instant?0:0.5, burn:null, stack:0, stackT:-9, id:++G.monSeq, rare};
@@ -11964,7 +11974,7 @@ function renderBag(){
   const tw=tutWpn();
   const slotHtml=(sid)=>{ const it=ch.eq[sid]; return `<div class="slot ${it?'r-'+it.rarity:''} ${it&&sel===it.uid&&!sm?'sel':''} ${it?smc(it):''} ${hiSlots.has(sid)?'hlslot':''} ${sid==='vapen'&&tutStep()==='bag'?'hl':''} ${tw&&it===tw&&sel!==it.uid?'tutwpn':''}" ${it?`data-uid="${it.uid}"`:''} data-eq="${sid}">${it?`<img src="${iconURL(it)}" alt="">${it.plus?`<span class="cnt plus">+${it.plus}</span>`:''}`:`<span class="lbl">${SLOTN[sid]}</span>`}</div>`; };
   $('#bagDoll').innerHTML=`<div class="dcol">${['hjalm','halsband','axel','mantel','brost','handskar','trinket'].map(slotHtml).join('')}</div>
-    <div class="dmid"><canvas id="portrait" width="240" height="300"></canvas><div class="pname">${esc(ch.name)}</div><div class="pcls">${C.name} · Lv. ${ch.level}</div></div>
+    <div class="dmid"><canvas id="portrait" width="240" height="300"></canvas><div class="pname">${esc(ch.name)}</div><div class="pcls">${C.name} · Lv. ${ch.level}</div><div class="pcls ptime" id="playTime" title="Aktiv speltid – räknas inte när du varit borta mer än 1 minut">${fmtPlay(ch.playT)}</div></div>
     <div class="dcol">${['balte','byxor','skor','ring1','ring2','vapen',...(ch.cls==='psykopat'?['vapen2']:[])].map(slotHtml).join('')}</div>`;
   drawPortrait($('#portrait'), ch.cls, ch.eq, 2.3);
   const m=C.main, row=(k,v,cls='')=>`<span class="${cls}">${k}</span><b class="${cls}">${v}</b>`;
@@ -12568,7 +12578,7 @@ function soulTutBar(it){
     : `Klicka på ditt nya vapen <b>${esc(tw.name)}</b> – det blinkar lila 👆`;
   return `<div class="tutbar">🔮 <b>Själ i vapnet (${n}/${N}):</b> ${t}</div>`;
 }
-const SOUL_TQ=['gl3','vildsj'];   // uppdrag som guidar en genom själar (lyckas garanterat)
+const SOUL_TQ=['gl3','bar6','vildsj'];   // uppdrag som guidar en genom själar (lyckas garanterat)
 function soulTutQ(){ const ch=G.ch; if(!ch||!ch.quests) return null; for(const id of SOUL_TQ){ const q=ch.quests[id]; if(q && q.state==='active' && (q.prog.soul_wpn||0)<QUESTS[id].goals.soul_wpn) return id; } return null; }
 function soulTut(){ return !!soulTutQ(); }
 function soulUp(uid){
@@ -12630,7 +12640,7 @@ function goalRowsShort(Q,q){   // [namn, klart, behövs] – silvermålen slås 
 function questStateTxt(id){
   const Q=QUESTS[id], st=questState(id), q=G.ch.quests[id];
   if(st==='offer') return `<span style="color:#ffe066">❗ Tillgängligt – prata med ${NPCS[Q.npc].name}</span>`;
-  if(st==='complete') return `<span style="color:#7ee787">✔ Klart – lämna in hos ${NPCS[Q.npc].name}</span>`;
+  if(st==='complete') return `<span style="color:#7ee787">✔ Klart – lämna in hos ${NPCS[qNpc(id)].name}</span>`;
   if(st==='active') return goalRowsShort(Q,q).map(([g,v,n])=>`${g} ${v}/${n}`).join(' · ');
   return `<span style="color:var(--muted)">🔒 ${Q.lvl&&G.ch.level<Q.lvl?`Kräver level ${Q.lvl}`:'Gör föregående uppdrag först'}</span>`;
 }
@@ -12648,7 +12658,7 @@ function renderQlog(){
 }
 $('#qlogBody').addEventListener('click',e=>{
   const m=e.target.closest('[data-wm]'); if(m){ G.ui.wmSel=+m.dataset.wm; G.ui.wmIsle=null; openWin('wmap'); return; }
-  const q=e.target.closest('[data-cq]'); if(q){ G.ui.questId=q.dataset.cq; G.ui.questNpc=QUESTS[q.dataset.cq].npc; openWin('quest'); }
+  const q=e.target.closest('[data-cq]'); if(q){ G.ui.questId=q.dataset.cq; G.ui.questNpc=qNpc(q.dataset.cq); openWin('quest'); }
 });
 const npcWhere = id => id===37 ? 'uppe på den stora stenen längst till höger' : id===35 ? 'vid ingången till lyan' : MAPS[id].station ? 'på stationen' : MAPS[id].town ? 'i byn' : terrainOf(id)==='grove' ? 'vid lägret på platån i mitten av banan' : terrainOf(id)==='hunt' ? 'vid lägret på platån i mitten av banan' : 'vid lägret i början av banan';
 function mapArrivalNote(){
@@ -12992,6 +13002,10 @@ const QUESTS = {
   bar5:{npc:'berit', name:'Ett vassare vapen', prev:'bar4',
     text:'Guldet jag gav dig räcker till två vapenscrolls. Öppna butiken (B) och köp 2 "Scroll: Vapenskada +1". Öppna sedan väskan (I) och dra scrollen till ditt vapen. Oroa dig inte – just de här två lyckas garanterat!',
     goals:{buy_scrAtk:2, scroll_wpn:2}, exp:15, cons:[['hpPot',3]]},
+  bar6:{npc:'berit', name:'Själar i det nya vapnet', prev:'bar5', startCons:[['sjal1',6]], startGold:90,
+    text:'Snyggt scrollat! Men ett vapen blir ännu starkare med själar. Här får du 6 små själar och lite guld – ge ditt nya vapen själ tre gånger. Oroa dig inte, de här lyckas garanterat!',
+    how:['Öppna väskan (I) och klicka på ditt nya vapen – det blinkar lila.','Tryck på den lila knappen <b>🔮 Ge själ</b>.','Tryck sedan <b>🔮 Uppgradera själ</b> två gånger till (nivå 2 och 3).'],
+    goals:{soul_wpn:3}, exp:15, gold:40, cons:[['hpPot',3]]},
   // Örtkvinnan Vera (Jaktmarken II) – lär ut Potionär steg för steg
   pot1:{npc:'vera', name:'Örter och bär', lvl:4,
     text:'Hej! Jag är Vera, byns potionär. Drycker bryggs av det monstren tappar: bär från blåbären blir HP-drycker och mossa från mossabollarna blir mana-drycker. Samla 4 bär och 4 mossa (de finns på Jaktmarken I), så lär jag dig resten.',
@@ -13189,7 +13203,8 @@ const fixedTxt = f => { const v=Object.values(f); return v.every(x=>x===v[0]) ? 
 const QUEST_SHORT = {   // det NPC:n säger – kort och tydligt vad som ska göras
   gl1:'Döda 3 flugsvampar nere på marken, så får du ett riktigt vapen.', gl2:'Döda 8 flugsvampar till.', gl3:'Ge ditt nya vapen en själ – i väskan.',
   bar1:'Döda 5 blåbär här i jaktmarken.', bar2:'Döda blåbär och mossabollar.', bar3:'Döda fler blåbär och mossabollar.', bar4:'Döda blåbär och mossabollar en sista gång.',
-  wh1:'Hämta whiskyn hos Krögaren Knut i Lövbyn och bär hem den till mig. Tar du skada 3 gånger går flaskan sönder!',
+  wh1:'Bär whiskyn till Jägaren Berit på Jaktmarken I. Tar du skada 3 gånger går flaskan sönder!',
+  bar6:'Ge ditt nya vapen själ tre gånger – i väskan (I). Det lyckas garanterat.',
   bar5:'Köp 2 vapenscrolls i butiken (B) och dra dem till ditt vapen i väskan (I). De lyckas garanterat.',
   vildsj:'Öppna väskan (I), klicka på vapnet och tryck 🔮 Ge själ – två gånger. Det lyckas garanterat.',
   pot1:'Samla bär (från blåbär) och mossa (från mossabollar) på Jaktmarken I.', pot2:'Öppna Hantverk (H) → ⚗️ Potionär och brygg 2 drycker.',
@@ -13227,9 +13242,9 @@ Object.assign(QUESTS, {
     how:['Klättra hela vägen upp till översta våningen och gå in i portalen.','Krokodilerna kan förgifta dig när de skadar dig: −20 % fart och skada varje sekund i 5 s.','Krokoloco finns i Krokodilträsket 2 (portalen längst till höger i krokodilträsket) och dyker upp ibland (30 % chans varje minut). Gå ur hans giftpölar!'],
     goals:{krokodil:80, krokoloco:1}, exp:100, gold:1500, cons:[['hpPot3',10],['scrAtk4',1]]},
 });
-QUESTS.wh1 = {npc:'berit', name:'En flaska för själen', lvl:8, prev:'bar5',
-  text:'Psst… Krögaren Knut i Lövbyn har en flaska av den goda whiskyn undanställd åt mig. Hämta den och bär hem den hit till lägret! Men akta dig: tar du skada tre gånger på vägen tappar du flaskan, och då går den i kras.',
-  goals:{whisky:1}, exp:60, gold:300, give:[['tr_spridflaska','rare']], how:['Prata med Krögaren Knut i Lövbyn.','Gå sedan tillbaka till Berit på Jaktmarken I.','Tar du skada 3 gånger går flaskan sönder – då får du hämta en ny hos Knut.']};
+QUESTS.wh1 = {npc:'knut', turnIn:'berit', name:'En flaska för själen', lvl:8, prev:'bar5',
+  text:'Psst… Jägaren Berit ute på Jaktmarken I har en flaska av den goda whiskyn undanställd hos mig. Kan du bära dit den? Men akta dig: tar du skada tre gånger på vägen tappar du flaskan, och då går den i kras.',
+  goals:{whisky:1}, exp:60, gold:300, give:[['tr_spridflaska','rare']], how:['Du får flaskan av Krögaren Knut när du tar uppdraget.','Bär den till Jägaren Berit i lägret på Jaktmarken I.','Tar du skada 3 gånger går flaskan sönder – då får du hämta en ny hos Knut.']};
 /* ---------- Varulvslyan: efterlysningstavlan och Jägaren Ivar (eskortuppdrag) ---------- */
 NPCS.efterlyst = {name:'Efterlysning', map:35, x:540, y:900, board:true};
 NPCS.ivar = {name:'Jägaren Ivar',
@@ -13265,6 +13280,8 @@ for(const id in QUESTS) QUESTS[id].exp=Math.round(QUESTS[id].exp*1.2*2);   // up
 QUESTS.wh1.exp*=2;   /* whiskyleveransen ger dubbel EXP */
 QUESTS.vlesc.exp*=3;   /* eskorten är ett längre uppdrag */
 for(const id in QUESTS){ const Q=QUESTS[id]; if(Q.lvl && NPCS[Q.npc] && NPCS[Q.npc].map===5) Q.lvl=Math.max(1,Q.lvl-2); }   // uppdragen i Lövbyn kräver 2 level lägre
+/* Uppdrag med turnIn lämnas in hos en annan NPC än den som gav det (whiskyn: Knut → Berit) */
+const qNpc = id => { const Q=QUESTS[id]; return Q.turnIn && G.ch && questState(id)==='complete' ? Q.turnIn : Q.npc; };
 const QUEST_ORDER_PRE = 0;
 const QUEST_ORDER = ['gl1','gl2','gl3','bar1','bar2','bar3','bar4','bar5','skr0','skr1','skr2','skr3','jakt1','jakt2','jakt3','jakt4','jakt5','pot1','pot2','pot3','pot4','pot5','vild1','vild2','vild3','vildsj','vildlw','vild4','bo1','bo2','bo3','fag1','fag2','fag3','saga0','saga1','saga2','saga3','gunnar0','gunnar1','gunnar2','gunnar3','sten1','sten2','drak1','drak2','drak3','band1','band2','band3','silver1','silver2','pinn1','stock1','stock2','stock3','sol1','sol2','sol3','gos1','gos2','solf1','solf2'];
 const QUEST_CHAINS = [ {npc:'berit', name:'Bärplockarens besvär'}, {npc:'sigvard', name:'Skrivarkonsten'}, {npc:'holger', name:'Vaktarens jakt'}, {npc:'vera', name:'Örtkvinnans brygder'}, {npc:'ylva', name:'Vargarnas spår'}, {npc:'bo', name:'Björnjakten'}, {npc:'fritiof', name:'Fågelplågan'}, {npc:'saga', name:'Skrivarmästarens prov'}, {npc:'gunnar', name:'Garvarens lära'}, {npc:'dagny', name:'Drakvaktens prov'}, {npc:'kerstin', name:'Bandittornet'}, {npc:'solve', name:'Silverjägaren'}, {npc:'ruben', name:'Pinnskogen'}, {npc:'stina', name:'Stockskogen'}, {npc:'sunniva', name:'Solrosornas uppror'}, {npc:'gosta', name:'Glassbaren'}, {npc:'astrid', name:'Astronomens mätningar'} ];
@@ -13281,7 +13298,8 @@ Object.assign(QUESTS, {
 Object.assign(QUEST_SHORT, {cr1:'Samla 3 bär och 4 mossa och gör en Blåbärsmossamössa: Hantverk (H) → 🧵 Crafting.', cr2:'Samla 5 mossa och 2 bär och gör ett par Mossatofflor (H).'});
 for(let i=QUEST_ORDER.length-1;i>=0;i--) if(!QUESTS[QUEST_ORDER[i]]) QUEST_ORDER.splice(i,1);
 QUEST_ORDER.splice(QUEST_ORDER.indexOf('bar5')+1, 0, 'cr1', 'cr2');
-QUEST_ORDER.push('wh1');   // Berits whiskyleverans
+QUEST_ORDER.splice(QUEST_ORDER.indexOf('bar5')+1, 0, 'bar6');   // Berit: själar i det nya vapnet
+QUEST_ORDER.push('wh1');   // whiskyleveransen: tas hos Knut i Lövbyn, lämnas hos Berit
 QUEST_ORDER.splice(QUEST_ORDER.indexOf('vild2')+1, 0, 'vildcr');
 QUEST_ORDER.push('trj1','trj2','tro1','tro2');   // Myra i Träskhuset
 QUEST_ORDER.push('vlw1','vlesc');
@@ -13290,10 +13308,11 @@ QUEST_CHAINS.push({npc:'efterlyst', name:'Varulvslyan: efterlysningen'}, {npc:'i
 const npcVis = k => !NPCS[k].show || NPCS[k].show();
 
 /* ----- Eskort: Ivar hoppar ned från stenen, rullar och går sedan bara på marken. Han slåss mot fiender i vägen och måste hinna fram till portalerna ----- */
-const ESC = {hp:900, speed:120, gap:60, fight:110, lure:220, chase:300, leash:450, cd:.8, portal:110, far:520, roll:.5, rollV:240, swing:.42};
+const ESC = {hp:630, speed:120, gap:60, fight:110, lure:220, chase:300, leash:450, cd:.8/.7, portal:110, far:520, roll:.5, rollV:240, swing:.42};
 function startEscort(){
   const n=NPCS.ivar; G.escort={x:n.x, y:n.y, face:-1, hp:ESC.hp, maxHp:ESC.hp, atkCd:.5, invT:0, walkT:0, swingT:0,
     mode:'air', vx:-300, vy:-420, rollT:0, skip:platBelow(n.x,n.y)};   // hoppar ned åt vänster (mot utgången)
+  escExtraSpawns(false);
   log('🩹 <b>Jägaren Ivar</b> följer efter dig. Gå inte för fort – och skydda honom!','#ffcf9a'); toast('🩹 Ivar följer med dig.<br><small>Gå till lägret i Jaktmarken III.</small>');
 }
 function escortFail(why){
@@ -13753,22 +13772,22 @@ function questItemsSync(){
     let changed=false;
     for(const t of items){ const v=Math.min(Q.goals[t],consCount(t.slice(5))); if(q.prog[t]!==v){ q.prog[t]=v; changed=true; } }
     const done=questGoalsDone(id);
-    if(done && q.state==='active'){ q.state='complete'; toast(`✔ <b>${Q.name}</b> är klart!<br>Lämna in hos ${NPCS[Q.npc].name}.`); log(`✔ Uppdraget <b>${Q.name}</b> är klart – lämna in det hos ${NPCS[Q.npc].name}.`,'#7ee787'); changed=true; }
+    if(done && q.state==='active'){ q.state='complete'; toast(`✔ <b>${Q.name}</b> är klart!<br>Lämna in hos ${NPCS[qNpc(id)].name}.`); log(`✔ Uppdraget <b>${Q.name}</b> är klart – lämna in det hos ${NPCS[qNpc(id)].name}.`,'#7ee787'); changed=true; }
     else if(!done && q.state==='complete'){ q.state='active'; changed=true; }
     if(changed){ questLogKey=null; markDirty(); if(isOpen('quest')) renderQuest(); }
   }
 }
 function npcQuest(npcId){
-  const L=QUEST_ORDER.filter(id=>QUESTS[id].npc===npcId && questState(id)!=='claimed');
+  const L=QUEST_ORDER.filter(id=>qNpc(id)===npcId && questState(id)!=='claimed');
   for(const st of ['complete','offer','active','locked']){ const c=L.filter(id=>questState(id)===st); if(c.length) return c.find(id=>QUESTS[id].needItem)||c[0]; }
   return null;
 }
 const questLowLvl = id => { const Q=QUESTS[id]; return !G.ch.quests[id] && Q.lvl && G.ch.level<Q.lvl && (!Q.prev || questState(Q.prev)==='claimed') && !Q.needItem; };
 function npcMark(npcId){ if(!G.ch) return ''; const id=npcQuest(npcId); if(!id) return ''; const st=questState(id); return st==='offer'?'!':st==='complete'?'?':st==='locked'&&questLowLvl(id)?'!g':''; }
-function talkTo(npcId){ if(npcId==='knut'){ knutTalk(); return; }
+function talkTo(npcId){ if(npcId==='knut' && knutTalk()) return;
   if(npcId==='ivar' && G.mapId===37 && G.ch.quests.vlesc && G.ch.quests.vlesc.state==='active' && !G.escort){ startEscort(); return; }   /* försök igen efter ett misslyckat försök */ if(NPCS[npcId] && NPCS[npcId].bank){ openWin('bank'); return; } if(NPCS[npcId] && NPCS[npcId].merch){ G.ui.merch=npcId; G.ui.merchShow=null; openWin('merch'); return; } tutDone('talk'); G.ui.questNpc=npcId; G.ui.questId=npcQuest(npcId); openWin('quest'); }
 function npcNear(){ const p=G.p; if(!p) return null; for(const [id,n] of Object.entries(NPCS)) if(n.map===G.mapId && npcVis(id) && Math.abs(p.x-n.x)<42 && Math.abs(p.y-n.y)<6) return id; return null; }
-const npcHere = id => NPCS[QUESTS[id].npc].map===G.mapId;
+const npcHere = id => NPCS[qNpc(id)].map===G.mapId;
 function acceptQuest(id){
   if(questState(id)!=='offer') return;
   if(!npcHere(id)){ renderQuest(); return; }
@@ -13778,21 +13797,27 @@ function acceptQuest(id){
     if(Q.startGold){ ch.gold+=Q.startGold; log(`🎁 Du fick ${Q.startGold} guld.`,'#ffd23f'); } } }
   if(Object.keys(QUESTS[id].goals).some(t=>t.startsWith('craft_'))){ G.ui.hiCraft=true; updateBagHi(); }   // highlighta Hantverk-knappen
   if(id==='vlesc') startEscort();   /* eskorten börjar */
+  if(id==='wh1') knutGive();   /* Knut ger flaskan direkt */
   questItemsSync(); updateBagHi();
   log(`📜 Nytt uppdrag: <b>${QUESTS[id].name}</b>`,'#ffe066'); markDirty(true); questLogKey=null; closeWin('quest');   // samtalet stängs när man accepterat
 }
 /* Whiskyleveransen (wh1): Knut ger flaskan, 3 träffar med skada = flaskan går sönder och uppdraget börjar om (hämta en ny) */
 const WHISKY_HITS = 3;
-function carryBottle(){ const q=G.ch && G.ch.quests && G.ch.quests.wh1; return !!(q && q.bottle && q.state!=='done'); }   // bär flaskan i famnen: inga anfall (men man kan rulla)
-function knutTalk(){
+function carryBottle(){ const q=G.ch && G.ch.quests && G.ch.quests.wh1; return !!(q && q.bottle && (q.state==='active' || q.state==='complete')); }   // bär flaskan i famnen: inga anfall (men man kan rulla)
+function knutTalk(){   // true = Knut svarade själv, false = vanliga uppdragsdialogen (erbjuda / visa uppdraget)
   const q=G.ch.quests.wh1, st=questState('wh1');
-  if(st==='active' && !q.bottle){ q.bottle=1; q.hits=0; questEvent('whisky'); SFX.accept&&SFX.accept();
-    toast('🥃 Du fick Berits whisky!<br>Bär den till Berit på Jaktmarken I – <b>3 träffar och den går sönder</b>.'); log('🥃 Krögaren Knut: "Här är flaskan till Berit. Spring försiktigt nu!"','#e8b05a'); markDirty(true); }
-  else if(q && q.bottle) throttleMsg('knut','🥃 Krögaren Knut: "Flaskan har du ju redan – spring till Berit!"','#e8b05a');
+  if(st==='offer' || (st==='locked' && questLowLvl('wh1'))) return false;
+  if(st==='active' && !q.bottle){ knutGive(); return true; }
+  else if(q && q.bottle && st!=='claimed') throttleMsg('knut','🥃 Krögaren Knut: "Flaskan har du ju redan – spring till Berit!"','#e8b05a');
   else throttleMsg('knut','🥃 Krögaren Knut: "Välkommen till krogen! Tyvärr har vi bara stängt för inventering idag."','#e8b05a');
+  return true;
+}
+function knutGive(){
+  const q=G.ch.quests.wh1; if(!q || q.bottle) return; { q.bottle=1; q.hits=0; questEvent('whisky'); SFX.accept&&SFX.accept();
+    toast('🥃 Du fick Berits whisky!<br>Bär den till Berit på Jaktmarken I – <b>3 träffar och den går sönder</b>.'); log('🥃 Krögaren Knut: "Här är flaskan till Berit. Spring försiktigt nu!"','#e8b05a'); markDirty(true); }
 }
 function whiskyHit(){
-  const q=G.ch && G.ch.quests && G.ch.quests.wh1; if(!q || !q.bottle || q.state==='done') return; const p=G.p;
+  const q=G.ch && G.ch.quests && G.ch.quests.wh1; if(!carryBottle()) return; const p=G.p;
   q.hits=(q.hits||0)+1;
   if(q.hits<WHISKY_HITS){ G.fx.push({type:'text',x:p.x,y:p.y-p.h-40,text:`🥃 Flaskan skvalpar! (${q.hits}/${WHISKY_HITS})`,color:'#e8b05a',t:0,dur:1.1,size:13}); markDirty(); return; }
   q.bottle=0; q.hits=0; q.state='active'; q.prog={};   // flaskan gick sönder – uppdraget misslyckades, hämta en ny hos Knut
@@ -13807,7 +13832,7 @@ function questEvent(type){
     const need=Q.goals[type]; if(!need || (q.prog[type]||0)>=need) continue;
     q.prog[type]=(q.prog[type]||0)+1;
     questPop(id, type);
-    if(questGoalsDone(id)){ q.state='complete'; toast(`✔ <b>${Q.name}</b> är klart!<br>Lämna in hos ${NPCS[Q.npc].name}.`); log(`✔ Uppdraget <b>${Q.name}</b> är klart – lämna in det hos ${NPCS[Q.npc].name}.`,'#7ee787'); }
+    if(questGoalsDone(id)){ q.state='complete'; toast(`✔ <b>${Q.name}</b> är klart!<br>Lämna in hos ${NPCS[qNpc(id)].name}.`); log(`✔ Uppdraget <b>${Q.name}</b> är klart – lämna in det hos ${NPCS[qNpc(id)].name}.`,'#7ee787'); }
     markDirty(); questLogKey=null; if(isOpen('quest')) renderQuest();
   }
   updateBagHi();
@@ -13878,7 +13903,7 @@ function claimQuest(id, chosen){
     log(G.touch?'🎒 Ny utrustning! Tryck på väskan och sedan på föremålet → Utrusta.':'🎒 Ny utrustning! Öppna väskan (I) och dra föremålet till din gubbe – eller dubbelklicka på det.','#ffe066');
   }
   gainExp(Q.exp, false, 0, false);
-  G.ui.questId=npcQuest(Q.npc); questLogKey=null; refreshOpen(); renderQuest(); markDirty(true);
+  G.ui.questId=npcQuest(G.ui.questNpc||Q.npc); questLogKey=null; refreshOpen(); renderQuest(); markDirty(true);
 }
 let questLogKey=null;
 function renderQuestLog(){
@@ -13901,9 +13926,9 @@ function qlogCollapsed(){ const v=localStorage.getItem('jaktmarken_qcol'); retur
 $('#questLog').addEventListener('click',e=>{ if(e.target.closest('[data-qtog]')){ e.stopPropagation(); localStorage.setItem('jaktmarken_qcol', qlogCollapsed()?'0':'1'); questLogKey=null; renderQuestLog(); return; } if(e.target.closest('[data-qlog]')){ openWin('qlog'); return; } const q=e.target.closest('[data-q]'); if(!q) return; G.ui.questId=q.dataset.q; G.ui.questNpc=QUESTS[q.dataset.q].npc; openWin('quest'); });
 function renderQuest(){
   if(G.ui.qAbandon && G.ui.qAbandon!==G.ui.questId) G.ui.qAbandon=null;
-  if(!G.ui.questNpc && !G.ui.questId){ const f=QUEST_ORDER.find(i=>['active','complete'].includes(questState(i))) || QUEST_ORDER.find(i=>questState(i)==='offer'); if(f){ G.ui.questId=f; G.ui.questNpc=QUESTS[f].npc; } }
+  if(!G.ui.questNpc && !G.ui.questId){ const f=QUEST_ORDER.find(i=>['active','complete'].includes(questState(i))) || QUEST_ORDER.find(i=>questState(i)==='offer'); if(f){ G.ui.questId=f; G.ui.questNpc=qNpc(f); } }
   if(!G.ui.questNpc && !G.ui.questId){ $('#questBody').innerHTML=`<div>Du har inga uppdrag just nu.</div><div class="row" style="margin-top:10px"><button class="btn sec" data-qa="later">Stäng</button></div>`; return; }
-  const npcId=G.ui.questNpc || (G.ui.questId && QUESTS[G.ui.questId].npc), npc=NPCS[npcId];
+  const npcId=G.ui.questNpc || (G.ui.questId && qNpc(G.ui.questId)), npc=NPCS[npcId];
   const id=G.ui.questId;
   let h=npc?`<div style="font-weight:900;color:#ffe9a8;margin-bottom:6px">💬 ${npc.name}</div>`:'';
   if(!id && npc && npc.train){   // biljett till stocktåget
@@ -14050,10 +14075,19 @@ function drawThornArrow(){   // Genom törnet: pil som pekar på snåret man ska
     ctx.beginPath(); ctx.moveTo(x+b+dir*24,y); ctx.lineTo(x+b,y-17); ctx.lineTo(x+b,y-7); ctx.lineTo(x+b-dir*20,y-7); ctx.lineTo(x+b-dir*20,y+7); ctx.lineTo(x+b,y+7); ctx.lineTo(x+b,y+17); ctx.closePath(); ctx.fill(); ctx.stroke(); lab(x-dir*60,y+40); }
   ctx.restore();
 }
+const PATH_ARROW = {21:{to:1, txt:'Vidare till Jaktmarken I'}, 1:{to:2, txt:'Vidare till Jaktmarken II'}, 2:{to:3, txt:'Vidare till Jaktmarken III'}};
+function pathArrow(){   // alla uppdrag på banan är inlämnade och man har inte börjat på nästa bana än → pil mot portalen dit
+  const P=PATH_ARROW[G.mapId]; if(!P) return null;
+  const onMap=m=>QUEST_ORDER.filter(id=>NPCS[QUESTS[id].npc] && NPCS[QUESTS[id].npc].map===m);
+  const here=onMap(G.mapId); if(!here.length || !here.every(id=>questState(id)==='claimed')) return null;
+  if(onMap(P.to).some(id=>G.ch.quests[id])) return null;
+  return P;
+}
 function drawPortalArrow(){   // uppdrag med arrow:{map,to}: pil mot portalen dit man ska
   if(!G.ch || !G.p) return; const ch=G.ch;
-  const id=QUEST_ORDER.find(id=>{ const A=QUESTS[id].arrow; return A && A.map===G.mapId && questState(id)==='active'; }); if(!id) return;
-  const A=QUESTS[id].arrow, po=(curPortals()).find(o=>o.to===A.to); if(!po) return;
+  const id=QUEST_ORDER.find(id=>{ const A=QUESTS[id].arrow; return A && A.map===G.mapId && questState(id)==='active'; });
+  const A=id ? QUESTS[id].arrow : pathArrow(); if(!A) return;
+  const po=(curPortals()).find(o=>o.to===A.to); if(!po) return;
   const V=G.view, t=G.time, txt=A.txt+(po.x>G.p.x?' →':' ←');
   if(Math.abs(po.x-G.p.x)<60 && Math.abs(po.y-G.p.y)<80) return;
   ctx.save(); ctx.lineJoin='round'; ctx.fillStyle='#ff9a3a'; ctx.strokeStyle='#4a1a00'; ctx.lineWidth=3;
@@ -15118,6 +15152,17 @@ function partyAsk(from, m){
 /* =====================================================================
    HUVUDLOOP
    ===================================================================== */
+/* Speltid per gubbe (ch.playT, sekunder): räknas bara när man varit aktiv senaste minuten */
+const AFK_T = 60;
+let lastAct = performance.now();
+for(const ev of ['keydown','pointerdown','pointermove','touchstart','wheel']) addEventListener(ev, ()=>{ lastAct=performance.now(); }, {passive:true, capture:true});
+function playTick(raw){
+  const ch=G.ch; if(G.mode!=='game' || !ch || document.hidden) return;
+  if((performance.now()-lastAct)/1000 > AFK_T) return;
+  const before=ch.playT||0; ch.playT=before+Math.min(raw,1);
+  if(Math.floor(ch.playT/60)!==Math.floor(before/60)){ markDirty(); const el=$('#playTime'); if(el) el.textContent=fmtPlay(ch.playT); }
+}
+function fmtPlay(sec){ const m=Math.floor((sec||0)/60), h=Math.floor(m/60); return `⏱️ Speltid: ${h?h+' h ':''}${m%60} min`; }
 function update(dt){
   G.time+=dt; if(G.shakeT>0) G.shakeT=Math.max(0,G.shakeT-dt);
   if(G.mode==='game' && G.p){ updatePlayer(dt); checkContact(); }
@@ -15128,6 +15173,7 @@ function update(dt){
 let last=performance.now();
 function frame(now){
   const raw=(now-last)/1000, dt=Math.min(0.05,raw); last=now; perfTick(raw);
+  playTick(raw);
   try{ update(dt); }catch(e){ console.error(e); }
   try{ render(); }catch(e){ console.error(e); }
   requestAnimationFrame(frame);
