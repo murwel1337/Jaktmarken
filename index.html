@@ -1772,6 +1772,105 @@ function vlSwipeVis(m){   // klöser när en spelare är nära framför den
   return false;
 }
 LW_PAL.vulv = {main:'#5e564e',dark:'#2c2622',trim:'#d8c49a',stitch:'#ffd75a',like:'fur'};
+/* =====================================================================
+   NYA ZONER (2026-12-09): Trollskogen (16–21), Kloakerna (18–24) och Gruvan (22–45)
+   ===================================================================== */
+Object.assign(CONS, {
+  irrsken:{kind:'mat', name:'Irrsken', sell:14, desc:'Ett litet, flämtande ljus som en lyktgubbe lämnat efter sig. Används av Crafting.'},
+  vittrehar:{kind:'mat', name:'Vittrehår', sell:15, desc:'Ett silvrigt hårstrå från en vittra. Det känns kallt som dimma. Används av Crafting.'},
+  trollmossa:{kind:'mat', name:'Trollmossa', sell:16, desc:'Tjock, seg mossa från ett mossatroll. Den växer fortfarande. Används av Crafting.'},
+  rattsvans:{kind:'mat', name:'Råttsvans', sell:15, desc:'En lång, fjällig svans från en jätteråtta i Kloakerna. Används av Crafting.'},
+  kloakslem:{kind:'mat', name:'Kloakslem', sell:16, desc:'Grönt, bubblande slem från slemklumparna i Kloakerna. Används av Crafting – och av Alkemisten Algot.'},
+  smuggelgods:{kind:'mat', name:'Smuggelgods', sell:20, desc:'Ett litet paket med okänt innehåll, hopknutet med snöre. Används av Crafting.'},
+  krut:{kind:'mat', name:'Koboldkrut', sell:24, desc:'Svart krut från koboldernas dynamit. Hantera varsamt! Används av Crafting.'},
+  trolltand:{kind:'mat', name:'Gruvtrollstand', sell:28, desc:'En trubbig, stenhård tand från ett gruvtroll. Används av Crafting.'},
+  kristall:{kind:'mat', name:'Spindelkristall', sell:36, desc:'En glödande kristall från en kristallspindels rygg. Används av Crafting.'},
+  jarnmalm:{kind:'mat', name:'Järnmalm', sell:40, desc:'Tung, rostbrun malm från en malmklump. Används av Crafting.'},
+  morkeressens:{kind:'mat', name:'Mörkeressens', sell:55, desc:'En flaska ren skugga från Avgrunden. Den suger åt sig ljuset runt omkring. Används av Crafting.'},
+});
+Object.assign(LW_PAL, {
+  troll:{main:'#6a7a3a',dark:'#33401c',trim:'#c8b878',stitch:'#9ad85a'},
+  kloak:{main:'#4a6a5a',dark:'#22342a',trim:'#d8c04a',stitch:'#f0e070'},
+  gruva:{main:'#6a5440',dark:'#2e2218',trim:'#ffcf5a',stitch:'#e8e0c8'},
+  kristall:{main:'#7a6ad8',dark:'#2e2470',trim:'#9af0ff',stitch:'#ffffff'},
+  morker:{main:'#2e2838',dark:'#0e0a14',trim:'#b080ff',stitch:'#e8d0ff'},
+});
+// Utrustningsset som monstren i zonerna droppar (vapnen heter yxa18, bage18 … så att silvermonster hittar dem)
+const TROLL_POOL=[], KLOAK_POOL=[], GRUVA1_POOL=[], GRUVA2_POOL=[], GRUVA3_POOL=[];
+function zoneSet(pool, L, look, arm, wpn){
+  for(const [slot,name] of arm){ const id=slot+L; if(BASES[id]) console.error('Dubbelt föremål', id); gearBase(id,slot,name,L); if(look && ['brost','byxor','handskar','skor','balte','mantel'].includes(slot)) BASES[id].look=look; pool.push(id); }
+  WT_ALL.forEach((wt,i)=>{ const id=wt+L; if(BASES[id]) console.error('Dubbelt föremål', id); gearBase(id,'vapen',wpn[i],L,wt); pool.push(id); });
+}
+zoneSet(TROLL_POOL, 18, 'troll', [['brost','Näverväst'],['byxor','Näverbyxor'],['handskar','Mosshandskar'],['skor','Trollskor'],['hjalm','Svamphatt'],['mantel','Lavmanteln']],
+  ['Trollklubban','Vittrebågen','Irrblosstaven','Vittrekniven','Trollnävarna','Mossiga kannan']);
+zoneSet(KLOAK_POOL, 19, 'kloak', [['brost','Kloakrock'],['byxor','Vadarbyxor'],['handskar','Gummihandskar'],['skor','Gummistövlar'],['hjalm','Rörmokarmössa'],['balte','Verktygsbälte']],
+  ['Rörtången','Slangbågen','Rörstaven','Råttkniven','Rörnävarna','Kloakkannan']);
+zoneSet(GRUVA1_POOL, 27, 'gruva', [['brost','Gruvjackan'],['byxor','Gruvbyxor'],['handskar','Gruvhandskar'],['skor','Gruvkängor'],['hjalm','Lykthjälm'],['axel','Läderaxlar'],['balte','Lyktbälte'],['mantel','Sotiga manteln']],
+  ['Gruvhackan','Koboldbågen','Lyktstaven','Koboldkniven','Malmnävarna','Gruvkannan']);
+zoneSet(GRUVA2_POOL, 33, 'kristall', [['brost','Kristallpansar'],['byxor','Kristallbyxor'],['handskar','Kristallhandskar'],['skor','Kristallstövlar'],['hjalm','Kristallhjälm'],['axel','Kristallaxlar'],['balte','Kristallbälte'],['mantel','Kristallmanteln']],
+  ['Kristallyxan','Kristallbågen','Kristallstaven','Kristallkniven','Kristallnävarna','Kristallkannan']);
+zoneSet(GRUVA3_POOL, 40, 'morker', [['brost','Avgrundspansar'],['byxor','Avgrundsbyxor'],['handskar','Avgrundshandskar'],['skor','Avgrundsstövlar'],['hjalm','Avgrundshjälm'],['axel','Avgrundsaxlar'],['balte','Avgrundsbälte'],['mantel','Avgrundsmanteln']],
+  ['Avgrundsyxan','Skuggbågen','Mörkerstaven','Skuggkniven','Avgrundsnävarna','Skuggkannan']);
+// Starka Rare-föremål (0,2 %) – ett per vanligt monster – och minibossarnas föremål
+Object.assign(BASES, {
+  irrlykta:    {id:'irrlykta',    slot:'halsband', name:'Irrlyktan',            req:16, armor:1,  fixed:{str:3,int:6,agi:4},    atk:2, cdr:4, look:'troll'},     // lyktgubbe
+  vittreslojan:{id:'vittreslojan',slot:'mantel',   name:'Vittrornas slöja',     req:17, armor:7,  fixed:{str:4,int:5,agi:6},    atk:2, dodge:3, look:'troll'},   // vittra
+  trollpals:   {id:'trollpals',   slot:'brost',    name:'Mossatrollets päls',   req:19, armor:17, fixed:{str:9,int:3,agi:3},    atk:2, hpreg:5, look:'troll'},   // mossatroll
+  trollkrona:  {id:'trollkrona',  slot:'hjalm',    name:'Bergatrollets krona',  req:21, armor:14, fixed:{str:8,int:8,agi:8},    atk:3, hpreg:5, look:'troll'},   // Bergatrollet
+  rattring:    {id:'rattring',    slot:'ring',     name:'Råttsvansringen',      req:18, armor:2,  fixed:{str:5,int:5,agi:5},    atk:2, move:5, look:'kloak'},    // jätteråtta
+  slemhjalm:   {id:'slemhjalm',   slot:'hjalm',    name:'Slemhjälmen',          req:20, armor:14, fixed:{str:6,int:6,agi:6},    atk:2, hpreg:5, look:'kloak'},   // slemklump
+  smuggelkappa:{id:'smuggelkappa',slot:'mantel',   name:'Smugglarens kappa',    req:23, armor:9,  fixed:{str:7,int:7,agi:7},    atk:3, dodge:3, look:'kloak'},   // smugglare
+  rattkrona:   {id:'rattkrona',   slot:'hjalm',    name:'Råttkungens krona',    req:24, armor:16, fixed:{str:9,int:9,agi:9},    atk:3, move:5, look:'kloak'},    // Råttkungen
+  koboldbalte: {id:'koboldbalte', slot:'balte',    name:'Koboldens dynamitbälte',req:22,armor:10, fixed:{str:6,int:6,agi:6},    atk:3, cdmg:6, look:'gruva'},    // kobold
+  gruvhjalm:   {id:'gruvhjalm',   slot:'hjalm',    name:'Gruvtrollets hjälm',   req:26, armor:19, fixed:{str:10,int:4,agi:4},   atk:3, hpreg:6, look:'gruva'},   // gruvtroll
+  kristallring:{id:'kristallring',slot:'ring',     name:'Spindelkristallringen',req:31, armor:3,  fixed:{str:8,int:8,agi:8},    atk:5, aspd:4, look:'kristall'}, // kristallspindel
+  malmvantar:  {id:'malmvantar',  slot:'handskar', name:'Malmvantarna',         req:35, armor:20, fixed:{str:11,int:7,agi:7},   atk:5, cdmg:8, look:'kristall'}, // malmklump
+  morkermantel:{id:'morkermantel',slot:'mantel',   name:'Mörkermanteln',        req:41, armor:15, fixed:{str:12,int:12,agi:12}, atk:6, dodge:5, look:'morker'},  // mörkerväsen
+  gruvfrunring:{id:'gruvfrunring',slot:'ring',     name:'Gruvfruns ring',       req:44, armor:4,  fixed:{str:14,int:14,agi:14}, atk:8, cdmg:10, look:'morker'},  // Gruvfrun (epic)
+});
+// Hantverk med de nya materialen
+CRB('crCloakVittra','mantel','Vittrornas dimkappa',18,10,{str:7,int:7,agi:7},{look:'troll',dodge:3});
+CRB('crBootTroll','skor','Mosstramparna',19,12,{str:8,int:8,agi:8},{look:'troll',move:6});
+CRB('crGlovKloak','handskar','Kloakrensarens handskar',21,13,{str:9,int:9,agi:9},{look:'kloak',atk:2});
+CRB('crBeltSmugg','balte','Smugglarbältet',23,14,{str:10,int:10,agi:10},{look:'kloak',atk:2,cdmg:5});
+CRB('crHatGruva','hjalm','Gruvlampan',27,19,{str:12,int:12,agi:12},{look:'gruva',atk:3,xp:5});
+CRB('crChestKristall','brost','Kristallbrynjan',33,26,{str:15,int:15,agi:15},{look:'kristall',atk:4,hpreg:6});
+CRB('crCloakMorker','mantel','Skuggväven',41,24,{str:20,int:20,agi:20},{look:'morker',atk:7,dodge:5});
+for(const [tier,L,names,mv,ov] of [[6,35,['Malmklyvaren','Kristallsträngen','Kristallspiran','Kristallstiletten','Järnnävarna','Kristallkannan'],22,8],[7,42,['Avgrundsklyvaren','Skuggsträngen','Mörkerspiran','Skuggstiletten','Avgrundsknogarna','Skuggregnskannan'],28,10]])
+  WT_ALL.forEach((wt,i)=>{ const id='cr'+wt+tier; gearBase(id,'vapen',names[i],L,wt); Object.assign(BASES[id],{craft:true, fixed:{str:ov,int:ov,agi:ov,[CR_MAIN[wt]]:mv}}); });
+/* Monstren. Från level 29 växer monstrens EXP och guld 10 % extra per level, så att en level i Gruvan
+   kräver ungefär lika många monster som en level i Träsket (EXP-kurvan ökar 15 % per level). */
+function zoneMob(o, k={}){
+  const d=mobDefine(o), x=Math.pow(1.1, Math.max(0, o.lvl-28));
+  d.hp=Math.round(d.hp*(k.hp||1)); d.touch=Math.round(d.touch*(k.touch||1));
+  d.exp=Math.round(d.exp*x*(k.exp||1)*10)/10; d.gold=Math.round(d.gold*x*(k.gold||1));
+  return d;
+}
+const zoneMini = (o, extra={}) => { const b=zoneMob({drop:0, pool:[], boss:true, mini:true, ...o}); b.hp*=12; b.touch=Math.round(b.touch*1.5); b.exp*=8; b.gold*=6; b.book=[1,5,15,40]; return Object.assign(b, extra); };
+Object.assign(MOBS, {
+  // Trollskogen
+  lyktgubbe: zoneMob({lvl:16, name:'Lyktgubbe', speed:120, w:36, h:42, drop:0.02, pool:TROLL_POOL, maxRar:'uncommon', mat:'irrsken', matP:.12, map:41, fly:true, loot:[['irrlykta',.002,'rare']]}, {hp:.6}),
+  vittra:    zoneMob({lvl:17, name:'Vittra', speed:82, w:32, h:76, drop:0.02, pool:TROLL_POOL, maxRar:'uncommon', mat:'vittrehar', matP:.12, map:41, vittra:true, loot:[['vittreslojan',.002,'rare']]}),
+  mossatroll:zoneMob({lvl:19, name:'Mossatroll', speed:46, w:72, h:80, drop:0.025, pool:TROLL_POOL, maxRar:'uncommon', mat:'trollmossa', matP:.13, map:42, tthrow:true, loot:[['trollpals',.002,'rare']]}, {hp:1.3}),
+  bergatroll:zoneMini({lvl:21, name:'Bergatrollet', speed:38, w:120, h:160, map:42, rocks:true, tthrow:true,
+    miniMsg:'⛰️ <b style="color:#c8d08a">Bergatrollet</b> har vaknat i skogen!'}, {oneOf:[['trollkrona',.3,'rare'],['scrGlov',.35],['scrReset',.35]], extra:[['trollmossa',.6]]}),
+  // Kloakerna
+  ratta:     zoneMob({lvl:18, name:'Jätteråtta', speed:112, w:58, h:32, drop:0.02, pool:KLOAK_POOL, maxRar:'uncommon', mat:'rattsvans', matP:.13, map:38, flock:true, loot:[['rattring',.002,'rare']]}, {hp:.85}),
+  slem:      zoneMob({lvl:20, name:'Slemklump', speed:38, w:58, h:48, drop:0.025, pool:KLOAK_POOL, maxRar:'uncommon', mat:'kloakslem', matP:.13, map:38, split:true, loot:[['slemhjalm',.002,'rare']]}, {hp:1.1}),
+  slemmini:  zoneMob({lvl:18, name:'Liten slemklump', speed:66, w:30, h:26, drop:0, pool:[], mat:'kloakslem', matP:.05, map:38}, {hp:.35, exp:.5, gold:.5}),
+  smugglare: zoneMob({lvl:23, name:'Smugglare', speed:94, w:30, h:52, drop:0.025, pool:KLOAK_POOL, maxRar:'rare', mat:'smuggelgods', matP:.12, map:39, axe:true, axeEvery:3, loot:[['smuggelkappa',.002,'rare']], extra:[['scrGlov',.008]]}),
+  rattkung:  zoneMini({lvl:24, name:'Råttkungen', speed:72, w:110, h:74, map:39, summon:'ratta', rush:true,
+    miniMsg:'👑 <b style="color:#e8d070">Råttkungen</b> har krupit upp ur avloppet!'}, {oneOf:[['rattkrona',.3,'rare'],['scrGlov',.35],['scrAtk4',.35]], extra:[['rattsvans',.8]]}),
+  // Gruvan
+  kobold:    zoneMob({lvl:22, name:'Kobold', speed:86, w:36, h:48, drop:0.025, pool:GRUVA1_POOL, maxRar:'uncommon', mat:'krut', matP:.13, map:45, dyn:true, loot:[['koboldbalte',.002,'rare']]}),
+  gruvtroll: zoneMob({lvl:26, name:'Gruvtroll', speed:50, w:76, h:88, drop:0.025, pool:GRUVA1_POOL, maxRar:'uncommon', mat:'trolltand', matP:.12, map:45, slam:true, loot:[['gruvhjalm',.002,'rare']]}, {hp:1.4}),
+  kspindel:  zoneMob({lvl:31, name:'Kristallspindel', speed:80, w:78, h:46, drop:0.025, pool:GRUVA2_POOL, maxRar:'uncommon', mat:'kristall', matP:.12, map:46, kshoot:true, loot:[['kristallring',.002,'rare']]}),
+  malmklump: zoneMob({lvl:35, name:'Malmklump', speed:40, w:72, h:72, drop:0.025, pool:GRUVA2_POOL, maxRar:'uncommon', mat:'jarnmalm', matP:.12, map:46, harden:true, loot:[['malmvantar',.002,'rare']], extra:[['malmSilver',.004]]}, {hp:1.4}),
+  morker:    zoneMob({lvl:41, name:'Mörkerväsen', speed:128, w:52, h:58, drop:0.025, pool:GRUVA3_POOL, maxRar:'rare', mat:'morkeressens', matP:.1, map:47, dark:true, loot:[['morkermantel',.002,'rare']]}, {hp:.75}),
+  gruvfrun:  zoneMini({lvl:45, name:'Gruvfrun', speed:58, w:64, h:128, map:47, crys:true, summon:'morker',
+    miniMsg:'💎 <b style="color:#c9a0ff">Gruvfrun</b> stiger ur berget!'}, {oneOf:[['gruvfrunring',.3,'epic'],['scrAtk4',.35],['scrJew',.35]], extra:[['morkeressens',.6],['kristall',.6]]}),
+});
+const ZONE_MOBS = ['lyktgubbe','vittra','mossatroll','bergatroll','ratta','slem','slemmini','smugglare','rattkung','kobold','gruvtroll','kspindel','malmklump','morker','gruvfrun'];
 // Arenans fjärde boss: lika mycket starkare än Askdraken som Askdraken är starkare än Mossjätten
 MOBS.bbandit = arenaBoss({lvl:23, name:'Banditernas bandit', speed:Math.round(68*68/52), w:120, h:150, map:26, stage:4}, Math.round(7000*7000/4000), Math.round(1700*1700/1000), Math.round(500*500/320));
 MOBS.bbandit.touch = Math.round(MOBS.askdrake.touch*MOBS.askdrake.touch/MOBS.mossjatte.touch);
@@ -1783,6 +1882,7 @@ const oreMob = t => !!(MOBS[t] && (MOBS[t].mini || t==='stenappa'));
 for(const k in MOBS) if(MOBS[k].fly) MOBS[k].touch=Math.max(1,Math.round(MOBS[k].touch*.7));   /* flygande monster gör 30 % mindre skada */
 const MOB_ORDER = ['flugsvamp','blabar','mossa','kissekatt','vildhund','varg','bjorn','skata','hok','pinne','stock','drake','sten','bandit','banditboss','stenappa','jattebar','mossjatte','askdrake','solros','solstrale','eldtunga','stockholm','odla','krokodil','krokoloco','bbandit','krokoman','snigel','snigel2','snigel3'];
 MOB_ORDER.push('varulv');   // nya monster läggs alltid sist
+MOB_ORDER.push(...ZONE_MOBS);   // Trollskogen, Kloakerna och Gruvan (ordningen får aldrig ändras)
 /* Silvermonster: 1% chans vid varje spawn. Dubbelt så stort, 5x HP och skada, 3x EXP, droppar alltid ett föremål. */
 const RARE_CHANCE = 0.01;
 const RARE_DEFS = {};
@@ -2332,7 +2432,7 @@ function drawSewerWall(){
   const y0=V.y1-4, y1=906;
   ctx.save(); ctx.fillStyle=SEWER_PAT; ctx.fillRect(V.x1-4,y0,V.x2-V.x1+8,y1-y0);
   // valv med galler längre in i tunnlarna
-  for(let x=300;x<2400;x+=600){ if(x<V.x1-200||x>V.x2+200) continue;
+  for(let x=300;x<WORLD.w;x+=600){ if(x<V.x1-200||x>V.x2+200) continue;
     const g=ctx.createRadialGradient(x,880,10,x,860,170); g.addColorStop(0,'#030503'); g.addColorStop(1,'#141a14'); ctx.fillStyle=g;
     ctx.beginPath(); ctx.moveTo(x-130,904); ctx.lineTo(x-130,800); ctx.quadraticCurveTo(x,640,x+130,800); ctx.lineTo(x+130,904); ctx.closePath(); ctx.fill();
     ctx.strokeStyle='#4a5248'; ctx.lineWidth=10; ctx.stroke(); ctx.strokeStyle='rgba(0,0,0,.5)'; ctx.lineWidth=2; ctx.stroke();
@@ -2340,7 +2440,7 @@ function drawSewerWall(){
   // tjockt rör längs väggen med flänsar och rost
   const py=560; if(py>V.y1-40 && py<V.y2+40){ const g=ctx.createLinearGradient(0,py-22,0,py+22); g.addColorStop(0,'#7a8a78'); g.addColorStop(.45,'#4a5a48'); g.addColorStop(1,'#222a22');
     ctx.fillStyle=g; ctx.fillRect(V.x1-4,py-22,V.x2-V.x1+8,44); ctx.strokeStyle='#121612'; ctx.lineWidth=2; ctx.strokeRect(V.x1-4,py-22,V.x2-V.x1+8,44);
-    for(let x=100;x<2400;x+=260){ if(x<V.x1-30||x>V.x2+30) continue; ctx.fillStyle='#5a6a58'; ctx.fillRect(x-7,py-27,14,54); ctx.strokeRect(x-7,py-27,14,54); ctx.fillStyle='rgba(140,70,30,.5)'; ctx.beginPath(); ctx.ellipse(x+40,py+10,16,6,0,0,7); ctx.fill(); }
+    for(let x=100;x<WORLD.w;x+=260){ if(x<V.x1-30||x>V.x2+30) continue; ctx.fillStyle='#5a6a58'; ctx.fillRect(x-7,py-27,14,54); ctx.strokeRect(x-7,py-27,14,54); ctx.fillStyle='rgba(140,70,30,.5)'; ctx.beginPath(); ctx.ellipse(x+40,py+10,16,6,0,0,7); ctx.fill(); }
     for(const x of [480,1300,2000]){ if(x<V.x1-30||x>V.x2+30) continue; ctx.fillStyle=g; ctx.fillRect(x-16,py+22,32,120); ctx.strokeStyle='#121612'; ctx.strokeRect(x-16,py+22,32,120);   // rör ner med droppande slem
       const ph=(t*.7+x*.003)%1; ctx.fillStyle='#8ae04a'; ctx.beginPath(); ctx.ellipse(x,py+150+ph*80,3,4+ph*2,0,0,7); ctx.fill(); ctx.fillStyle='rgba(140,230,80,.35)'; ctx.beginPath(); ctx.ellipse(x,py+146,10,4,0,0,7); ctx.fill(); } }
   // taket: mörker
@@ -2490,6 +2590,94 @@ MAPS[15] = {name:'Stockskogen', terrain:'logs', start:{x:250,y:760}, sign:{x:470
   spawns:[['stock','g1',[700,950,1200,1450,1700,1950,2200,2450,2700]], ['stock','a',[700,1000,1300,1600,1900,2200,2500,2800]],
     ['stock','b',[500,800,1100,1400,1700,2000,2300,2600]], ['stock','c',[1000,1300,1600,1900]]],
   portals:[{x:70, y:900, to:14, toX:2930, toY:900}, {x:2930, y:900, to:18, toX:150, toY:900}, {x:1500, y:480, to:23, toX:200, toY:900}]};
+/* =====================================================================
+   NYA ZONER: Trollskogen (via Stockskogen II), Kloakerna (via brunnslocket i Lövbyn) och Gruvan (via Stenmarken)
+   ===================================================================== */
+const stoneL = (id,x1,x2,y,floor) => ({id, x1, x2, y, floor, wood:true, kind:'stone'});
+const scafL  = (id,x1,x2,y,floor) => ({id, x1, x2, y, floor, wood:true, kind:'scaf'});
+// Trollskogen I–II och den dolda Trollkungens sal
+const TROLL1_PLATS = [{id:'g1', x1:0, x2:3000, y:900, solid:true, floor:1},
+  {id:'a', x1:200, x2:900, y:770, floor:2}, {id:'b', x1:1150, x2:1850, y:770, floor:2}, {id:'c', x1:2100, x2:2800, y:770, floor:2},
+  {id:'d', x1:600, x2:1350, y:640, floor:3}, {id:'e', x1:1650, x2:2400, y:640, floor:3}, {id:'f', x1:1050, x2:1950, y:510, floor:4}];
+const TROLL1_ROPES = [{x:300, top:770, bottom:900}, {x:1250, top:770, bottom:900}, {x:2200, top:770, bottom:900}, {x:700, top:640, bottom:770}, {x:2300, top:640, bottom:770}, {x:1150, top:510, bottom:640}];
+const TROLL2_PLATS = [{id:'g1', x1:0, x2:3400, y:900, solid:true, floor:1},
+  {id:'a', x1:250, x2:950, y:760, floor:2}, {id:'b', x1:1300, x2:2000, y:760, floor:2}, {id:'c', x1:2400, x2:3100, y:760, floor:2},
+  {id:'d', x1:700, x2:1500, y:620, floor:3}, {id:'e', x1:1900, x2:2700, y:620, floor:3}, {id:'top', x1:1200, x2:2250, y:480, floor:4}];
+const TROLL2_ROPES = [{x:350, top:760, bottom:900}, {x:1400, top:760, bottom:900}, {x:3000, top:760, bottom:900}, {x:800, top:620, bottom:760}, {x:2600, top:620, bottom:760}, {x:1300, top:480, bottom:620}];
+const DEN_PLATS = (stone) => [{id:'g1', x1:0, x2:1900, y:900, solid:true, floor:1},
+  ...[['L1',120,820,770,2],['R1',1080,1780,770,2],['mid',560,1340,640,3],['L3',100,700,510,4],['R3',1200,1800,510,4]].map(([id,x1,x2,y,f])=>stone?stoneL(id,x1,x2,y,f):{id,x1,x2,y,floor:f})];
+const DEN_ROPES = [{x:200, top:770, bottom:900}, {x:1700, top:770, bottom:900}, {x:640, top:640, bottom:770}, {x:1260, top:640, bottom:770}, {x:620, top:510, bottom:640}, {x:1280, top:510, bottom:640}];
+// Kloakerna I–II och det dolda Råttboet
+const KLOAK1_PLATS = [{id:'g1', x1:0, x2:2800, y:900, solid:true, floor:1},
+  stoneL('a',180,900,760,2), stoneL('b',1150,1650,760,2), stoneL('c',1900,2620,760,2), stoneL('d',550,1250,620,3), stoneL('e',1550,2250,620,3), stoneL('f',1000,1800,480,4)];
+const KLOAK1_ROPES = [{x:260, top:760, bottom:900}, {x:1400, top:760, bottom:900}, {x:2540, top:760, bottom:900}, {x:620, top:620, bottom:760}, {x:2180, top:620, bottom:760}, {x:1080, top:480, bottom:620}];
+const KLOAK2_PLATS = [{id:'g1', x1:0, x2:3200, y:900, solid:true, floor:1},
+  stoneL('a',250,1050,760,2), stoneL('b',1400,2000,760,2), stoneL('c',2350,3050,760,2), stoneL('d',700,1500,620,3), stoneL('e',1900,2700,620,3), stoneL('f',1200,2100,480,4)];
+const KLOAK2_ROPES = [{x:330, top:760, bottom:900}, {x:1500, top:760, bottom:900}, {x:2950, top:760, bottom:900}, {x:780, top:620, bottom:760}, {x:2600, top:620, bottom:760}, {x:1300, top:480, bottom:620}];
+// Gruvan: Gruvlaven (navet med hissen), Övre orten, Djupa schaktet och Avgrunden – träställningar i berget
+const MINE0_PLATS = [{id:'g1', x1:0, x2:1900, y:900, solid:true, floor:1}, scafL('sc',300,760,760,2)];
+const MINE0_ROPES = [{x:380, top:760, bottom:900}];
+const minePlats = (W) => { const k=W/3000, X=v=>Math.round(v*k); return [{id:'g1', x1:0, x2:W, y:900, solid:true, floor:1},
+  scafL('a',X(200),X(900),770,2), scafL('b',X(1150),X(1850),770,2), scafL('c',X(2100),X(2800),770,2), scafL('d',X(550),X(1350),630,3), scafL('e',X(1650),X(2450),630,3), scafL('f',X(1050),X(1950),490,4)]; };
+const mineRopes = (W) => { const k=W/3000, X=v=>Math.round(v*k); return [{x:X(280), top:770, bottom:900}, {x:X(1250), top:770, bottom:900}, {x:X(2720), top:770, bottom:900}, {x:X(620), top:630, bottom:770}, {x:X(2380), top:630, bottom:770}, {x:X(1130), top:490, bottom:630}]; };
+const MINE1_PLATS = minePlats(3000), MINE1_ROPES = mineRopes(3000), MINE2_PLATS = minePlats(3200), MINE2_ROPES = mineRopes(3200), MINE3_PLATS = minePlats(3000), MINE3_ROPES = mineRopes(3000);
+const MINE_T = t => t==='mine0'||t==='mine1'||t==='mine2'||t==='mine3';
+const KLOAK_T = t => t==='kloak1'||t==='kloak2'||t==='kloak3';
+const UNDER_T = t => MINE_T(t) || KLOAK_T(t) || t==='troll3' || t==='sewer' || t==='cave' || t==='lair' || t==='tower';   // inomhus: inga hängande löv eller ormbunkar
+Object.assign(MAPS, {
+  41:{name:'Trollskogen I', terrain:'troll1', isle:'troll', start:{x:160,y:900}, sign:{x:250,y:900},
+    spawns:[['vittra','g1',[620,900,1180,1460,1740,2020,2300,2580]], ['lyktgubbe','g1',[760,1320,1880,2440]], ['vittra','a',[350,650]], ['vittra','b',[1300,1650]], ['vittra','c',[2250,2550]],
+      ['lyktgubbe','d',[800,1150]], ['lyktgubbe','e',[1850,2200]], ['vittra','f',[1250,1700]], ['lyktgubbe','f',[1500]]],
+    portals:[{x:70, y:900, to:18, toX:2850, toY:900}, {x:2930, y:900, to:42, toX:130, toY:900}]},
+  42:{name:'Trollskogen II', terrain:'troll2', isle:'troll', start:{x:130,y:900}, sign:{x:240,y:900},
+    mini:{type:'bergatroll', plat:'g1', x:2300, chance:.2},
+    spawns:[['mossatroll','g1',[700,1000,1300,1600,1900,2200,2500,2800,3100]], ['vittra','g1',[850,1750,2650]], ['mossatroll','a',[450,800]], ['mossatroll','b',[1500,1850]], ['mossatroll','c',[2550,2950]],
+      ['vittra','d',[900,1300]], ['vittra','e',[2100,2500]], ['mossatroll','top',[1450,1900]], ['vittra','top',[1680]]],
+    portals:[{x:70, y:900, to:41, toX:2930, toY:900}, {x:2160, y:480, to:43, toX:150, toY:900, cave:true, hidden:true}]},
+  43:{name:'Trollkungens sal', terrain:'troll3', isle:'troll', hidden:true, hiddenOf:42, start:{x:150,y:900}, sign:{x:950,y:900},
+    spawns:[['mossatroll','g1',[480,640,800,960,1120,1280,1440,1600,1760]], ['mossatroll','L1',[200,400,600,780]], ['mossatroll','R1',[1160,1360,1560,1740]],
+      ['mossatroll','mid',[640,860,1060,1260]], ['mossatroll','L3',[200,420,620]], ['mossatroll','R3',[1300,1500,1700]]],
+    portals:[{x:80, y:900, to:42, toX:2160, toY:480, cave:true}]},
+  38:{name:'Kloakerna I', terrain:'kloak1', isle:'under', start:{x:150,y:900}, sign:{x:470,y:900},
+    spawns:[['ratta','g1',[560,760,960,1160,1360,1560,1760,1960,2160,2360,2560]], ['slem','a',[400,700]], ['ratta','b',[1250,1550]], ['slem','c',[2100,2450]],
+      ['slem','d',[700,1050]], ['ratta','e',[1700,2000]], ['slem','f',[1150,1450]], ['ratta','f',[1300]]],
+    portals:[{x:70, y:900, to:5, toX:2450, toY:900, ladder:true}, {x:2730, y:900, to:39, toX:130, toY:900}, {x:1740, y:480, to:40, toX:150, toY:900, crack:true, hidden:true}]},
+  39:{name:'Kloakerna II', terrain:'kloak2', isle:'under', start:{x:130,y:900}, sign:{x:240,y:900},
+    mini:{type:'rattkung', plat:'g1', x:1700, chance:.25},
+    spawns:[['smugglare','g1',[600,900,1200,1500,1800,2100,2400,2700]], ['slem','g1',[750,1650,2550]], ['smugglare','a',[450,850]], ['slem','b',[1550,1850]], ['smugglare','c',[2500,2900]],
+      ['slem','d',[900,1300]], ['smugglare','e',[2100,2500]], ['smugglare','f',[1400,1900]]],
+    portals:[{x:70, y:900, to:38, toX:2730, toY:900}, {x:3130, y:900, to:20, toX:1880, toY:900, door:true, hidden:true}]},
+  40:{name:'Råttboet', terrain:'kloak3', isle:'under', hidden:true, hiddenOf:38, start:{x:150,y:900}, sign:{x:950,y:900},
+    spawns:[['ratta','g1',[400,560,720,880,1040,1200,1360,1520,1680]], ['ratta','L1',[220,420,620,780]], ['ratta','R1',[1160,1360,1560,1740]],
+      ['ratta','mid',[660,860,1060,1240]], ['slem','L3',[220,420,620]], ['ratta','R3',[1300,1500,1700]]],
+    portals:[{x:80, y:900, to:38, toX:1740, toY:480, crack:true}]},
+  44:{name:'Gruvlaven', terrain:'mine0', isle:'under', town:true, start:{x:200,y:900}, sign:{x:300,y:900}, spawns:[],
+    portals:[{x:70, y:900, to:8, toX:1530, toY:Math.round(stoneProf(1530)), mine:true},
+      {x:1180, y:900, to:45, toX:150, toY:900, lift:true}, {x:1460, y:900, to:46, toX:150, toY:900, lift:true, lockQ:'gr3', lockTxt:'🔒 Hissen: Gruvtrollen (Gruvfogden)'},
+      {x:1740, y:900, to:47, toX:150, toY:900, lift:true, lockQ:'gr5', lockTxt:'🔒 Hissen: Malmjättarna (Gruvfogden)'}]},
+  45:{name:'Övre orten', terrain:'mine1', isle:'under', start:{x:150,y:900}, sign:{x:300,y:900}, dark:.55,
+    gas:[{x:1250,y:900},{x:2150,y:900},{x:1800,y:630}],
+    spawns:[['kobold','g1',[500,800,1100,1400,1700,2000,2300,2600]], ['gruvtroll','g1',[950,1850,2450]], ['kobold','a',[350,700]], ['gruvtroll','b',[1300,1700]], ['kobold','c',[2250,2650]],
+      ['gruvtroll','d',[800,1200]], ['kobold','e',[1850,2250]], ['gruvtroll','f',[1300,1700]], ['kobold','f',[1500]]],
+    portals:[{x:70, y:900, to:44, toX:1180, toY:900, lift:true}]},
+  46:{name:'Djupa schaktet', terrain:'mine2', isle:'under', start:{x:150,y:900}, sign:{x:300,y:900}, dark:.72,
+    gas:[{x:1100,y:900},{x:2450,y:900},{x:1600,y:490},{x:3000,y:900}],
+    spawns:[['kspindel','g1',[500,800,1100,1400,1700,2000,2300,2600,2900]], ['malmklump','g1',[950,1850,2750]], ['kspindel','a',[400,800]], ['malmklump','b',[1450,1800]], ['kspindel','c',[2400,2800]],
+      ['malmklump','d',[900,1300]], ['kspindel','e',[1950,2350]], ['malmklump','f',[1400,1800]], ['kspindel','f',[1600]]],
+    portals:[{x:70, y:900, to:44, toX:1460, toY:900, lift:true}]},
+  47:{name:'Avgrunden', terrain:'mine3', isle:'under', start:{x:150,y:900}, sign:{x:300,y:900}, dark:.86,
+    mini:{type:'gruvfrun', plat:'g1', x:1600, chance:.2},
+    gas:[{x:900,y:900},{x:2100,y:900},{x:1500,y:490}],
+    spawns:[['morker','g1',[450,750,1050,1350,1650,1950,2250,2550,2850]], ['morker','a',[450,750]], ['morker','b',[1350,1650]], ['morker','c',[2300,2650]],
+      ['morker','d',[800,1150]], ['morker','e',[1850,2250]], ['morker','f',[1300,1700]]],
+    portals:[{x:70, y:900, to:44, toX:1740, toY:900, lift:true}]},
+});
+MAPS[18].portals.push({x:2930, y:900, to:41, toX:150, toY:900});   // Stockskogen II → Trollskogen
+MAPS[5].portals.push({x:2450, y:900, to:38, toX:150, toY:900, hole:true});   // brunnslocket i Lövbyn → Kloakerna
+MAPS[20].portals.push({x:1890, y:900, to:39, toX:3100, toY:900, door:true, hidden:true});   // smugglargången: Hidden Bandit lair ⇄ Kloakerna II
+MAPS[8].portals.push({x:1530, y:Math.round(stoneProf(1530)), to:44, toX:200, toY:900, mine:true});   // gruvöppningen på Stenmarken
+// Gruvfogdens försvunna hjälmar (uppdraget gr2) ligger gömda i Övre orten
+const GR_HELMS = [{x:860, y:770}, {x:1500, y:490}, {x:2770, y:770}, {x:600, y:630}, {x:2960, y:900}];
 // Stocktåget: Skogsrälsen (uppe i mitten av Stockskogen) ⇄ Träskstationen i Träskregionen
 MAPS[23] = {name:'Skogsrälsen', terrain:'station', town:true, station:true, start:{x:200,y:900}, sign:{x:270,y:900}, wm:{x:.51,y:.065}, spawns:[],
   portals:[{x:70, y:900, to:15, toX:1500, toY:480}]};
@@ -2628,7 +2816,7 @@ function genTowerDeco(){
 }
 // animerade facklor på tornväggarna
 function drawTorches(){
-  if(TERRAIN!=='tower' && TERRAIN!=='lair') return; const V=G.view, t=G.time;
+  if(TERRAIN!=='tower' && TERRAIN!=='lair' && !MINE_T(TERRAIN)) return; const V=G.view, t=G.time;
   for(const f of TORCHES){ if(f.x<V.x1-40||f.x>V.x2+40||f.y<V.y1-60||f.y>V.y2+40) continue;
     ctx.fillStyle='#3a2a1a'; rr(ctx,f.x-3,f.y,6,22,2); ctx.fill(); ctx.fillStyle='#5a5a62'; ctx.fillRect(f.x-6,f.y+14,12,4);
     ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.5+.15*Math.sin(t*9+f.ph); ctx.drawImage(glowFor('#ff9a3a'),f.x-50,f.y-56,100,100);
@@ -2665,8 +2853,8 @@ function genArenaDeco(){
 }
 function genDeco(){
   DECO.back=[]; DECO.front=[]; DECO.pebbles={}; DECO.bottoms={};
-  ({town:genTownDeco, park:genParkDeco, wide:genWideDeco, tower:genTowerDeco, stone:genStoneDeco, cliff:genCliffDeco, plaza:genPlazaDeco, arena:genArenaDeco, lair:genLairDeco, cave:genCaveDeco, vlya1:genWolfDeco, vlya2:genWolfDeco, vlya3:genWolfDeco, station:genStationDeco, swamp:genSwampDeco, swhouse:genSwHouseDeco, jq:genJqDeco, sewer:genSewerDeco, croc:genCrocDeco, croc2:genCroc2Deco, train:()=>{}}[TERRAIN] || genHuntDeco)();
-  if(!['train','jq','sewer','cave','vlya1','vlya2','vlya3'].includes(TERRAIN)) addFerns();
+  ({town:genTownDeco, park:genParkDeco, wide:genWideDeco, tower:genTowerDeco, stone:genStoneDeco, cliff:genCliffDeco, plaza:genPlazaDeco, arena:genArenaDeco, lair:genLairDeco, cave:genCaveDeco, vlya1:genWolfDeco, vlya2:genWolfDeco, vlya3:genWolfDeco, station:genStationDeco, swamp:genSwampDeco, swhouse:genSwHouseDeco, jq:genJqDeco, sewer:genSewerDeco, croc:genCrocDeco, croc2:genCroc2Deco, troll1:genTrollDeco, troll2:genTrollDeco, troll3:genDenDeco, kloak1:genKloakDeco, kloak2:genKloakDeco, kloak3:genKloakDeco, mine0:genMineDeco, mine1:genMineDeco, mine2:genMineDeco, mine3:genMineDeco, train:()=>{}}[TERRAIN] || genHuntDeco)();
+  if(!['train','jq','vlya1','vlya2','vlya3'].includes(TERRAIN) && !UNDER_T(TERRAIN)) addFerns();
 }
 const MOSS = (()=>{ const R=seeded(99), a=[]; for(let i=0;i<34;i++) a.push({r:4+R()*16, a:R()*Math.PI*2, l:.8+R()*2.2, c:['#5d8a33','#7fa93f','#a1bd52','#4a6e2a','#8a7a44'][Math.floor(R()*5)], w:1.2+R()*1.6}); const ch=[]; for(let i=0;i<9;i++) ch.push([R()*6.28,R()*6.28,['#6f9a3a','#9bb64e','#8a7a44'][i%3]]); return {arcs:a, chords:ch}; })();
 
@@ -3175,7 +3363,7 @@ function updatePlayer(dt){
   const portal = portalNear(p);
   if(portal && p.portalCd<=0 && (I.upEdge || I.touchUpEdge || G.portalTap)){
     G.portalTap=false;
-    if(portal.closed) throttleMsg('ptlc','🔒 Den här vägen är inte öppen än – kom tillbaka senare!','#cfe0ff');
+    if(portal.closed) throttleMsg('ptlc', portal.lockTxt ? portal.lockTxt+' – den öppnas av ett uppdrag.' : '🔒 Den här vägen är inte öppen än – kom tillbaka senare!','#cfe0ff');
     else if(isGuestNet() && !Net.auto) throttleMsg('ptl','Bara party-ledaren kan byta karta – du följer med automatiskt.','#cfe0ff');
     else if(G.escort && (Math.abs(G.escort.x-p.x)>ESC.portal || G.escort.mode!=='ground')) throttleMsg('escp','🩹 Vänta in Ivar – han måste hinna fram till portalen innan ni går vidare.','#ffcf9a');
     else { if(G.escort) G.escortPass=true; changeMap(portal.to, portal.toX, portal.toY); return; }
@@ -3654,6 +3842,7 @@ function hurtPlayer(dmg, dir, o={}){
   if(T.sh && T.sh.v>0 && T.sh.t>0){ const ab=Math.min(T.sh.v, real); T.sh.v-=ab; real-=ab; addNum(p.x+14, p.y-p.h-14, ab, 'dmg'); if(T.sh.v<=0.01){ T.sh=null; G.fx.push({type:'text',x:p.x,y:p.y-p.h-30,text:'Skölden brast!',color:'#cfe0ff',t:0,dur:.9,size:13}); } if(real<=0.001){ if(!o.noKb) p.inv=Math.max(p.inv,HURT_INV*.5); return true; } }   // sköld tar skadan först
   G.ch.hp -= real; SFX.hurt(); if(real>0){ solNoHitReset(); whiskyHit(); }
   if(o.melee && o.src && o.src.d && o.src.d.pois && real>0 && Math.random()<KROK_POIS.chance) poisonPlayer(KROK_POIS.dps, KROK_POIS.t, '🐊 Krokodilgift!');   /* krokodilens bett */
+  if(o.melee && o.src && o.src.d && o.src.d.dark && real>0){ if(!((G.darkT||0)>G.time)) G.fx.push({type:'text',x:G.p.x,y:G.p.y-G.p.h-30,text:'🌑 Mörkret sluter sig!',color:'#c9a0ff',t:0,dur:1.2,size:14}); G.darkT=G.time+DARK_T; }   /* mörkerväsendet släcker ljuset runt dig */
   addNum(p.x, p.y-p.h-6, real, 'hurt');
   if(trk()==='bjornhjarta' && G.ch.hp>0 && G.ch.hp<s.maxHp*.3 && G.time>=(T.bhCd||0)){ T.bhCd=G.time+60; T.sh={v:s.maxHp*.3, t:8, max:8}; G.fx.push({type:'text',x:p.x,y:p.y-p.h-34,text:'🐻 Björnhjärta!',color:'#ffb0a0',t:0,dur:1.2,size:14}); }
   if(rank('g_andra') && G.ch.hp>0 && G.ch.hp<s.maxHp*.3 && G.time>=(p.andraCd||0)){ p.andraT=ANDRA_T; p.andraCd=G.time+ANDRA_CD;   // Andra andningen
@@ -4611,7 +4800,7 @@ function hitMonster(m, dmg, o={}){
     if(m.hp<=0.001){ m.pend=true; trKill(m); }
     return;
   }
-  m.hp -= dmg; m.showHp = 4; m.lastBy = by; m.aggro = (o.esc && G.escort && (m.aggro==='esc' || Math.random()<.5)) ? 'esc' : by; m.aggroT = 10; m.lastBasic = !!o.basic;   /* Ivars stötar: fienden vänder sig ofta mot honom */
+  m.hp -= dmg; m.showHp = 4; m.lastBy = by; m.aggro = (o.esc && G.escort && (m.aggro==='esc' || Math.random()<.5)) ? 'esc' : by; m.aggroT = 10; m.lastBasic = !!o.basic; if(m.d.flock && by!=null) for(const r of G.monsters) if(r!==m && !r.dead && r.d.flock && !r.aggro && Math.abs(r.x-m.x)<340 && Math.abs(r.y-m.y)<200){ r.aggro=m.aggro; r.aggroT=10; }   /* Ivars stötar: fienden vänder sig ofta mot honom */
   if(o.noKb && !m.d.arena && !m.d.fly && !(m.rootT>0)){ const a=by===Net.myId?G.p:G.others[by]; if(a){ m.dir=Math.sign(a.x-m.x)||m.dir; m.state='walk'; m.turnT=0; m.osc=0; } }   // t.ex. irrbloss: monstret vänder sig och går mot spelaren
   if(by===Net.myId && o.kind!=='burn' && o.kind!=='root' && !o.quiet) SFX.hit(o.kind==='crit');
   if(by===Net.myId && m.type==='kissekatt' && o.kind!=='bleed') SFX.meow(m.x);   // jamar när man slår den   // monstret går mot den som anföll (som i MapleStory)
@@ -4634,6 +4823,7 @@ function killMonster(m){
   if(killer===Net.myId) SFX.kill();
   if(party) netToGuests({t:'kill', id:m.id});
   if(m.type==='varg' && !m.rare && !curMap().hidden && Math.random()<WOLF_PORTAL_P) spawnWolfPortal(m.x, m.plat?yAt(m.plat,m.x):m.y);   /* 1 %: portal till Varulvslyan */
+  if(m.d.split && !m.minion && !isGuestNet()) splitSlime(m);   /* slemklumpen delar sig */
   if(m.minion) return;   // bossens småmonster ger varken EXP eller drops
   // EXP: ensam 100 %. I party: den som dödar får 75 %, övriga 30 % var (+5 % party-bonus på allt)
   const ids = party ? (Net.auto ? pidGroup(killer) : netMemberIds()) : [Net.myId];   // kartans kanal: den som dödar + hens party på samma karta
@@ -4867,7 +5057,7 @@ function dragonFire(m, tgt){
   const f={x, y, vx:(tx-x)/d*sp, vy:(ty-y)/d*sp, d:Math.round(m.d.touch*1.0), life:3.5};   // 100 % av beröringsskadan
   G.mprojs.push(f); if(isHostNet()) netToGuests({t:'mfire', x:Math.round(x), y:Math.round(y), vx:Math.round(f.vx), vy:Math.round(f.vy), d:f.d});
 }
-function sendMProj(f){ if(f.src) f.sid=f.src.id; if(isHostNet()) netToGuests({t:'mfire', sid:f.sid, su:f.su, x:Math.round(f.x), y:Math.round(f.y), vx:Math.round(f.vx||0), vy:Math.round(f.vy||0), d:f.d, k:f.k, g:f.g, gy:f.gy, dl:f.delay, r:f.r, life:f.life, tx:f.tx, nr:f.nr, fi:f.fi, hr:f.hr, sv:f.sv, ring:f.ring}); }
+function sendMProj(f){ if(f.src) f.sid=f.src.id; if(isHostNet()) netToGuests({t:'mfire', sid:f.sid, su:f.su, x:Math.round(f.x), y:Math.round(f.y), vx:Math.round(f.vx||0), vy:Math.round(f.vy||0), d:f.d, k:f.k, g:f.g, gy:f.gy, dl:f.delay, r:f.r, life:f.life, tx:f.tx, nr:f.nr, fi:f.fi, hr:f.hr, sv:f.sv, ring:f.ring, v:f.v}); }
 function throwAxe(m, tgt){   // banditbossens yxa flyger i en båge; vanliga banditer kastar en kniv rakt fram (vågrätt)
   if(!m.d.boss){ const x=m.x+m.dir*18, y=m.y-30, dir=Math.sign(tgt.x-m.x)||m.dir, dy=(tgt.y-26)-y, dx=Math.max(40,Math.abs(tgt.x-x)), vy=Math.abs(dy)<12?0:clamp(dy/(dx/460),-520,520);   // rakt fram, eller lite snett upp/ned mot plattformen intill
     const f={k:'knife', src:m, x, y, vx:dir*460, vy, d:Math.max(1,Math.round(m.d.touch*0.4)), life:1.35}; G.mprojs.push(f); sendMProj(f); SFX.swing&&SFX.swing(); return; }
@@ -4918,11 +5108,122 @@ function rockRain(m, tgt){   // Stenpappan: tre stora stenar faller där spelare
     G.mprojs.push(f); sendMProj(f);
   }
 }
+/* ---------- Trollskogen, Kloakerna och Gruvan: monstrens specialattacker ---------- */
+const DYN_FUSE=.9, DYN_R=80, TSLAM_R=150, SLAM_CHG=.8, KSH_CHG=.5, DARK_T=4;
+function trollRock(m, tgt){   // trollen kastar en sten i en båge
+  const x=m.x+m.dir*24, y=m.y-m.d.h*.9, tx=tgt.x, ty=tgt.y-24, g=900, T=clamp(Math.hypot(tx-x,ty-y)/420,.4,1.2);
+  const f={k:'trock', src:m, x, y, vx:(tx-x)/T, vy:(ty-y)/T-.5*g*T, g, d:Math.max(1,Math.round(m.d.touch*.5)), life:T+1, hr:m.d.mini?6:0};
+  G.mprojs.push(f); sendMProj(f); SFX.swing&&SFX.swing();
+}
+function koboldDyn(m, tgt){   // kobolden kastar en dynamitgubbe som landar och smäller efter en stund
+  const tx=clamp(tgt.x+rand(-24,24),40,WORLD.w-40), gy=(tgt.onGround===false||tgt.y==null)?m.y:tgt.y, x=m.x+m.dir*14, y=m.y-50, g=1000, T=.8;
+  const f={k:'dyn', src:m, x, y, vx:(tx-x)/T, vy:(gy-y)/T-.5*g*T, g, gy, r:DYN_R, d:Math.max(1,Math.round(m.d.touch*.7)), life:T+.6};
+  G.mprojs.push(f); sendMProj(f); SFX.swing&&SFX.swing();
+}
+function trollSlam(m){   // gruvtrollet slår i marken: en dammring sprider sig runt det
+  const f={k:'rock', v:'slam', src:m, x:m.x+m.dir*30, y:m.y, gy:m.y, delay:SLAM_CHG, r:TSLAM_R, d:Math.max(1,Math.round(m.d.touch*.9)), life:2};
+  G.mprojs.push(f); sendMProj(f);
+}
+function spiderShards(m, tgt){   // kristallspindeln: tre kristallskärvor i en solfjäder
+  const x=m.x+m.dir*30, y=m.y-24, a0=Math.atan2((tgt.y-26)-y, tgt.x-x);
+  for(const da of [-.2,0,.2]){ const a=a0+da, f={k:'kshard', src:m, x, y, vx:Math.cos(a)*430, vy:Math.sin(a)*430, d:Math.max(1,Math.round(m.d.touch*.45)), life:1.5};
+    G.mprojs.push(f); sendMProj(f); }
+  SFX.bow&&SFX.bow(); for(let k=0;k<8;k++) particle(x,y,pick(['#bfefff','#7ad8ff','#ffffff']),m.dir*rand(30,100),rand(-60,40),.35,rand(2,3),0);
+}
+function crystalRain(m, tgt){   // Gruvfrun: kristaller regnar ner där spelaren står (och bredvid)
+  const d=Math.max(1,Math.round(m.d.touch*.55));
+  for(const [i,ox] of [[0,0],[1,rand(120,200)],[2,-rand(120,200)],[3,rand(260,340)]]){
+    const f={k:'rock', v:'crys', x:clamp(tgt.x+ox+rand(-15,15),40,WORLD.w-40), y:tgt.y, gy:tgt.y, delay:1.4+i*.2, r:58, d, life:4};
+    G.mprojs.push(f); sendMProj(f); }
+}
+function summonMinions(m){   // Råttkungen och Gruvfrun kallar på hjälp (ger varken EXP eller drops)
+  const n=G.monsters.filter(o=>o.minion && !o.dead && o.type===m.d.summon).length; if(n>=6) return;
+  const k=m.d.summon==='ratta'?3:2;
+  for(let i=0;i<k;i++) spawnMinion(m.d.summon, m.x+rand(-200,200), Math.round(mobDef(m.d.summon,false).hp), m);
+  G.fx.push({type:'text',x:m.x,y:m.y-m.d.h-20,text:m.d.summon==='ratta'?'🐀 Pip pip!':'🌑 Mörkret kallar…',color:'#ffd8a0',t:0,dur:1.4,size:15});
+}
+function splitSlime(m){   // slemklumpen delar sig i två små klumpar (som ger egen EXP men inte kommer tillbaka)
+  const pl=m.plat||platById.g1;
+  for(const dx of [-26,26]){ const d=mobDef('slemmini',false), x=clamp(m.x+dx,pl.x1+20,pl.x2-20);
+    const s={type:'slemmini', d, sp:null, plat:pl, x, y:yAt(pl,x), hp:d.hp, maxHp:d.hp, dir:Math.sign(dx), state:'idle', timer:.5, t:rand(0,10), rot:0, kb:Math.sign(dx)*160, kbT:.25, hurtT:0, showHp:0,
+      dead:false, dieT:0, spawnT:0.3, burn:null, stack:0, stackT:-9, id:++G.monSeq, rare:false, aggro:m.lastBy||m.aggro, aggroT:10};
+    G.monsters.push(s); G.monById[s.id]=s; }
+  for(let k=0;k<14;k++) particle(m.x+rand(-16,16), m.y-rand(0,30), pick(['#7ad84a','#c8ff9a','#3a8a1a']), rand(-120,120), rand(-200,-40), .5, rand(2,4), 600);
+}
+// Vittran: bleknar bort och dyker upp på andra sidan om den den slåss med (samma plattform)
+function vittraAI(m, dt, tgt){
+  m.vtCd=Math.max(0,(m.vtCd===undefined?3:m.vtCd)-dt);
+  if(m.vtPend){ m.chargeT-=dt; if(m.chargeT>0) return; m.chargeT=0; m.vtPend=false;
+    if(!tgt || m.rootT>0) return; const pl=m.plat, mg=m.d.w/2+2, side=Math.sign(tgt.x-m.x)||1, nx=clamp(tgt.x+side*64, pl.x1+mg, pl.x2-mg);
+    for(let k=0;k<12;k++) particle(m.x+rand(-12,12), m.y-rand(0,m.d.h), pick(['#c8ffe8','#ffffff','#8ad8b0']), rand(-30,30), rand(-80,-20), .6, rand(2,3.5), 0);
+    m.x=nx; m.dir=-side;
+    for(let k=0;k<12;k++) particle(m.x+rand(-12,12), m.y-rand(0,m.d.h), pick(['#c8ffe8','#ffffff','#8ad8b0']), rand(-30,30), rand(-80,-20), .6, rand(2,3.5), 0);
+    return; }
+  if(tgt && m.vtCd<=0 && !(m.rootT>0) && !(m.stunT>0) && Math.abs(tgt.x-m.x)>40 && Math.abs(tgt.x-m.x)<380 && Math.abs(tgt.y-m.y)<12 && tgt.x>m.plat.x1+30 && tgt.x<m.plat.x2-30){
+    m.vtCd=rand(6,8); m.chargeT=.5; m.vtPend=true; m.state='idle'; }
+}
+function zoneMobAI(m, dt, tgt){
+  if(m.d.vittra) vittraAI(m,dt,tgt);
+  if(m.d.tthrow){ m.ttCd=Math.max(0,(m.ttCd===undefined?2:m.ttCd)-dt);   // trollen: lyfter en sten (0,45 s) och kastar den
+    if(m.ttPend){ m.chargeT-=dt; if(tgt) m.dir=Math.sign(tgt.x-m.x)||m.dir; if(m.chargeT<=0){ m.chargeT=0; m.ttPend=false; if(tgt && !(m.rootT>0)){ m.throwT=.35; trollRock(m,tgt); } } }
+    else if(tgt && m.ttCd<=0 && !(m.rootT>0) && !(m.chargeT>0) && Math.abs(tgt.x-m.x)>80 && Math.abs(tgt.x-m.x)<620 && Math.abs(tgt.y-m.y)<280){ m.ttCd=rand(3.5,5)*(m.d.mini?.8:1); m.dir=Math.sign(tgt.x-m.x)||m.dir; m.chargeT=.45; m.ttPend=true; m.state='idle'; } }
+  if(m.d.dyn){ m.dynCd=Math.max(0,(m.dynCd===undefined?1.5:m.dynCd)-dt);   // kobolden: tänder (0,5 s) och kastar dynamit
+    if(m.dynPend){ m.chargeT-=dt; if(tgt) m.dir=Math.sign(tgt.x-m.x)||m.dir; if(m.chargeT<=0){ m.chargeT=0; m.dynPend=false; if(tgt && !(m.rootT>0)){ m.throwT=.35; koboldDyn(m,tgt); } } }
+    else if(tgt && m.dynCd<=0 && !(m.rootT>0) && !(m.chargeT>0) && Math.abs(tgt.x-m.x)>60 && Math.abs(tgt.x-m.x)<520 && Math.abs(tgt.y-m.y)<240){ m.dynCd=rand(3.5,4.5); m.dir=Math.sign(tgt.x-m.x)||m.dir; m.chargeT=.5; m.dynPend=true; m.state='idle'; } }
+  if(m.d.slam){ m.slamCd=Math.max(0,(m.slamCd===undefined?2:m.slamCd)-dt);   // gruvtrollet: laddar 0,8 s och slår i marken
+    if(m.chargeT>0 && m.slamPend){ m.chargeT-=dt; if(m.chargeT<=0){ m.chargeT=0; m.slamPend=false; } }
+    else if(tgt && m.slamCd<=0 && !(m.rootT>0) && !(m.chargeT>0) && Math.abs(tgt.x-m.x)<140 && Math.abs(tgt.y-m.y)<50){ m.slamCd=rand(5,7); m.dir=Math.sign(tgt.x-m.x)||m.dir; m.chargeT=SLAM_CHG; m.slamPend=true; m.state='idle'; trollSlam(m); } }
+  if(m.d.kshoot){ m.ksCd=Math.max(0,(m.ksCd===undefined?2:m.ksCd)-dt);   // kristallspindeln: laddar 0,5 s och skjuter tre skärvor
+    if(m.ksPend){ m.chargeT-=dt; if(tgt) m.dir=Math.sign(tgt.x-m.x)||m.dir; if(m.chargeT<=0){ m.chargeT=0; m.ksPend=false; if(tgt && !(m.rootT>0)) spiderShards(m,tgt); } }
+    else if(tgt && m.ksCd<=0 && !(m.rootT>0) && !(m.chargeT>0) && Math.abs(tgt.x-m.x)>60 && Math.abs(tgt.x-m.x)<560 && Math.abs(tgt.y-m.y)<260){ m.ksCd=rand(3.5,4.5); m.dir=Math.sign(tgt.x-m.x)||m.dir; m.chargeT=KSH_CHG; m.ksPend=true; m.state='idle'; } }
+  if(m.d.summon){ m.sumCd=(m.sumCd===undefined?6:m.sumCd)-dt;   // minibossarna kallar på hjälp
+    if(tgt && m.sumCd<=0){ m.sumCd=rand(12,15); m.throwT=.5; summonMinions(m); } }
+  if(m.d.crys){ m.crysCd=(m.crysCd===undefined?3:m.crysCd)-dt;   // Gruvfrun: kristallregn
+    if(tgt && m.crysCd<=0 && Math.abs(tgt.x-m.x)<800){ m.crysCd=rand(6,8); m.throwT=.6; m.chargeT=.6; crystalRain(m,tgt); } }
+}
+// Projektiler: flygande dynamit (blir en tänd dynamitgubbe på marken), stenar och kristallskärvor
+function updateZoneProj(f, i, dt){
+  if(f.k==='dyn'){ f.vy+=f.g*dt; f.x+=f.vx*dt; f.y+=f.vy*dt; f.rot=(f.rot||0)+dt*14;
+    if(Math.random()<.5) particle(f.x,f.y-6,pick(['#ffe066','#ff9a2a']),rand(-20,20),rand(-40,0),.25,2,0);
+    if(f.y>=f.gy){ G.mprojs.splice(i,1); G.mprojs.push({k:'rock', v:'dyn', fi:1, x:f.x, y:f.gy, gy:f.gy, delay:DYN_FUSE, r:f.r||DYN_R, d:f.d, life:3, sid:f.sid}); }
+    return true; }
+  return false;
+}
+function drawZoneProj(f){
+  if(f.k==='dyn' || (f.k==='rock' && f.v==='dyn')){ const onG=f.k==='rock', k=onG?clamp(f.t/f.delay,0,1):0;
+    if(onG){ ctx.fillStyle=`rgba(120,20,0,${.2+k*.35})`; ell(ctx,f.x,f.gy,f.r*(.3+k*.7),f.r*.22*(.3+k*.7));
+      ctx.strokeStyle=`rgba(255,70,30,${.7+Math.sin((f.t||0)*20)*.3})`; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(f.x,f.gy,f.r,f.r*.22,0,0,7); ctx.stroke(); }
+    ctx.save(); ctx.translate(f.x,onG?f.gy-6:f.y); ctx.rotate(onG?.2:(f.rot||0));
+    ctx.fillStyle='#c8281e'; ctx.strokeStyle='#3a0a06'; ctx.lineWidth=1.6; ctx.fillRect(-4,-10,8,20); ctx.strokeRect(-4,-10,8,20);
+    ctx.fillStyle='#f4e0b0'; ctx.fillRect(-4,-3,8,3); ctx.strokeStyle='#d8c090'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(0,-10); ctx.quadraticCurveTo(4,-15,2,-18+k*6); ctx.stroke();
+    ctx.fillStyle=Math.sin(G.time*40)>0?'#ffe066':'#ff7a1a'; ctx.beginPath(); ctx.arc(2,-18+k*6,2.6,0,7); ctx.fill(); ctx.restore();
+    if(onG && Math.random()<.5) particle(f.x+2,f.gy-24+k*6,pick(['#ffe066','#ffb03a','#ffffff']),rand(-30,30),rand(-50,-10),.3,1.8,0);
+    return true; }
+  if(f.k==='rock' && f.v==='slam'){ const k=clamp(f.t/f.delay,0,1);
+    ctx.fillStyle=`rgba(90,70,40,${.15+k*.3})`; ell(ctx,f.x,f.gy,f.r*k,f.r*.2*k);
+    ctx.strokeStyle=`rgba(255,160,60,${.6+Math.sin((f.t||0)*16)*.3})`; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(f.x,f.gy,f.r,f.r*.2,0,0,7); ctx.stroke(); return true; }
+  if(f.k==='rock' && f.v==='crys'){ const k=clamp(f.t/f.delay,0,1), fall=.45, ft=clamp((f.t-(f.delay-fall))/fall,0,1);
+    ctx.fillStyle=`rgba(60,20,120,${.2+k*.35})`; ell(ctx,f.x,f.gy,f.r*(.4+k*.6),f.r*.22*(.4+k*.6));
+    ctx.strokeStyle=`rgba(190,140,255,${.7+Math.sin((f.t||0)*14)*.3})`; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(f.x,f.gy,f.r,f.r*.22,0,0,7); ctx.stroke();
+    if(ft>0){ const y=f.gy-620*(1-ft*ft)-30; ctx.save(); ctx.translate(f.x,y); ctx.fillStyle='#bfefff'; ctx.strokeStyle='#2a1a4a'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(0,34); ctx.lineTo(-12,4); ctx.lineTo(-8,-30); ctx.lineTo(8,-30); ctx.lineTo(12,4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.7)'; ctx.beginPath(); ctx.moveTo(-4,24); ctx.lineTo(-8,2); ctx.lineTo(-5,-26); ctx.lineTo(-1,-26); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    return true; }
+  if(f.k==='trock'){ ctx.save(); ctx.translate(f.x,f.y); ctx.rotate((f.t||0)*8); const R=f.hr?16:11;
+    const g=ctx.createRadialGradient(-3,-4,2,0,0,R); g.addColorStop(0,'#c8c0b0'); g.addColorStop(.6,'#8a8476'); g.addColorStop(1,'#4a443c'); ctx.fillStyle=g;
+    ctx.beginPath(); for(let i=0;i<8;i++){ const a=i/8*6.283, r=R*(i%2?.85:1); ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r); } ctx.closePath(); ctx.fill(); ctx.strokeStyle='#2e2a24'; ctx.lineWidth=1.6; ctx.stroke(); ctx.restore(); return true; }
+  if(f.k==='kshard'){ ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(Math.atan2(f.vy||0,f.vx||1));
+    ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.5; ctx.drawImage(glowFor('#7ad8ff'),-22,-22,44,44); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+    ctx.fillStyle='#bfefff'; ctx.strokeStyle='#1a3a6a'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(14,0); ctx.lineTo(0,-5); ctx.lineTo(-10,0); ctx.lineTo(0,5); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.8)'; ctx.beginPath(); ctx.moveTo(10,-.5); ctx.lineTo(0,-3); ctx.lineTo(-6,-.5); ctx.closePath(); ctx.fill(); ctx.restore(); return true; }
+  return false;
+}
 // Monsterprojektiler (drakens eldboll, yxor, stenar): alla simulerar dem, var och en räknar träffar på sin egen gubbe
 function updateMProjs(dt){
   const p=G.p;
   for(let i=G.mprojs.length-1;i>=0;i--){
     const f=G.mprojs[i]; f.t=(f.t||0)+dt;
+    if(updateZoneProj(f,i,dt)) continue;
     if(f.k==='gbottle'){   // Krokolocos giftflaska: flyger i en båge och blir en giftpöl
       f.vy+=f.g*dt; f.x+=f.vx*dt; f.y+=f.vy*dt; f.rot=(f.rot||0)+dt*12;
       if(f.y>=f.gy){ if(G.mode==='game' && p && !p.dead && p.inv<=0 && Math.abs(p.x-f.x)<f.r*.6 && Math.abs(p.y-f.gy)<60) hurtPlayer(f.d, Math.sign(p.x-f.x)||1, {src:f.src||G.monById[f.sid]});
@@ -4954,7 +5255,7 @@ function updateMProjs(dt){
         if(G.mode==='game' && p && !p.dead && p.inv<=0 && Math.abs(p.x-f.x)<f.r && Math.abs(p.y-f.gy)<70) hurtPlayer(f.d, Math.sign(p.x-f.x)||1, {src:f.src||G.monById[f.sid]});
         if(f.sv){ for(let k=0;k<26;k++){ const a=rand(0,6.283); particle(f.x+Math.cos(a)*(f.ring?f.r*.4:12),f.gy-rand(0,18),pick(['#ffffff','#bff4ff','#9fdcff','#6ac4ff']),Math.cos(a)*rand(80,260),rand(-260,-40),.6,rand(2.5,4.5),300); } if(p && Math.abs(p.x-f.x)<500){ G.shakeT=.2; G.shakeMag=3; } SFX.boom&&SFX.boom(); G.mprojs.splice(i,1); continue; }
         if(f.su){ for(let k=0;k<30;k++){ const a=rand(0,6.283); particle(f.x+Math.cos(a)*20,f.gy-30+Math.sin(a)*14,pick(['#ffe066','#ffd23f','#fff6c0','#ff9a2a']),Math.cos(a)*rand(120,300),Math.sin(a)*rand(60,200)-80,.6,rand(2.5,4.5),300); } SFX.boom&&SFX.boom(); G.mprojs.splice(i,1); continue; }
-        for(let k=0;k<26;k++) particle(f.x+rand(-30,30),f.gy-rand(0,20),f.fi?pick(['#ff7a1a','#ffd23f','#5a2a1a','#ff3a1a']):f.nr?pick(['#6a8a3a','#8a7a5a','#4f8a2a','#c8b890']):pick(['#9a9488','#6a645a','#c8c0b0','#4a443c']),rand(-220,220),rand(-260,-40),.7,rand(3,6),700);
+        for(let k=0;k<26;k++) particle(f.x+rand(-30,30),f.gy-rand(0,20),f.v==='crys'?pick(['#bfefff','#7ad8ff','#b48cff','#ffffff']):f.fi?pick(['#ff7a1a','#ffd23f','#5a2a1a','#ff3a1a']):f.nr?pick(['#6a8a3a','#8a7a5a','#4f8a2a','#c8b890']):pick(['#9a9488','#6a645a','#c8c0b0','#4a443c']),rand(-220,220),rand(-260,-40),.7,rand(3,6),700);
         if(p && Math.abs(p.x-f.x)<500){ G.shakeT=0.3; G.shakeMag=5; } SFX.boom && SFX.boom();
         G.mprojs.splice(i,1);
       }
@@ -4966,6 +5267,8 @@ function updateMProjs(dt){
     else if(f.k==='barkf'){ if(f.vy>0 && f.y>=groundY(f.x)-3){ for(let k=0;k<6;k++) particle(f.x,f.y,pick(['#5a3a1c','#8a6038','#d8b07a']),rand(-80,80),rand(-120,-20),.4,2.5,400); G.mprojs.splice(i,1); continue; } }
     else if(f.k==='spit'){ if(Math.random()<.6) particle(f.x-f.vx*.02,f.y,pick(['#9aff6a','#5ac83a','#d8ffb0']),rand(-15,15),rand(-15,15),.35,rand(1.8,2.8),60);
       if(f.vy>0 && f.y>=groundY(f.x)-2){ for(let k=0;k<10;k++) particle(f.x,f.y-2,pick(['#9aff6a','#3a8a2a','#d8ffb0']),rand(-90,90),rand(-140,-30),.45,rand(2,3.5),600); G.mprojs.splice(i,1); continue; } }
+    else if(f.k==='trock'){ if(f.vy>0 && f.y>=groundY(f.x)-3){ for(let k=0;k<8;k++) particle(f.x,f.y,pick(['#9a9488','#6a645a','#c8c0b0']),rand(-90,90),rand(-140,-20),.45,rand(2,3.5),600); G.mprojs.splice(i,1); continue; } }
+    else if(f.k==='kshard'){ if(Math.random()<.6) particle(f.x-f.vx*.02,f.y,pick(['#bfefff','#7ad8ff','#ffffff']),rand(-15,15),rand(-15,15),.3,2.2,0); }
     else if(f.k==='shard'){ if(Math.random()<.7) particle(f.x-f.vx*.02,f.y,pick(['#ffffff','#bff4ff','#9fdcff']),rand(-15,15),rand(-15,15),.3,2.4,0); }
     else if(f.k==='bark'){ if(Math.random()<.4) particle(f.x-f.vx*.02,f.y+3,pick(['#8a6038','#c8a878']),rand(-10,10),rand(-20,5),.3,2,100); }
     else if(Math.random()<.8) particle(f.x-f.vx*.02,f.y,pick(['#ff7a1a','#ffd23f','#ff4a1a']),rand(-20,20),rand(-30,10),.35,3,-40);
@@ -4991,6 +5294,7 @@ function drawBeam(f){
   ctx.restore();
 }
 function drawMProj(f){
+  if(drawZoneProj(f)) return;
   if(f.k==='gbottle'){ ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.rot||0); ctx.lineWidth=2; ctx.strokeStyle='#10300c';
     ctx.fillStyle='#3e9a2a'; ctx.beginPath(); ctx.ellipse(0,3,7,9,0,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle='#8a6a40'; ctx.fillRect(-2.5,-11,5,7); ctx.strokeRect(-2.5,-11,5,7);
     ctx.fillStyle='rgba(220,255,180,.7)'; ctx.beginPath(); ctx.ellipse(-2.5,1,2,4,0,0,7); ctx.fill(); ctx.fillStyle='#ffffff'; ctx.font='bold 9px system-ui'; ctx.textAlign='center'; ctx.fillText('☠',0,7); ctx.restore(); return; }
@@ -5315,6 +5619,7 @@ function updateMonsters(dt){
     if(m.d.spit){ m.spitCd=Math.max(0,(m.spitCd===undefined?1:m.spitCd)-dt);   // Krokoman: laddar 0,55 s och spottar gift mot den som anfallit den
       if(m.spitPend){ m.chargeT-=dt; if(tgt) m.dir=Math.sign(tgt.x-m.x)||m.dir; if(m.chargeT<=0){ m.chargeT=0; m.spitPend=false; if(tgt && !(m.rootT>0)){ m.throwT=.35; krokSpit(m,tgt); } } }
       else if(tgt && m.spitCd<=0 && !(m.rootT>0) && Math.abs(tgt.x-m.x)>30 && Math.abs(tgt.x-m.x)<KMAN_RANGE && Math.abs(tgt.y-m.y)<200){ m.spitCd=KMAN_CD*rand(.9,1.1); m.dir=Math.sign(tgt.x-m.x)||m.dir; m.chargeT=KMAN_CHG; m.spitPend=true; m.state='idle'; } }
+    zoneMobAI(m,dt,tgt);   // Trollskogen, Kloakerna och Gruvan
     if(m.rare && !m.d.boss && silverAI(m,dt,tgt)) continue;
     if(m.d.spear && spearAI(m,dt,tgt)) continue;
     if(m.d.arena){ arenaBossAI(m,dt,tgt); if(m.leap) continue; }
@@ -5879,6 +6184,18 @@ ART[35] = {...ART[3], sky:['#0a0e1c','#161e34','#2a3350'], sunPos:[.78,.12], sun
   sprTop:'rgba(150,170,255,.10)', sprBot:'rgba(0,0,30,.4)', sprRim:'rgba(160,180,255,.32)', flowers:['#7a7aa0','#5a6a8a'], glow:false};   // Varulvslyan I: månskensnatt
 ART[36] = {...ART[35], sky:['#06080e','#0e121c','#1a1e2a'], fog:'40,44,60', haze:'#22263a', moteN:30, moteA:.35, vignA:.85, gradeTop:'rgba(30,30,60,.4)', gradeBot:'rgba(0,0,10,.6)'};   // Varulvslyan II: dyster och dimmig
 ART[37] = {...ART[35], sky:['#120608','#24101a','#3a1e26'], sun:'255,190,160', fog:'90,50,60', light:'255,190,170', gradeTop:'rgba(120,40,50,.3)'};   // Varulvslyan III: blodröd måne
+ART[41] = {...ART[3], sky:['#0c1612','#1a2a22','#3a4a3a'], sunPos:[.2,.15], sun:'200,230,190', cloud:'#3a4a40', far:'#2a3a30', far2:'#22302a', haze:'#3e5044', fog:'80,110,90',
+  forest1:'#1a2a20', forest2:'#12201a', forest3:'#0a140e', canopy:['#0e2216','#1c3a24','#2e5a34','#6a9a5a'], light:'190,240,170', rayA:.05, mote:'200,255,140', moteN:50, moteA:.9,
+  leaf:['#2e5a34','#4a7a3a','#6a9a5a'], flowers:['#9ad85a','#c8e87a'], pines:.75, vignA:.6, gradeTop:'rgba(40,80,50,.3)', gradeBot:'rgba(0,20,10,.45)'};   // Trollskogen I: mossig, mystisk skog med irrbloss
+ART[42] = {...ART[41], sky:['#080e0a','#121e16','#26342a'], fog:'60,84,66', moteN:40, vignA:.7, gradeTop:'rgba(30,60,40,.35)', gradeBot:'rgba(0,14,6,.55)', pines:.9};   // Trollskogen II: djupare och mörkare
+ART[43] = {...ART[34], soil:['#2e3a2a','#1c241a','#0c100a'], grass:['#2a3a26','#3a4e30','#4e6a3e','#7a9a5a'], mote:'170,255,150', gradeTop:'rgba(20,50,20,.45)'};   // Trollkungens sal
+ART[38] = {...ART[29], mote:'200,240,120', gradeTop:'rgba(20,35,10,.45)'};   // Kloakerna I
+ART[39] = {...ART[29], soil:['#3a3a34','#22221e','#0e0e0c'], mote:'230,210,140', gradeTop:'rgba(35,28,10,.45)'};   // Kloakerna II
+ART[40] = {...ART[29], mote:'255,170,120', gradeTop:'rgba(40,15,10,.45)', gradeBot:'rgba(0,0,0,.6)'};   // Råttboet
+ART[44] = {...ART[34], soil:['#4a3a2a','#2a2016','#120c08'], grass:['#4a3e2e','#5a4a36','#6a5a40','#9a8a66'], mote:'255,200,120', moteN:20, gradeTop:'rgba(60,35,10,.35)', gradeBot:'rgba(0,0,0,.5)'};   // Gruvlaven
+ART[45] = {...ART[44], mote:'255,190,110'};   // Övre orten
+ART[46] = {...ART[44], soil:['#2e3440','#1a1e26','#0a0c12'], grass:['#2e3440','#3a4250','#4a5466','#7a8aa0'], mote:'150,210,255', gradeTop:'rgba(10,25,60,.45)'};   // Djupa schaktet
+ART[47] = {...ART[44], soil:['#2e2638','#1a1422','#0a060e'], grass:['#2e2638','#3a3048','#4a3e5a','#7a6a90'], mote:'200,150,255', gradeTop:'rgba(40,10,60,.5)', gradeBot:'rgba(0,0,0,.65)'};   // Avgrunden
 ART[30] = {...ART[25], sky:['#26302a','#4a5a48','#86947e'], fog:'120,150,110'};   // Krokodilträsket
 ART[31] = {...ART[30], sky:['#1c2620','#3a4a3a','#6e7e66'], fog:'110,145,100', mote:'170,255,120', moteN:22, moteA:.45};   // Krokodilträsket 2: mörkare och giftigare
 ART[32] = {...ART[17], sky:['#ff9a4a','#ffd28a','#fff4d0'], sunPos:[0.5,0.12], sun:'255,236,170', light:'255,230,160', rayA:.22};   // Solrosbacken: gyllene eftermiddag
@@ -6219,6 +6536,129 @@ function drawCaveWall(){
       ctx.fillStyle='rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(-3,-2); ctx.lineTo(-2,-h*.75); ctx.lineTo(0,-h*.9); ctx.lineTo(-.5,-2); ctx.fill(); ctx.restore(); } }
   ctx.restore();
 }
+/* ---------- Trollskogen, Kloakerna och Gruvan: dekor, väggar, mörker, gasfickor och hjälmar ---------- */
+function genTrollDeco(){   // dunkel trollskog: svampar, ben, stora träd och stenar, få blommor
+  genHuntDeco(); TORCHES=[];
+  DECO.front=DECO.front.filter((d,i)=>d.t!=='flower' || i%4===0);
+  const R=seeded(5151), W=WORLD.w;
+  for(let x=180;x<W-100;x+=360+R()*260) DECO.back.push({t:'tree',x,y:900,s:1+R()*.35});
+  for(let x=120;x<W-80;x+=170+R()*170) DECO.back.push({t:R()<.5?'mush':R()<.7?'rock':'bones',x,y:900,s:.7+R()*.5});
+  for(const p of PLATS){ if(p.solid) continue; const w=p.x2-p.x1; for(let i=0;i<Math.max(1,w/320);i++) DECO.back.push({t:R()<.6?'mush':'rock',x:p.x1+40+R()*(w-80),y:p.y,s:.5+R()*.35}); }
+  DECO.back.sort((a,b)=>(a.t==='tree'?0:1)-(b.t==='tree'?0:1));
+}
+// Grottväggens stenar, droppstenar och kristaller för en viss bredd (Trollkungens sal och Gruvan)
+function genCaveArrays(W, seed, cols, spots){
+  const R=seeded(seed); CAVE_ROCKS=[]; CAVE_STAL=[]; CAVE_CRYS=[];
+  for(let i=0;i<W/27;i++) CAVE_ROCKS.push({x:R()*W, y:330+R()*560, r:30+R()*70, s:R()});
+  for(let x=20;x<W;x+=38+R()*40) CAVE_STAL.push({x, L:30+R()*90, w:10+R()*16});
+  for(const [x,y] of spots) CAVE_CRYS.push({x, y, n:3+(R()*3|0), ph:R()*6, col:pick(cols)});
+  return R;
+}
+const platSpots = (n, R) => { const out=[]; for(const p of PLATS){ const k=Math.max(1,Math.round((p.x2-p.x1)/n)); for(let i=0;i<k;i++) out.push([p.x1+40+R()*(p.x2-p.x1-80), p.y]); } return out; };
+function genDenDeco(){   // Trollkungens sal: grotta med gröna kristaller, ben och svampar
+  TORCHES=[]; const R=seeded(6161);
+  genCaveArrays(WORLD.w, 3535, ['#9af07a','#6ad8a0'], platSpots(700, R));
+  DECO.back.push({t:'bones',x:420,y:900,s:1},{t:'bones',x:1500,y:900,s:.9},{t:'mush',x:760,y:900,s:.9},{t:'mush',x:1300,y:770,s:.7},{t:'bones',x:300,y:510,s:.7},{t:'mush',x:1500,y:510,s:.6},{t:'rock',x:980,y:900,s:1.1});
+}
+function genKloakDeco(){   // tunnor, lådor och ben längs hela kloaken
+  TORCHES=[]; const R=seeded(7171), W=WORLD.w;
+  for(let x=300;x<W-150;x+=260+R()*260) DECO.back.push({t:pick(['barrels','crates','bones','barrels']),x,y:900,s:.65+R()*.25});
+  for(const p of PLATS){ if(p.solid) continue; if(R()<.7) DECO.back.push({t:pick(['crates','bones','barrels']),x:p.x1+60+R()*(p.x2-p.x1-120),y:p.y,s:.55+R()*.15}); }
+}
+let MINE_BEAMS=[];
+function genMineDeco(){   // gruvgångar: timmerstöttor, facklor, räls och kristaller (färg efter djup)
+  TORCHES=[]; const R=seeded(8181), W=WORLD.w;
+  const cols = TERRAIN==='mine3' ? ['#b48cff','#e070ff'] : TERRAIN==='mine2' ? ['#7ad8ff','#9af0ff','#b48cff'] : ['#ffcf5a','#ffe08a','#7ad8ff'];
+  genCaveArrays(W, 4545, cols, TERRAIN==='mine0' ? [[900,900],[1600,900]] : platSpots(TERRAIN==='mine1'?900:600, R));
+  MINE_BEAMS=[]; for(let x=220;x<W;x+=420) MINE_BEAMS.push(x);
+  const torchY = TERRAIN==='mine3' ? 0 : 1;
+  if(torchY) for(const x of MINE_BEAMS) TORCHES.push({x:x+26, y:700, ph:x*.013});
+  for(let x=360;x<W-150;x+=300+R()*300) DECO.back.push({t:pick(['crates','barrels','rock','crates']),x,y:900,s:.6+R()*.3});
+  if(TERRAIN==='mine0') DECO.back.push({t:'lamp',x:520,y:900,s:1},{t:'crates',x:860,y:900,s:.9},{t:'barrels',x:980,y:900,s:.8},{t:'lamp',x:1620,y:900,s:1});
+}
+function drawMineWall(){
+  drawCaveWall();
+  const V=G.view; ctx.save();
+  // timmerstöttor: två stolpar och en bjälke
+  for(const x of MINE_BEAMS){ if(x<V.x1-120||x>V.x2+120) continue;
+    for(const sx of [-70,70]){ const g=ctx.createLinearGradient(x+sx-9,0,x+sx+9,0); g.addColorStop(0,'#3a2614'); g.addColorStop(.5,'#7a5430'); g.addColorStop(1,'#2a1a0c'); ctx.fillStyle=g; ctx.fillRect(x+sx-9,560,18,344); }
+    const g=ctx.createLinearGradient(0,548,0,570); g.addColorStop(0,'#8a6038'); g.addColorStop(1,'#3a2410'); ctx.fillStyle=g; ctx.fillRect(x-92,548,184,22);
+    ctx.strokeStyle='rgba(0,0,0,.5)'; ctx.lineWidth=2; ctx.strokeRect(x-92,548,184,22);
+    ctx.fillStyle='#2a1a0c'; ctx.beginPath(); ctx.moveTo(x-61,570); ctx.lineTo(x-30,570); ctx.lineTo(x-61,604); ctx.fill(); ctx.beginPath(); ctx.moveTo(x+61,570); ctx.lineTo(x+30,570); ctx.lineTo(x+61,604); ctx.fill(); }
+  // räls längs marken
+  ctx.fillStyle='#4a3420'; for(let x=Math.floor(V.x1/34)*34;x<V.x2+34;x+=34) ctx.fillRect(x,893,20,7);
+  ctx.fillStyle='#8a8a92'; ctx.fillRect(V.x1-4,888,V.x2-V.x1+8,4); ctx.fillStyle='#5a5a62'; ctx.fillRect(V.x1-4,892,V.x2-V.x1+8,2);
+  ctx.restore();
+}
+// Gruvans mörker: svart lager med hål runt spelarna, facklor, kristaller och portaler
+let DARK_CV=null;
+function drawDarkness(cx, cy, s){
+  const A=curMap().dark; if(!A || G.mode!=='game') return;
+  const q=4, W=Math.ceil(cv.width/q), H=Math.ceil(cv.height/q);
+  if(!DARK_CV){ DARK_CV=document.createElement('canvas'); }
+  if(DARK_CV.width!==W || DARK_CV.height!==H){ DARK_CV.width=W; DARK_CV.height=H; }
+  const d=DARK_CV.getContext('2d'); d.globalCompositeOperation='source-over'; d.clearRect(0,0,W,H);
+  d.fillStyle=`rgba(4,3,8,${A})`; d.fillRect(0,0,W,H); d.globalCompositeOperation='destination-out';
+  const hole=(x,y,r,a=1)=>{ const X=(x-cx)*s/q, Y=(y-cy)*s/q, Rr=r*s/q; if(X<-Rr||X>W+Rr||Y<-Rr||Y>H+Rr) return;
+    const g=d.createRadialGradient(X,Y,Rr*.25,X,Y,Rr); g.addColorStop(0,`rgba(0,0,0,${a})`); g.addColorStop(.6,`rgba(0,0,0,${a*.7})`); g.addColorStop(1,'rgba(0,0,0,0)'); d.fillStyle=g; d.fillRect(X-Rr,Y-Rr,Rr*2,Rr*2); };
+  const p=G.p, dim=(G.darkT||0)>G.time;
+  if(p && !p.dead) hole(p.x, p.y-p.h/2, dim?110:230);
+  for(const o of Object.values(G.others)) if(o.seen && (o.map===undefined||o.map===G.mapId)) hole(o.x, o.y-30, 200, .9);
+  for(const f of TORCHES) hole(f.x, f.y, 150, .85);
+  for(const c of CAVE_CRYS) hole(c.x, c.y-10, 80, .55);
+  for(const o of curPortals()) hole(o.x, o.y-40, 120, .8);
+  for(const g of (curMap().gas||[])) { const k=gasPhase(g); if(k.glow>0) hole(g.x, g.y-30, 60+k.glow*120, .5+k.glow*.5); }
+  if(G.escort && curMap().dark) hole(G.escort.x, G.escort.y-30, 160, .8);
+  ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.imageSmoothingEnabled=true; ctx.drawImage(DARK_CV,0,0,W,H,0,0,cv.width,cv.height); ctx.restore();
+}
+// Gasfickor: pyser, sväller (varning) och smäller var 6:e sekund. Var och en har sin egen takt.
+const GAS_T=6, GAS_SWELL=1.6, GAS_BOOM=.35, GAS_R=80, GAS_DMG=.08;
+function gasPhase(g){ const t=(G.time+(g.x*.0137)%GAS_T)%GAS_T, sw=GAS_T-GAS_SWELL-GAS_BOOM;
+  if(t<sw) return {st:'idle', glow:0, k:t/sw};
+  if(t<sw+GAS_SWELL) return {st:'swell', glow:(t-sw)/GAS_SWELL, k:(t-sw)/GAS_SWELL};
+  return {st:'boom', glow:1, k:(t-sw-GAS_SWELL)/GAS_BOOM, n:Math.floor((G.time+(g.x*.0137)%GAS_T)/GAS_T)}; }
+function drawGas(){
+  const L=curMap().gas; if(!L) return; const V=G.view, t=G.time;
+  for(const g of L){ if(g.x<V.x1-120||g.x>V.x2+120) continue; const k=gasPhase(g);
+    ctx.save(); ctx.fillStyle='#120e0a'; ctx.beginPath(); ctx.ellipse(g.x,g.y+1,26,6,0,0,7); ctx.fill();   // sprickan i marken
+    ctx.strokeStyle='#3a3020'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(g.x-30,g.y+2); ctx.lineTo(g.x-12,g.y-1); ctx.lineTo(g.x+4,g.y+3); ctx.lineTo(g.x+28,g.y); ctx.stroke();
+    if(k.st==='idle'){ if(Math.random()<.08) particle(g.x+rand(-14,14), g.y-4, pick(['#b8c86a','#8a9a4a']), rand(-6,6), rand(-40,-20), 1.2, rand(3,5), 0); }
+    else if(k.st==='swell'){ const r=14+k.k*46;
+      const gr=ctx.createRadialGradient(g.x,g.y-r*.6,2,g.x,g.y-r*.6,r*1.3); gr.addColorStop(0,`rgba(230,240,120,${.35+.3*k.k})`); gr.addColorStop(1,'rgba(150,170,60,0)');
+      ctx.fillStyle=gr; ctx.beginPath(); ctx.ellipse(g.x,g.y-r*.6,r*1.3,r,0,0,7); ctx.fill();
+      ctx.font='bold 13px system-ui'; ctx.textAlign='center'; ctx.fillStyle=`rgba(255,230,90,${.6+.4*Math.sin(t*14)})`; ctx.fillText('⚠️ GAS', g.x, g.y-r*1.7-10); }
+    else { const r=GAS_R*(.5+k.k*.7); ctx.globalCompositeOperation='lighter';
+      const gr=ctx.createRadialGradient(g.x,g.y-30,4,g.x,g.y-30,r); gr.addColorStop(0,'rgba(255,240,170,.95)'); gr.addColorStop(.45,'rgba(255,150,40,.7)'); gr.addColorStop(1,'rgba(200,60,10,0)');
+      ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(g.x,g.y-30,r,0,7); ctx.fill();
+      if(Math.random()<.6) particle(g.x+rand(-30,30), g.y-rand(10,60), pick(['#ffb03a','#ff6a1a','#ffe08a','#4a4040']), rand(-80,80), rand(-160,-40), .6, rand(3,6), 200); }
+    ctx.restore(); }
+}
+function updateGas(){
+  const L=curMap().gas, p=G.p; if(!L || !p || p.dead || G.mode!=='game') return;
+  G.gasHit=G.gasHit||{};
+  L.forEach((g,i)=>{ const k=gasPhase(g); if(k.st!=='boom' || k.k>.4) return; const key=G.mapId+':'+i;
+    if(G.gasHit[key]===k.n) return;
+    if(p.inv<=0 && Math.abs(p.x-g.x)<GAS_R && p.y>g.y-110 && p.y<g.y+20){ G.gasHit[key]=k.n;
+      hurtPlayer(Math.round(G.stats.maxHp*GAS_DMG), Math.sign(p.x-g.x)||1, {noDodge:true}); } });
+}
+// Gruvfogdens försvunna hjälmar (uppdraget gr2): ligger i Övre orten tills man går fram till dem
+const helmQ = () => { const q=G.ch && G.ch.quests && G.ch.quests.gr2; return q && q.state==='active' ? q : null; };
+function drawHelms(){
+  if(G.mapId!==45) return; const q=helmQ(); if(!q) return; const t=G.time;
+  GR_HELMS.forEach((h,i)=>{ if((q.found||[]).includes(i)) return; const y=h.y-8+Math.sin(t*2.4+i)*3;
+    ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.5+.2*Math.sin(t*3+i); ctx.drawImage(glowFor('#ffd23a'),h.x-40,y-46,80,80); ctx.restore();
+    ctx.save(); ctx.fillStyle='#c8a040'; ctx.strokeStyle='#3a2a10'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(h.x,y,16,13,0,Math.PI,0); ctx.lineTo(h.x+20,y+2); ctx.lineTo(h.x-20,y+2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#fff6b0'; ctx.beginPath(); ctx.arc(h.x,y-6,5,0,7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(h.x-7,y-9,4,2,-.5,0,7); ctx.fill(); ctx.restore(); });
+}
+function updateHelms(){
+  { const q=G.ch && G.ch.quests && G.ch.quests.trt2; if(G.mapId===43 && q && q.state==='active' && !q.prog.enter_trollsal) questEvent('enter_trollsal'); }   // Trollkungens sal (Tufs)
+  if(G.mapId!==45) return; const q=helmQ(), p=G.p; if(!q || !p || p.dead) return; q.found=q.found||[];
+  GR_HELMS.forEach((h,i)=>{ if(q.found.includes(i)) return;
+    if(Math.abs(p.x-h.x)<34 && Math.abs(p.y-h.y)<60){ q.found.push(i); questEvent('find_hjalm'); SFX.drop();
+      G.fx.push({type:'text',x:h.x,y:h.y-40,text:`⛑️ Hjälm ${q.found.length}/${GR_HELMS.length}`,color:'#ffe08a',t:0,dur:1.4,size:15}); markDirty(); } });
+}
 function drawWolfPortal(o){   // vargens mörka portal (försvinner efter 30 s)
   const t=G.time, cx=o.x, cy=o.y-50, left=Math.max(0,o.until-t), fade=Math.min(1,left/3);
   ctx.save(); ctx.globalAlpha=fade;
@@ -6395,6 +6835,9 @@ const TERRAINS = {
   plaza:{w:1600, gy:900,  plats:ARENA_PLATS, ropes:ARENA_ROPES, walls:[]},
   arena:{w:1600, gy:900,  plats:ARENA_PLATS, ropes:ARENA_ROPES, walls:[]},
   lair: {w:2000, gy:900,  plats:LAIR_PLATS, ropes:[], walls:[]},
+  troll1:{w:3000, gy:900, plats:TROLL1_PLATS, ropes:TROLL1_ROPES, walls:[]}, troll2:{w:3400, gy:900, plats:TROLL2_PLATS, ropes:TROLL2_ROPES, walls:[]}, troll3:{w:1900, gy:900, plats:DEN_PLATS(false), ropes:DEN_ROPES, walls:[]},
+  kloak1:{w:2800, gy:900, plats:KLOAK1_PLATS, ropes:KLOAK1_ROPES, walls:[]}, kloak2:{w:3200, gy:900, plats:KLOAK2_PLATS, ropes:KLOAK2_ROPES, walls:[]}, kloak3:{w:1900, gy:900, plats:DEN_PLATS(true), ropes:DEN_ROPES, walls:[]},
+  mine0:{w:1900, gy:900, plats:MINE0_PLATS, ropes:MINE0_ROPES, walls:[]}, mine1:{w:3000, gy:900, plats:MINE1_PLATS, ropes:MINE1_ROPES, walls:[]}, mine2:{w:3200, gy:900, plats:MINE2_PLATS, ropes:MINE2_ROPES, walls:[]}, mine3:{w:3000, gy:900, plats:MINE3_PLATS, ropes:MINE3_ROPES, walls:[]},
   glade:{w:1600, gy:900,  plats:GLADE_PLATS, ropes:[], walls:[]},
 };
 function setTerrain(kind){
@@ -6833,7 +7276,7 @@ function drawAtmos(){
   }
   ctx.globalAlpha=1;
   // förgrund
-  for(const L of BG.fg) if(!((TERRAIN==='tower'||TERRAIN==='lair'||TERRAIN==='sewer'||TERRAIN==='cave') && L===BG.fg[0])) drawBgLayer(L,.94);   // inga hängande löv mitt i tornet
+  for(const L of BG.fg) if(!(UNDER_T(TERRAIN) && L===BG.fg[0])) drawBgLayer(L,.94);   // inga hängande löv mitt i tornet
   ctx.setTransform(DPR,0,0,DPR,0,0);
   // färgton och vinjett
   if(!PERF.low && !IS_FF){
@@ -6993,12 +7436,64 @@ function drawPortalDoorway(o){   // portal inne i Träskhuset: en dörröppning 
   ctx.fillStyle='#4a3020'; ctx.fillRect(x-w/2-12,y-5,w+24,6); ctx.strokeStyle=ol; ctx.lineWidth=1.5; ctx.strokeRect(x-w/2-12,y-5,w+24,6);
   ctx.restore();
 }
+/* ---------- Portaler till Kloakerna och Gruvan ---------- */
+function portalSign(cx, y, txt, col='#ffe2a0', bg='rgba(24,16,10,.82)'){
+  ctx.font='bold 12px Georgia,"Palatino Linotype",serif'; ctx.textAlign='center';
+  const tw=ctx.measureText(txt).width+20; ctx.fillStyle=bg; rr(ctx,cx-tw/2,y,tw,19,6); ctx.fill(); ctx.strokeStyle='rgba(214,170,98,.7)'; ctx.lineWidth=1; ctx.stroke(); ctx.fillStyle=col; ctx.fillText(txt,cx,y+14);
+}
+function drawManhole(o){   // brunnslocket i Lövbyn: ett lyft lock och ett mörkt hål med en stege
+  const x=o.x, y=o.y, t=G.time; ctx.save();
+  ctx.fillStyle='#1a1a1c'; ctx.beginPath(); ctx.ellipse(x,y+3,34,9,0,0,7); ctx.fill(); ctx.strokeStyle='#5a5a60'; ctx.lineWidth=4; ctx.stroke();
+  ctx.strokeStyle='#8a6a40'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(x-10,y+6); ctx.lineTo(x-10,y-26); ctx.moveTo(x+10,y+6); ctx.lineTo(x+10,y-26); for(let k=0;k<3;k++){ ctx.moveTo(x-10,y-4-k*10); ctx.lineTo(x+10,y-4-k*10); } ctx.stroke();
+  ctx.save(); ctx.translate(x+48,y-12); ctx.rotate(-1.2); const g=ctx.createRadialGradient(-6,-4,2,0,0,32); g.addColorStop(0,'#8a8a92'); g.addColorStop(1,'#3a3a40'); ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(0,0,32,9,0,0,7); ctx.fill(); ctx.strokeStyle='#22222a'; ctx.lineWidth=2; ctx.stroke(); ctx.restore();
+  if(Math.random()<.06) particle(x+rand(-20,20), y-4, '#8ae04a', rand(-5,5), rand(-30,-10), 1, rand(2,4), 0);
+  portalSign(x, y-74+Math.sin(t*2)*2, '⬇ '+MAPS[o.to].name); ctx.restore();
+}
+function drawLadderUp(o){   // stegen upp ur kloaken, med ljus från brunnen ovanför
+  const x=o.x, y=o.y; ctx.save();
+  const g=ctx.createLinearGradient(0,y-260,0,y); g.addColorStop(0,'rgba(255,240,190,.35)'); g.addColorStop(1,'rgba(255,240,190,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(x-26,y-260); ctx.lineTo(x+26,y-260); ctx.lineTo(x+60,y); ctx.lineTo(x-60,y); ctx.fill();
+  ctx.strokeStyle='#5a4028'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(x-16,y); ctx.lineTo(x-16,y-250); ctx.moveTo(x+16,y); ctx.lineTo(x+16,y-250); ctx.stroke();
+  ctx.lineWidth=4; for(let yy=y-18;yy>y-250;yy-=24){ ctx.beginPath(); ctx.moveTo(x-16,yy); ctx.lineTo(x+16,yy); ctx.stroke(); }
+  portalSign(x, y-130, '⬆ '+MAPS[o.to].name); ctx.restore();
+}
+function drawCrack(o){   // en smal spricka i kloakväggen (dold)
+  const x=o.x, y=o.y, t=G.time; ctx.save();
+  ctx.fillStyle='#050605'; ctx.beginPath(); ctx.moveTo(x-6,y+2); ctx.lineTo(x-14,y-30); ctx.lineTo(x-6,y-56); ctx.lineTo(x-12,y-84); ctx.lineTo(x+2,y-100); ctx.lineTo(x+8,y-78); ctx.lineTo(x+2,y-54); ctx.lineTo(x+12,y-28); ctx.lineTo(x+8,y+2); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#3a423a'; ctx.lineWidth=2; ctx.stroke();
+  const b=Math.sin(t*1.3); if(b>.2){ ctx.fillStyle='#ff5a4a'; circ(ctx,x-3,y-50,1.6); circ(ctx,x+3,y-50,1.6); }   // råttögon
+  ctx.restore();
+}
+function drawMineEntrance(o){   // gruvöppningen: timmerram i berget med lykta och skylt
+  const x=o.x, y=o.y, t=G.time; ctx.save();
+  ctx.fillStyle='#5a5248'; ctx.beginPath(); ctx.moveTo(x-80,y+2); ctx.quadraticCurveTo(x-86,y-90,x-30,y-120); ctx.quadraticCurveTo(x,y-130,x+32,y-120); ctx.quadraticCurveTo(x+88,y-90,x+80,y+2); ctx.closePath(); ctx.fill(); ctx.strokeStyle='#2a2620'; ctx.lineWidth=3; ctx.stroke();
+  ctx.fillStyle='#050405'; ctx.fillRect(x-44,y-96,88,98);
+  const wood=(x1,y1,w,h)=>{ const g=ctx.createLinearGradient(x1,y1,x1+w,y1+h); g.addColorStop(0,'#8a6038'); g.addColorStop(1,'#3a2410'); ctx.fillStyle=g; ctx.fillRect(x1,y1,w,h); ctx.strokeStyle='rgba(0,0,0,.5)'; ctx.lineWidth=2; ctx.strokeRect(x1,y1,w,h); };
+  wood(x-54,y-100,14,102); wood(x+40,y-100,14,102); wood(x-62,y-112,124,16);
+  ctx.strokeStyle='#8a8a92'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(x-30,y); ctx.lineTo(x-18,y-40); ctx.moveTo(x+30,y); ctx.lineTo(x+18,y-40); ctx.stroke();   // räls in i gruvan
+  ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.55+.15*Math.sin(t*7); ctx.drawImage(glowFor('#ffb03a'),x+30,y-150,70,70); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle='#ffd070'; circ(ctx,x+65,y-115,5); ctx.strokeStyle='#3a2a1a'; ctx.lineWidth=1.5; ctx.strokeRect(x+59,y-123,12,14);
+  portalSign(x, y-150, '⛏️ '+MAPS[o.to].name); ctx.restore();
+}
+function drawLift(o){   // hissen i Gruvlaven: en bur i ett schakt (låst tills Gruvfogden öppnat den)
+  const x=o.x, y=o.y, t=G.time; ctx.save();
+  ctx.fillStyle='#0a0806'; ctx.fillRect(x-48,y-240,96,242);
+  ctx.strokeStyle='#5a4028'; ctx.lineWidth=8; ctx.beginPath(); ctx.moveTo(x-50,y+2); ctx.lineTo(x-50,y-244); ctx.lineTo(x+50,y-244); ctx.lineTo(x+50,y+2); ctx.stroke();
+  ctx.strokeStyle='#8a8a92'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x-12,y-244); ctx.lineTo(x-12,y-100); ctx.moveTo(x+12,y-244); ctx.lineTo(x+12,y-100); ctx.stroke();
+  const bob=o.closed?0:Math.sin(t*1.5)*2;
+  ctx.fillStyle='#3a3026'; ctx.fillRect(x-36,y-100+bob,72,6); ctx.fillRect(x-36,y-4,72,6);
+  ctx.strokeStyle='#7a7a82'; ctx.lineWidth=2.5; for(let k=-36;k<=36;k+=12){ ctx.beginPath(); ctx.moveTo(x+k,y-96+bob); ctx.lineTo(x+k,y-4); ctx.stroke(); }
+  if(!o.closed){ ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.45+.15*Math.sin(t*3); ctx.drawImage(glowFor('#ffcf5a'),x-50,y-110,100,100); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; }
+  const nm=MAPS[o.to].name;
+  if(o.closed) portalSign(x, y-272, o.lockTxt||'🔒 Hissen är låst', '#d8d0c0'); else portalSign(x, y-272, (o.to===44?'⬆ ':'⬇ ')+nm);
+  ctx.restore();
+}
 function drawPortals(){
   const t=G.time, A=art();
   for(const o of curPortals()){
     if(o.x<G.view.x1-260||o.x>G.view.x2+260) continue;
     if(o.door){ drawDoor(o); continue; }
     if(o.cave){ drawCaveMouth(o); continue; }
+    if(o.hole){ drawManhole(o); continue; } if(o.ladder){ drawLadderUp(o); continue; } if(o.crack){ drawCrack(o); continue; } if(o.mine){ drawMineEntrance(o); continue; } if(o.lift){ drawLift(o); continue; }
     if(o.wolf){ drawWolfPortal(o); continue; }
     if(o.boat){ drawBoat(o); continue; }
     const cx=o.x, cy=o.y-50;
@@ -10138,6 +10633,254 @@ Object.assign(MOB,{
   krokoloco:wrap((c,t,o)=>krokolocoN(c,t,o), .95),
   bbandit:  wrap((c,t,o)=>banditN(c,t,o,BB_LOOK), 2.3),
 });
+/* ---------- Trollskogen, Kloakerna och Gruvan: monstergrafik ---------- */
+// Lyktgubbe: en svävande irrblosslåga med ansikte
+function lyktN(c,t,o){
+  const m=o.m||{}, R=!!m.rare, fl=Math.sin(t*9)*2, bob=Math.sin(t*2.6)*4, line=R?SVP.ink:'#2a3a10', box=[-56,-118,112,120];
+  const core=R?'#e8f4ff':'#f4ffb0', body=R?'#bcd6f0':'#b6e85a';
+  glow(c,0,-56+bob,70,R?'#9ad8ff':'#c8f06a',.55);
+  const S=[sm([[0,-112+fl+bob],[12,-90+bob],[24,-66+bob],[26,-46+bob],[18,-28+bob],[0,-20+bob],[-18,-28+bob],[-26,-46+bob],[-22,-70+bob],[-10,-92+bob]])];
+  tube(S,[[-14,-30+bob],[-24,-18+bob+Math.sin(t*5)*3],[-34,-10+bob+Math.sin(t*5+1)*5]],[14,8,3]);
+  renderCre(c,'lykt',box,S,x=>{ x.fillStyle=body; for(const p of S) x.fill(p); },x=>{
+    rad(x,0,-52+bob,30,R?'rgba(255,255,255,.85)':'rgba(255,255,220,.9)'); rad(x,-6,-80+bob+fl,12,'rgba(255,255,255,.6)');
+    vgradY(x,box,-110+bob,-20+bob,[[0,'rgba(255,255,255,.35)'],[.6,'rgba(0,0,0,0)'],[1,'rgba(40,80,0,.35)']]);
+  },line,2.4);
+  eyeM(c,-7,-52+bob,4.6,5.6,R?'#5fe6ff':'#3a7a10',{blink:blinkM(t,.3),ink:line,look:.3});
+  eyeM(c,8,-52+bob,4.6,5.6,R?'#5fe6ff':'#3a7a10',{blink:blinkM(t,.3),ink:line,look:.3});
+  c.strokeStyle=line; c.lineWidth=1.6; c.lineCap='round'; c.beginPath(); c.arc(1,-40+bob,4,.3,Math.PI-.3); c.stroke();
+  if(Math.random()<.25) particle((m.wx||m.x||0)+rand(-10,10), (m.wy||m.y||0)-20, pick([core,body,'#ffffff']), rand(-15,15), rand(-40,-10), .7, rand(1.5,3), -60);
+}
+// Vittra: blek skogsfru med långt hår och kosvans (bleknar när den teleporterar)
+function vittraN(c,t,o){
+  const m=o.m||{}, ch=(o.charge||0)>0, a=ch?.25+.2*Math.sin(t*30):.88;
+  c.save(); c.globalAlpha*=a;
+  const tw=[], ts=Math.sin(t*2.4)*5;
+  tube(tw,[[-10,-34],[-24,-26+ts*.3],[-34,-14+ts*.6],[-38,-2+ts]],[7,6,5,4]);
+  renderCre(c,'vittraTail',[-50,-44,60,50],tw,x=>{ x.fillStyle='#c8c0a8'; for(const p of tw) x.fill(p); },x=>{},'#3a3428',2.2);
+  c.fillStyle='#e8e0c8'; c.beginPath(); c.ellipse(-38,-1+ts,5,6,0,0,TAU); c.fill();   // tofsen
+  drawPerson(c,t,{...LOOKS.vittra, walk:o.walk});
+  glow(c,4,-64,30,'#c8ffe8',.25);
+  c.restore();
+}
+// Troll: mossatroll (grönt), gruvtroll (grått med hjälm och lampa) och Bergatrollet (stort, stenar på ryggen)
+const TROLL_P={
+  mossatroll:{b:'#7a8a4a',d:'#4a5a2a',belly:'rgba(220,210,150,.55)',ink:'#1e2410',eye:'#ffcf3a',nose:'#8a9a5a',moss:'#4a7a2a'},
+  gruvtroll:{b:'#8a8478',d:'#54504a',belly:'rgba(210,200,180,.5)',ink:'#1e1c18',eye:'#ff9a3a',nose:'#9a9488',helm:1},
+  bergatroll:{b:'#8a7458',d:'#54442e',belly:'rgba(230,210,170,.5)',ink:'#1e160c',eye:'#ffd23a',nose:'#9a8464',rocks:1,moss:'#5a7a3a'},
+};
+function trollN(c,t,o){
+  const m=o.m||{}, R=!!m.rare, P=R?{...TROLL_P[m.type]||TROLL_P.mossatroll,b:'#d8e0ea',d:'#8a9ab0',ink:SVP.ink,eye:SVP.eye,nose:'#c8d4e4'}:(TROLL_P[m.type]||TROLL_P.mossatroll);
+  const ch=(o.charge||0)>0, walk=o.walk&&!ch, s=t*(walk?6:1), bob=walk?Math.abs(Math.sin(s))*3:Math.sin(t*1.8)*1.2, fb=-bob, line=P.ink, box=[-110,-200,230,206];
+  shadow(c,58,7,.3);
+  const leg=(list,hx,ph)=>{ const a=walk?Math.sin(ph)*.5:0; const L=chain(list,hx,-44+fb,[[22,a],[20,-a*.4]],[34,28,24]), e=L[L.length-1]; paw(list,e[0]+8,e[1]-2,20,9); return e; };
+  const arm=(list,sx,sy,ph,near)=>{ const up=ch?(near?2.6:1.2):walk?.25+Math.sin(ph)*.35:.2+Math.sin(t*1.6)*.05;
+    const L=chain(list,sx,sy,[[34,up],[34,up*.6+.15]],[26,22,18]), e=L[L.length-1]; paw(list,e[0]+2,e[1]+4,16,14); return e; };
+  // bortre ben och arm
+  const far=[]; leg(far,-14,s+Math.PI); arm(far,-28,-122+fb,s,0);
+  renderCre(c,'trollFar',box,far,x=>{ x.fillStyle=P.d; for(const p of far) x.fill(p); },x=>{ vgrad(x,box,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.3)']]); },line,3.2);
+  if(P.rocks) for(const [rx,ry,r] of [[-44,-150,20],[-26,-172,16],[-58,-122,15]]){ c.fillStyle='#6a6660'; ell(c,rx,ry+fb,r,r*.8,.3); c.fill(); c.strokeStyle=line; c.lineWidth=2; c.stroke(); c.fillStyle='rgba(255,255,255,.15)'; ell(c,rx-r*.3,ry-r*.3+fb,r*.4,r*.25); c.fill(); }
+  // siluett: ben, stor rund kropp och huvud
+  const S=[]; leg(S,14,s);
+  S.push(sm([[-52,-48],[-62,-90],[-54,-134],[-30,-160],[0,-168],[30,-162],[54,-140],[62,-104],[56,-64],[36,-42],[0,-36],[-30,-38]].map(p=>[p[0],p[1]+fb])));
+  S.push(sm([[ -6,-150],[2,-176],[22,-188],[48,-186],[66,-170],[70,-150],[60,-132],[36,-126],[10,-130]].map(p=>[p[0],p[1]+fb])));
+  for(const [ex,ey,d] of [[4,-170,-1],[62,-176,1]]){ const p=new Path2D(); p.moveTo(ex,ey+fb); p.lineTo(ex+d*16,ey-6+fb); p.lineTo(ex+d*2,ey+10+fb); p.closePath(); S.push(p); }   // spetsiga öron
+  renderCre(c,'troll',box,S,x=>{ x.fillStyle=P.b; for(const p of S) x.fill(p); },x=>{
+    vgrad(x,[box[0],-190+fb,box[2],170],[[0,'rgba(0,0,0,.25)'],[.35,'rgba(0,0,0,0)'],[.85,'rgba(0,0,0,.1)'],[1,'rgba(0,0,0,.4)']]);
+    x.fillStyle=P.belly; x.beginPath(); x.ellipse(20,-80+fb,30,34,0,0,TAU); x.fill();
+    rad(x,-10,-140+fb,30,'rgba(255,255,230,.25)'); rad(x,40,-172+fb,16,'rgba(255,255,230,.3)');
+    x.fillStyle='rgba(0,0,0,.12)'; const r=rng(9); for(let i=0;i<26;i++){ x.beginPath(); x.ellipse(-50+r()*100,-160+r()*110+fb,2+r()*4,1.5+r()*2.5,r()*3,0,TAU); x.fill(); }   // vårtor
+  },line,3.8);
+  // mossa, hjälm
+  if(P.moss){ c.fillStyle=P.moss; for(const [mx,my,r] of [[-30,-150,14],[-8,-164,12],[20,-186,11],[40,-188,10],[-46,-126,11]]){ ell(c,mx,my+fb,r,r*.7); c.fill(); }
+    c.fillStyle='rgba(180,230,120,.4)'; for(const [mx,my] of [[-32,-154],[18,-190]]){ ell(c,mx,my+fb,6,3); c.fill(); } }
+  if(P.helm){ pp(c,()=>{ c.ellipse(36,-180+fb,34,18,0,Math.PI,0); c.lineTo(72,-176+fb); c.lineTo(0,-176+fb); c.closePath(); },R?'#c8d0dc':'#c8a040',line,{box:[0,-200,72,26],lw:2.4});
+    c.fillStyle='#fff6b0'; ell(c,48,-190+fb,6,6); c.fill(); c.strokeStyle=line; c.lineWidth=1.6; c.stroke(); glow(c,52,-190+fb,40,'#ffe08a',.6); }
+  // närmre armen (med sten när den kastar)
+  const A=[]; const he=arm(A,26,-118+fb,s+Math.PI,1);
+  renderCre(c,'trollArm',box,A,x=>{ x.fillStyle=P.b; for(const p of A) x.fill(p); },x=>{ vgrad(x,[box[0],-130+fb,box[2],90],[[0,'rgba(255,255,230,.18)'],[1,'rgba(0,0,0,.3)']]); },line,3.4);
+  if(ch){ c.fillStyle='#7a766e'; ell(c,he[0]+4,he[1]-14,18,15,.4); c.fill(); c.strokeStyle=line; c.lineWidth=2.2; c.stroke(); }
+  // ansikte: stor näsa, små ögon, betar
+  pp(c,()=>{ c.ellipse(64,-154+fb,14,11,.3,0,TAU); },P.nose,line,{box:[50,-166,30,24],lw:2.2});
+  eyeM(c,40,-166+fb,5.5,6,P.eye,{blink:!ch&&blinkM(t,.4),ink:line,look:.4,lid:ch?.5:.3,lidCol:P.b,lidS:-.6,glow:R?SVP.eye:null});
+  eyeM(c,56,-170+fb,4.6,5,P.eye,{blink:!ch&&blinkM(t,.4),ink:line,look:.4,lid:ch?.5:.3,lidCol:P.b,lidS:-.6});
+  c.fillStyle='#f4ecd8'; c.strokeStyle=line; c.lineWidth=1.6; for(const bx of [44,62]){ c.beginPath(); c.moveTo(bx-3,-138+fb); c.lineTo(bx,-150+fb); c.lineTo(bx+3,-138+fb); c.closePath(); c.fill(); c.stroke(); }
+  c.beginPath(); c.moveTo(36,-138+fb); c.quadraticCurveTo(52,-132+fb,68,-138+fb); c.stroke();
+}
+// Jätteråtta och Råttkungen
+function rattN(c,t,o){
+  const m=o.m||{}, R=!!m.rare, king=m.type==='rattkung', ch=(o.charge||0)>0, rush=(m.rushT||0)>0, walk=(o.walk||rush)&&!ch;
+  const s=t*(walk?(rush?16:11):1), bob=walk?Math.abs(Math.sin(s))*2:Math.sin(t*2.5)*.6, fb=-bob, box=[-120,-96,240,100];
+  const body=R?'#d8e0ea':king?'#6a5a4e':'#7a6a5c', dark=R?'#8a9ab0':king?'#3a2e26':'#4a3e34', line=R?SVP.ink:'#1a120c', pink='#e8a0a0';
+  shadow(c,46,5,.28);
+  const leg=(list,hx,ph,fr)=>{ const a=walk?Math.sin(ph)*.7:0; const L=chain(list,hx,-24+fb,[[12,a+(fr?.2:-.3)],[10,-a*.5+(fr?0:.4)]],[12,8,6]), e=L[L.length-1]; paw(list,e[0]+4,e[1]-1,6,3); return e; };
+  const far=[]; leg(far,-26,s+Math.PI,0); leg(far,24,s,1);
+  renderCre(c,'rattFar',box,far,x=>{ x.fillStyle=dark; for(const p of far) x.fill(p); },x=>{},line,2.2);
+  const tail=[]; for(let i=0;i<9;i++) tail.push([-48-i*8, -22+fb*.5+Math.sin(t*(walk?8:2)-i*.6)*i*.9+i*1.5]);
+  const S=[]; tube(S,tail,[9,8,7,6,5,4,3,2.4,1.6]); leg(S,-34,s,0); leg(S,16,s+Math.PI,1);
+  S.push(sm([[-56,-24],[-52,-44],[-30,-58],[0,-62],[24,-54],[40,-44],[60,-40],[78,-32],[86,-26],[76,-18],[50,-14],[20,-12],[-20,-12],[-48,-14]].map(p=>[p[0],p[1]+fb])));
+  for(const [ex,ey] of [[46,-54],[58,-50]]){ const p=new Path2D(); p.ellipse(ex,ey+fb,10,12,-.3,0,TAU); S.push(p); }   // öron
+  renderCre(c,'ratta',box,S,x=>{ x.fillStyle=body; for(const p of S) x.fill(p); },x=>{
+    vgradY(x,box,-62+fb,-12+fb,[[0,'rgba(0,0,0,.3)'],[.5,'rgba(0,0,0,0)'],[1,'rgba(230,210,190,.45)']]);
+    x.fillStyle=pink; for(const [ex,ey] of [[46,-54],[58,-50]]){ x.beginPath(); x.ellipse(ex,ey+fb,5.5,7,-.3,0,TAU); x.fill(); }
+    x.fillStyle=pink; x.beginPath(); x.ellipse(-48-6*8,-22+fb,40,6,0,0,TAU); x.fill();
+    rad(x,-10,-50+fb,26,'rgba(255,240,220,.25)');
+    strands(x,[-60,-64,150,56],260,33,3.0,[2,4],['rgba(20,12,8,.35)','rgba(230,220,200,.2)'],0);
+  },line,3);
+  c.fillStyle=pink; ell(c,86,-27+fb,4,3.4); c.fill(); c.strokeStyle=line; c.lineWidth=1.4; c.stroke();
+  c.strokeStyle='rgba(30,20,10,.7)'; c.lineWidth=1; for(const k of [-1,0,1]){ c.beginPath(); c.moveTo(80,-26+fb+k*2); c.lineTo(100,-30+fb+k*5); c.stroke(); }
+  c.fillStyle='#fff8e0'; c.fillRect(76,-19+fb,3,5); c.fillRect(79.5,-19+fb,3,5);
+  eyeM(c,58,-40+fb,4.4,4.8,R?'#5fe6ff':'#ff3a2a',{blink:blinkM(t,.5),ink:line,look:.5,lid:.35,lidCol:body,lidS:-.7,glow:R?SVP.eye:'#ff5a3a'});
+  if(king){   // krona och mantel
+    pp(c,()=>{ c.moveTo(-36,-56+fb); c.quadraticCurveTo(-10,-72+fb,20,-60+fb); c.lineTo(10,-30+fb); c.quadraticCurveTo(-20,-36+fb,-50,-30+fb); c.closePath(); },'#7a1a2a',line,{box:[-50,-72,70,44],lw:2});
+    c.fillStyle='#fff'; for(let i=0;i<5;i++){ ell(c,-46+i*13,-32+fb,3,2.4); c.fill(); }
+    pp(c,()=>{ c.moveTo(56,-56+fb); c.lineTo(58,-72+fb); c.lineTo(64,-62+fb); c.lineTo(70,-76+fb); c.lineTo(76,-62+fb); c.lineTo(82,-72+fb); c.lineTo(84,-56+fb); c.closePath(); },'#e8c040',line,{box:[56,-76,30,22],lw:2});
+    c.fillStyle='#e83a4a'; ell(c,70,-62+fb,2.6,2.6); c.fill();
+  }
+}
+// Slemklump (och de små klumparna den delar sig i)
+function slemN(c,t,o){
+  const m=o.m||{}, R=!!m.rare, walk=o.walk, w=Math.sin(t*(walk?7:2.4)), line=R?SVP.ink:'#16300c', box=[-70,-112,140,114];
+  const b=R?'#d8e4f0':'#7ad84a', d=R?'#8a9ab4':'#3a8a1a';
+  shadow(c,46,6,.26);
+  const S=[sm([[-52,-2],[-56,-22-w*2],[-44,-54-w*4],[-20,-76-w*5],[6,-82-w*5],[30,-74-w*4],[50,-50-w*2],[56,-22],[50,-2],[30,2],[0,2],[-30,2]])];
+  renderCre(c,'slem',box,S,x=>{ x.fillStyle=b; for(const p of S) x.fill(p); },x=>{
+    vgradY(x,box,-86,0,[[0,'rgba(255,255,255,.35)'],[.45,'rgba(0,0,0,0)'],[1,'rgba(0,40,0,.45)']]);
+    rad(x,-18,-56-w*4,18,'rgba(255,255,255,.7)'); rad(x,20,-30,22,'rgba(200,255,150,.35)');
+    x.fillStyle=d; const r=rng(4); for(let i=0;i<9;i++){ const ph=(t*.4+r())%1; x.globalAlpha=.6*(1-ph); x.beginPath(); x.arc(-34+r()*68,-8-ph*60,2+r()*4,0,TAU); x.fill(); } x.globalAlpha=1;   // bubblor
+    x.fillStyle='rgba(60,40,20,.5)'; x.beginPath(); x.ellipse(-12,-20,8,5,.4,0,TAU); x.fill(); x.beginPath(); x.ellipse(24,-14,5,7,-.3,0,TAU); x.fill();   // skräp i slemmet
+  },line,3);
+  eyeM(c,0,-48-w*3,7,8.5,R?'#5fe6ff':'#2a4a10',{blink:blinkM(t,.8),ink:line,look:.4});
+  eyeM(c,22,-46-w*3,6,7.4,R?'#5fe6ff':'#2a4a10',{blink:blinkM(t,.8),ink:line,look:.4});
+  c.strokeStyle=line; c.lineWidth=2; c.lineCap='round'; c.beginPath(); c.moveTo(4,-30-w*2); c.quadraticCurveTo(12,-24-w*2,22,-30-w*2); c.stroke();
+}
+// Kobold: liten gruvgnom med stora öron, hjälm med ljus och en dynamitgubbe i handen
+function koboldN(c,t,o){
+  const m=o.m||{}, R=!!m.rare, ch=(o.charge||0)>0, walk=o.walk&&!ch, s=t*(walk?10:1), bob=walk?Math.abs(Math.sin(s))*2.4:Math.sin(t*2)*.8, fb=-bob;
+  const skin=R?'#dfe7f2':'#8a9a6a', dark=R?'#8a9ab4':'#55603e', line=R?SVP.ink:'#1a1e10', box=[-64,-128,130,132];
+  shadow(c,24,5,.28);
+  const leg=(list,hx,ph)=>{ const a=walk?Math.sin(ph)*.6:0; const L=chain(list,hx,-30+fb,[[14,a],[12,-a*.3]],[12,9,8]), e=L[L.length-1]; paw(list,e[0]+5,e[1]-1,9,4.5); return e; };
+  const far=[]; leg(far,-6,s+Math.PI); chain(far,-10,-62+fb,[[16,ch?2.4:.4+Math.sin(s)*.4],[14,.3]],[9,7,6]);
+  renderCre(c,'kobFar',box,far,x=>{ x.fillStyle=dark; for(const p of far) x.fill(p); },x=>{},line,2.4);
+  const S=[]; leg(S,8,s);
+  S.push(sm([[-20,-30],[-24,-54],[-14,-70],[6,-72],[22,-62],[22,-40],[14,-28]].map(p=>[p[0],p[1]+fb])));
+  S.push(sm([[-26,-80],[-24,-104],[-4,-118],[22,-114],[38,-98],[36,-76],[18,-66],[-8,-66]].map(p=>[p[0],p[1]+fb])));
+  for(const d of [-1,1]){ const p=new Path2D(), ex=d<0?-22:30, ey=-92+fb; p.moveTo(ex,ey-8); p.lineTo(ex+d*30,ey-16); p.lineTo(ex+d*4,ey+8); p.closePath(); S.push(p); }   // stora öron
+  renderCre(c,'kobold',box,S,x=>{ x.fillStyle=skin; for(const p of S) x.fill(p); },x=>{
+    vgrad(x,[box[0],-120+fb,box[2],120],[[0,'rgba(0,0,0,.2)'],[.4,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.35)']]);
+    rad(x,4,-104+fb,16,'rgba(255,255,230,.35)');
+    x.fillStyle='#5a4630'; x.fillRect(-26,-62+fb,52,28);   // läderförkläde
+    x.fillStyle='rgba(0,0,0,.25)'; x.fillRect(-26,-40+fb,52,4);
+  },line,3);
+  pp(c,()=>{ c.ellipse(6,-110+fb,26,12,0,Math.PI,0); c.lineTo(36,-108+fb); c.lineTo(-24,-108+fb); c.closePath(); },R?'#c8d0dc':'#b08a3a',line,{box:[-24,-124,60,18],lw:2});
+  c.fillStyle='#f4ecd8'; c.fillRect(2,-132+fb,6,12); c.strokeStyle=line; c.lineWidth=1.2; c.strokeRect(2,-132+fb,6,12);
+  const fl=Math.sin(t*12)*1.5; c.fillStyle='#ffcf3a'; c.beginPath(); c.moveTo(1,-132+fb); c.quadraticCurveTo(5,-144+fb+fl,9,-132+fb); c.fill(); glow(c,5,-136+fb,24,'#ffcf5a',.5);
+  pp(c,()=>{ c.ellipse(34,-86+fb,8,6,.3,0,TAU); },R?'#c8d4e4':'#9aaa7a',line,{box:[26,-92,16,12],lw:1.8});   // näsa
+  eyeM(c,16,-92+fb,5,5.6,R?'#5fe6ff':'#ffcf3a',{blink:!ch&&blinkM(t,.2),ink:line,look:.4,lid:.3,lidCol:skin,lidS:-.5});
+  c.strokeStyle=line; c.lineWidth=1.6; c.beginPath(); c.moveTo(20,-76+fb); c.quadraticCurveTo(28,-72+fb,34,-78+fb); c.stroke();
+  // närmre arm med dynamit
+  const A=[]; const P=chain(A,10,-62+fb,[[16,ch?2.8:.2-Math.sin(s)*.4],[14,ch?.4:.5]],[10,8,7]), e=P[P.length-1]; paw(A,e[0],e[1],6,6);
+  renderCre(c,'kobArm',box,A,x=>{ x.fillStyle=skin; for(const p of A) x.fill(p); },x=>{},line,2.6);
+  c.save(); c.translate(e[0],e[1]); c.rotate(ch?-.6:.4); c.fillStyle='#c8281e'; c.fillRect(-4,-14,8,22); c.strokeStyle=line; c.lineWidth=1.4; c.strokeRect(-4,-14,8,22);
+  c.strokeStyle='#d8c090'; c.beginPath(); c.moveTo(0,-14); c.quadraticCurveTo(4,-20,2,-24); c.stroke();
+  if(ch||Math.random()<.5){ c.fillStyle='#ffe066'; ell(c,2,-25,2.6,2.6); c.fill(); } c.restore();
+}
+// Kristallspindel: rund bakkropp med glödande kristaller, åtta ben
+function spindelN(c,t,o){
+  const m=o.m||{}, R=!!m.rare, ch=(o.charge||0)>0, walk=o.walk&&!ch, s=t*(walk?12:1.2), line=R?SVP.ink:'#0e0c18', box=[-110,-110,220,114];
+  const body=R?'#d8e0ea':'#3a3250', dark=R?'#8a9ab4':'#1e1a2e', crys=R?'#bfefff':'#7ad8ff';
+  shadow(c,54,6,.3);
+  const legs=(list,side)=>{ for(let i=0;i<4;i++){ const hx=-6+i*12, ph=s+i*1.3+(side?Math.PI:0), a=walk?Math.sin(ph)*.35:Math.sin(t+i)*.05, dir=i<2?1:-1;
+    const L=chain(list,hx,-38,[[34,(dir>0?2.1:-2.1)*(side?.85:1)+a],[46,dir>0?-1.6:1.6]],[8,6,3]); } };
+  const far=[]; legs(far,1);
+  renderCre(c,'spFar',box,far,x=>{ x.fillStyle=dark; for(const p of far) x.fill(p); },x=>{},line,2.2);
+  const S=[sm([[-70,-40],[-66,-64],[-46,-80],[-20,-80],[-4,-64],[-4,-40],[-20,-26],[-50,-24]]), sm([[-6,-44],[0,-60],[22,-66],[44,-60],[54,-44],[46,-30],[22,-26],[2,-30]])];
+  legs(S,0);
+  renderCre(c,'spindel',box,S,x=>{ x.fillStyle=body; for(const p of S) x.fill(p); },x=>{
+    vgradY(x,box,-82,-24,[[0,'rgba(255,255,255,.2)'],[.5,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.4)']]);
+    rad(x,-44,-66,20,'rgba(180,200,255,.3)'); rad(x,30,-56,12,'rgba(180,200,255,.3)');
+  },line,3);
+  // kristaller på ryggen
+  for(const [kx,ky,h,an] of [[-52,-74,26,-.5],[-36,-80,34,-.1],[-20,-76,24,.35],[-44,-62,16,-.8]]){
+    c.save(); c.translate(kx,ky); c.rotate(an); c.fillStyle=crys; c.strokeStyle=line; c.lineWidth=1.4; c.beginPath(); c.moveTo(-6,0); c.lineTo(-5,-h*.8); c.lineTo(0,-h); c.lineTo(5,-h*.8); c.lineTo(6,0); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle='rgba(255,255,255,.6)'; c.beginPath(); c.moveTo(-3,-2); c.lineTo(-2,-h*.75); c.lineTo(0,-h*.9); c.lineTo(-.5,-2); c.fill(); c.restore(); }
+  glow(c,-36,-90,ch?70:46,crys,ch?.8:.45);
+  for(const [ex,ey,r] of [[36,-52,5],[46,-48,4],[30,-44,3.4],[44,-40,3]]) eyeM(c,ex,ey,r,r,R?'#5fe6ff':'#c83aff',{ink:line,look:.4,blink:blinkM(t,ex*.01)});
+  c.strokeStyle=line; c.lineWidth=2; for(const d of [-1,1]){ c.beginPath(); c.moveTo(52,-34); c.quadraticCurveTo(58,-28,54+d*2,-22); c.stroke(); }
+}
+// Malmklump: en stengolem full av järnmalm
+function malmN(c,t,o){
+  const m=o.m||{}, R=!!m.rare, walk=o.walk, s=t*(walk?6:1), bob=walk?Math.abs(Math.sin(s))*2.5:Math.sin(t*1.5)*.8, fb=-bob;
+  const body=R?'#dfe7f2':'#6e6a64', dark=R?'#8a9ab4':'#46423c', line=R?SVP.ink:'#16140f', box=[-96,-156,196,160];
+  shadow(c,48,6,.32);
+  const leg=(list,hx,ph)=>{ const a=walk?Math.sin(ph)*.45:0; const L=chain(list,hx,-34+fb,[[18,a],[16,-a*.4]],[26,22,20]), e=L[L.length-1]; paw(list,e[0]+6,e[1]-3,18,8); };
+  const arm=(list,sx,ph)=>{ const L=chain(list,sx,-100+fb,[[26,.15+(walk?Math.sin(ph)*.3:0)],[26,.1]],[22,20,18]), e=L[L.length-1]; paw(list,e[0]+2,e[1]+6,17,15); };
+  const far=[]; leg(far,-14,s+Math.PI); arm(far,-36,s);
+  renderCre(c,'malmFar',box,far,x=>{ x.fillStyle=dark; for(const p of far) x.fill(p); },x=>{},line,3.4);
+  const S=[]; leg(S,16,s);
+  S.push(sm([[-48,-36],[-58,-74],[-50,-112],[-22,-138],[14,-144],[44,-128],[56,-96],[54,-60],[38,-36],[0,-28]].map(p=>[p[0],p[1]+fb])));
+  renderCre(c,'malm',box,S,x=>{ x.fillStyle=body; for(const p of S) x.fill(p); },x=>{
+    vgrad(x,[box[0],-146+fb,box[2],130],[[0,'rgba(255,255,255,.12)'],[.5,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.4)']]);
+    x.strokeStyle='rgba(0,0,0,.4)'; x.lineWidth=2; for(const [a,b,d,e] of [[-40,-110,-10,-90],[-10,-90,20,-104],[10,-60,40,-76],[-30,-60,-6,-48]]){ x.beginPath(); x.moveTo(a,b+fb); x.lineTo(d,e+fb); x.stroke(); }   // sprickor
+    const r=rng(12); for(let i=0;i<9;i++){ const ox=-40+r()*84, oy=-130+r()*90; x.fillStyle=i%3?'#b0602a':'#d8a040'; x.beginPath(); x.ellipse(ox,oy+fb,4+r()*5,3+r()*3,r()*3,0,TAU); x.fill(); x.fillStyle='rgba(255,230,180,.5)'; x.beginPath(); x.ellipse(ox-1.5,oy-1.5+fb,1.6,1.2,0,0,TAU); x.fill(); }   // malmådror
+    rad(x,-14,-120+fb,30,'rgba(255,255,255,.15)');
+  },line,3.8);
+  const A=[]; arm(A,30,s+Math.PI);
+  renderCre(c,'malmArm',box,A,x=>{ x.fillStyle=body; for(const p of A) x.fill(p); },x=>{ vgrad(x,box,[[0,'rgba(255,255,255,.1)'],[1,'rgba(0,0,0,.35)']]); },line,3.4);
+  c.fillStyle='#120e08'; ell(c,28,-112+fb,16,8,-.1); c.fill();
+  eyeM(c,22,-112+fb,4.4,4.4,R?'#5fe6ff':'#ff8a2a',{ink:line,look:.5,glow:R?SVP.eye:'#ff9a3a',blink:blinkM(t,.9)});
+  eyeM(c,38,-114+fb,4,4,R?'#5fe6ff':'#ff8a2a',{ink:line,look:.5,blink:blinkM(t,.9)});
+}
+// Mörkerväsen: ett svävande skuggväsen med lila ögon och klor
+function morkerN(c,t,o){
+  const m=o.m||{}, R=!!m.rare, bob=Math.sin(t*2.8)*5, wv=k=>Math.sin(t*5-k)*4, line=R?SVP.ink:'#06040a', box=[-80,-140,160,144];
+  const body=R?'#cfd8e8':'#1e1828', eye=R?'#5fe6ff':'#c87aff';
+  glow(c,0,-60+bob,60,R?'#9ad8ff':'#6a2aaa',.35);
+  const S=[sm([[-30,-20+bob],[-40,-50+bob],[-36,-84+bob],[-16,-110+bob],[10,-114+bob],[32,-98+bob],[40,-70+bob],[34,-40+bob],[20,-14+bob+wv(1)],[8,-4+wv(2)],[-4,-12+bob+wv(3)],[-16,0+wv(4)],[-22,-14+bob]])];
+  tube(S,[[20,-76+bob],[44,-62+bob+wv(0)],[58,-50+bob]],[14,9,4]);
+  renderCre(c,'morker',box,S,x=>{ x.fillStyle=body; for(const p of S) x.fill(p); },x=>{
+    vgradY(x,box,-114+bob,0,[[0,'rgba(120,80,180,.35)'],[.5,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.5)']]);
+    rad(x,-6,-96+bob,22,'rgba(200,160,255,.2)');
+  },line,3);
+  clawsAt(c,58,-50+bob,3,12,R?'#ffffff':'#b080ff');
+  eyeM(c,12,-90+bob,6,4.6,eye,{ink:line,look:.5,glow:eye,lid:.35,lidCol:body,lidS:-1});
+  eyeM(c,28,-88+bob,5,4,eye,{ink:line,look:.5,lid:.35,lidCol:body,lidS:-1});
+  if(Math.random()<.3) particle((m.wx||m.x||0)+rand(-14,14), (m.wy||m.y||0)-rand(0,30), pick(['#2a1a3a','#4a2a6a','#120a1a']), rand(-10,10), rand(-30,-5), .9, rand(3,6), -20);
+}
+Object.assign(LOOKS, {
+  vittra:{top:'#8aa08a',dress:1,pants:'#5a6a5a',shoe:'#3a4a3a',hair:'#e8e4d0',hs:'long',eye:'#4ad8a0',rim:'rgba(200,255,230,.5)',apron:'rgba(200,230,200,.4)'},
+  smugglare:{top:'#3a4a3a',vest:'#2a2a20',pants:'#3a3428',shoe:'#1a1410',hair:'#3a2a1a',hat:'beanie',hatC:'#4a5a3a',mask:'#2a3a2a',item:'axe',belt:'#5a3a1a',eye:'#6a5a2a',rim:'rgba(200,230,160,.4)'},
+  gruvfrun:{top:'#3a2a5a',dress:1,pants:'#2a1a3a',shoe:'#1a1022',hair:'#e8e0ff',hs:'long',cape:'#1e1236',eye:'#c9a0ff',sash:'#9af0ff',rim:'rgba(200,160,255,.6)',s:1.25},
+  sigrid:{top:'#4a6a3a',vest:'#6a5a3a',pants:'#4a3a2a',shoe:'#3a2a1a',hair:'#c8a060',hs:'braid',hat:'ranger',hatC:'#4a5a2a',item:'bow',belt:'#5a3a1a',eye:'#3a6a3a'},
+  vira:{top:'#8aa08a',dress:1,pants:'#5a6a5a',shoe:'#3a4a3a',hair:'#f0ecd8',hs:'long',eye:'#4ad8a0',rim:'rgba(200,255,230,.5)',apron:'rgba(200,230,200,.4)'},
+  algot:{top:'#5a3a6a',robe:1,pants:'#3a2a3a',shoe:'#2a1a20',hair:'#c8c8c8',hs:'spretig',glasses:1,beard:'#d8d8d8',beardL:20,apron:'rgba(140,200,90,.6)',item:'mug',eye:'#5a8a3a'},
+  gustav:{top:'#6a5440',vest:'#3a2e22',pants:'#3a3028',shoe:'#2a2018',hair:'#5a4030',beard:'#5a4030',beardL:22,hat:'helmet',item:'hammer',belt:'#2a1a10',eye:'#4a6a8a'},
+});
+function gruvfrunN(c,t,o){
+  const ch=(o.charge||0)>0;
+  glow(c,0,-70,ch?110:80,'#b48cff',ch?.7:.4);
+  drawPerson(c,t,{...LOOKS.gruvfrun, walk:o.walk});
+  const fb=Math.sin(t*2.2)*1.4;   // kristallkrona
+  for(const [kx,h,an] of [[-10,18,-.4],[0,26,0],[10,18,.4]]){ c.save(); c.translate(kx,-104+fb); c.rotate(an); c.fillStyle='#bfefff'; c.strokeStyle='#2a1a4a'; c.lineWidth=1.4;
+    c.beginPath(); c.moveTo(-4,0); c.lineTo(-3,-h*.8); c.lineTo(0,-h); c.lineTo(3,-h*.8); c.lineTo(4,0); c.closePath(); c.fill(); c.stroke(); c.restore(); }
+  glow(c,0,-118+fb,30,'#9af0ff',.6);
+}
+Object.assign(MOB,{
+  lyktgubbe: wrap((c,t,o)=>lyktN(c,t,o), .5),
+  vittra:    wrap((c,t,o)=>vittraN(c,t,o), .98),
+  mossatroll:wrap((c,t,o)=>trollN(c,t,o), .48),
+  gruvtroll: wrap((c,t,o)=>trollN(c,t,o), .52),
+  bergatroll:wrap((c,t,o)=>trollN(c,t,o), .92),
+  ratta:     wrap((c,t,o)=>rattN(c,t,o), .48),
+  rattkung:  wrap((c,t,o)=>rattN(c,t,o), .95),
+  slem:      wrap((c,t,o)=>slemN(c,t,o), .52),
+  slemmini:  wrap((c,t,o)=>slemN(c,t,o), .28),
+  smugglare: wrap((c,t,o)=>drawPerson(c,t,{...LOOKS.smugglare,walk:o.walk}), .8),
+  kobold:    wrap((c,t,o)=>koboldN(c,t,o), .5),
+  kspindel:  wrap((c,t,o)=>spindelN(c,t,o), .5),
+  malmklump: wrap((c,t,o)=>malmN(c,t,o), .5),
+  morker:    wrap((c,t,o)=>morkerN(c,t,o), .56),
+  gruvfrun:  wrap((c,t,o)=>gruvfrunN(c,t,o), .95),
+});
 function npc(c,id,t){ setDef(c,false); NOSH=true; LWM=.62; c.save(); c.scale(NPC_K,NPC_K); try{ drawPerson(c,t,{...LOOKS[id],ph:id.length}); } finally{ c.restore(); DEF.on=false; NOSH=false; LWM=1; } }
 const NPC_K=.68;   // samma storlek som NPC:erna hade före grafikuppdateringen
 function begin(){ DEF.active=true; DEF.list=[]; }
@@ -10597,9 +11340,9 @@ function render(){
   const cx=Math.round((G.cam.x+shx)*s)/s, cy=Math.round((G.cam.y+shy)*s)/s;
   ctx.setTransform(s,0,0,s,-cx*s,-cy*s);
   G.view={x1:cx,y1:cy,x2:cx+VW/Z,y2:cy+VH/Z};
-  if(TERRAIN==='lair') drawLairWall(); else if(TERRAIN==='sewer') drawSewerWall(); else if(TERRAIN==='cave') drawCaveWall();
+  if(TERRAIN==='lair') drawLairWall(); else if(TERRAIN==='sewer'||KLOAK_T(TERRAIN)) drawSewerWall(); else if(TERRAIN==='cave'||TERRAIN==='troll3') drawCaveWall(); else if(MINE_T(TERRAIN)) drawMineWall();
   drawSwampBack(); drawSwHouse(); if(TERRAIN!=='train') drawDecoBack(); drawVlRock(); drawTorches(); drawSign(); drawReadSigns(); drawWaySigns(); drawTerrain(); drawJqMarks(); drawRimLight(); drawCamp(); drawRopes(); drawPortals(); drawHazards(); drawFires(); drawDecoFront(); drawShelter(false); drawNpcs(); drawEscort();
-  drawPq(); drawPlants();
+  drawPq(); drawPlants(); drawGas(); drawHelms();
   for(const d of G.drops) drawDrop(d);
   for(const m of G.monsters) if(m.x>G.view.x1-60 && m.x<G.view.x2+60) drawMonster(m);
   if(G.mode==='game') drawOthers();
@@ -10611,6 +11354,7 @@ function render(){
   drawBombs(); drawRain();
   for(const f of G.fx) drawFx(f);
   drawAtmos();
+  drawDarkness(cx, cy, s);
   ctx.setTransform(s,0,0,s,-cx*s,-cy*s);
   drawNums(); drawPortalHint(); drawRideHud();
 }
@@ -10729,6 +11473,48 @@ function drawConsIcon(c,id,S){
       for(const [x,y,a,s2] of [[24,44,-.35,1],[40,40,.3,1.15]]){ c.save(); c.translate(x,y); c.rotate(a); c.scale(s2,s2); const g=c.createLinearGradient(-6,-22,6,10); g.addColorStop(0,'#ffffff'); g.addColorStop(.7,'#f0e6c8'); g.addColorStop(1,'#c8b080'); c.fillStyle=g;
         c.beginPath(); c.moveTo(-8,10); c.quadraticCurveTo(-8,-10,6,-24); c.quadraticCurveTo(2,-6,8,10); c.quadraticCurveTo(0,14,-8,10); c.fill(); c.strokeStyle=ol; c.lineWidth=2; c.stroke();
         c.fillStyle='#b07a5a'; c.beginPath(); c.ellipse(0,10,8,3,0,0,7); c.fill(); c.stroke(); c.fillStyle='rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(-3,-4,1.5,6,.4,0,7); c.fill(); c.restore(); } }
+    else if(id==='irrsken'){ // ett litet flämtande grönt ljus
+      softBlob(c,32,34,26,'#c8f06a',.45); const g=c.createRadialGradient(30,30,2,32,36,18); g.addColorStop(0,'#ffffff'); g.addColorStop(.4,'#f4ffb0'); g.addColorStop(1,'#7ac83a'); c.fillStyle=g;
+      c.beginPath(); c.moveTo(32,12); c.quadraticCurveTo(46,30,44,40); c.quadraticCurveTo(40,52,32,52); c.quadraticCurveTo(22,52,20,40); c.quadraticCurveTo(20,28,32,12); c.closePath(); c.fill(); c.strokeStyle=ol; c.lineWidth=2; c.stroke(); }
+    else if(id==='vittrehar'){ // silvriga hårstrån i en ögla
+      softBlob(c,32,34,24,'#dfe8e0',.3); c.lineCap='round';
+      for(let i=0;i<5;i++){ c.strokeStyle=i%2?'#ffffff':'#c8d8d0'; c.lineWidth=2.4; c.beginPath(); c.moveTo(14+i*3,50); c.bezierCurveTo(10+i*4,20,54-i*3,14,46-i*2,50-i*2); c.stroke(); }
+      c.strokeStyle=ol; c.lineWidth=1.2; c.beginPath(); c.moveTo(12,50); c.bezierCurveTo(8,18,56,12,48,50); c.stroke(); }
+    else if(id==='trollmossa'){ // en tjock tuva mossa
+      softBlob(c,32,38,24,'#4a7a2a',.3); c.fillStyle='#3e6a24'; c.strokeStyle=ol; c.lineWidth=2.2;
+      c.beginPath(); c.moveTo(12,48); for(let i=0;i<=8;i++){ const x=12+i*5, y=i%2?22:30; c.quadraticCurveTo(x-2,y-6,x+2.5,y); } c.lineTo(52,48); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle='#7ab84a'; for(const [x,y] of [[20,32],[30,28],[40,32],[26,40],[36,40]]){ c.beginPath(); c.ellipse(x,y,4,2.4,0,0,7); c.fill(); } }
+    else if(id==='rattsvans'){ // lång rosa råttsvans
+      softBlob(c,32,34,24,'#e8a0a0',.25); c.lineCap='round'; c.strokeStyle=ol; c.lineWidth=7; c.beginPath(); c.moveTo(14,48); c.bezierCurveTo(10,20,50,40,48,14); c.stroke();
+      c.strokeStyle='#e8a0a0'; c.lineWidth=4.5; c.stroke(); c.strokeStyle='rgba(120,40,40,.4)'; c.lineWidth=1; for(let k=0;k<6;k++){ const t=k/6, x=14+(48-14)*t, y=48+(14-48)*t; c.beginPath(); c.moveTo(x-3,y); c.lineTo(x+3,y+1); c.stroke(); }
+      c.fillStyle='#6a5a4e'; c.beginPath(); c.ellipse(14,50,7,4,0,0,7); c.fill(); }
+    else if(id==='kloakslem'){ // en grön bubblande klump
+      softBlob(c,32,38,24,'#7ad84a',.35); const g=c.createRadialGradient(26,30,2,32,38,22); g.addColorStop(0,'#eaffc8'); g.addColorStop(.5,'#7ad84a'); g.addColorStop(1,'#2e7a1a'); c.fillStyle=g;
+      c.beginPath(); c.moveTo(12,50); c.quadraticCurveTo(10,26,30,20); c.quadraticCurveTo(52,18,52,40); c.quadraticCurveTo(54,52,40,52); c.closePath(); c.fill(); c.strokeStyle=ol; c.lineWidth=2.2; c.stroke();
+      c.strokeStyle='rgba(255,255,255,.7)'; c.lineWidth=1.4; for(const [x,y,r] of [[24,34,3],[38,30,2.4],[34,42,2]]){ c.beginPath(); c.arc(x,y,r,0,7); c.stroke(); } }
+    else if(id==='smuggelgods'){ // litet paket med snöre
+      softBlob(c,32,36,24,'#c8a060',.25); c.fillStyle='#b08a50'; c.strokeStyle=ol; c.lineWidth=2.2; rr(c,14,20,36,30,4); c.fill(); c.stroke();
+      c.strokeStyle='#6a3a1a'; c.lineWidth=2.6; c.beginPath(); c.moveTo(32,20); c.lineTo(32,50); c.moveTo(14,35); c.lineTo(50,35); c.stroke();
+      c.beginPath(); c.ellipse(27,16,5,3,-.4,0,7); c.ellipse(37,16,5,3,.4,0,7); c.stroke(); c.fillStyle='#3a2a1a'; c.font='bold 9px system-ui'; c.textAlign='center'; c.fillText('?',41,30); }
+    else if(id==='krut'){ // en liten säck svart krut
+      softBlob(c,32,38,24,'#3a3a3a',.3); c.fillStyle='#7a6a4a'; c.strokeStyle=ol; c.lineWidth=2.2;
+      c.beginPath(); c.moveTo(18,50); c.quadraticCurveTo(12,30,24,22); c.lineTo(40,22); c.quadraticCurveTo(52,30,46,50); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle='#1a1a1e'; c.beginPath(); c.ellipse(32,22,9,4,0,0,7); c.fill(); c.stroke(); c.fillStyle='#ffcf3a'; c.font='bold 13px system-ui'; c.textAlign='center'; c.fillText('💥',32,44); }
+    else if(id==='trolltand'){ // trubbig grå tand
+      softBlob(c,32,36,24,'#c8c0b0',.25); const g=c.createLinearGradient(20,14,44,52); g.addColorStop(0,'#f4ecd8'); g.addColorStop(1,'#8a8270'); c.fillStyle=g; c.strokeStyle=ol; c.lineWidth=2.4;
+      c.beginPath(); c.moveTo(20,16); c.quadraticCurveTo(32,10,44,16); c.quadraticCurveTo(46,34,38,52); c.lineTo(34,40); c.lineTo(30,52); c.quadraticCurveTo(18,34,20,16); c.closePath(); c.fill(); c.stroke(); }
+    else if(id==='kristall'){ // tre blå kristaller
+      softBlob(c,32,34,26,'#7ad8ff',.45);
+      for(const [x,h,a] of [[24,28,-.35],[32,38,0],[40,26,.35]]){ c.save(); c.translate(x,52); c.rotate(a); const g=c.createLinearGradient(-6,0,6,0); g.addColorStop(0,'#bfefff'); g.addColorStop(1,'#3a8ad8'); c.fillStyle=g; c.strokeStyle=ol; c.lineWidth=1.8;
+        c.beginPath(); c.moveTo(-6,0); c.lineTo(-5,-h*.8); c.lineTo(0,-h); c.lineTo(5,-h*.8); c.lineTo(6,0); c.closePath(); c.fill(); c.stroke(); c.restore(); } }
+    else if(id==='jarnmalm'){ // rostbrun malmklump
+      softBlob(c,32,36,24,'#b0602a',.25); c.fillStyle='#6e6a64'; c.strokeStyle=ol; c.lineWidth=2.4;
+      c.beginPath(); c.moveTo(14,40); c.lineTo(20,20); c.lineTo(38,14); c.lineTo(52,28); c.lineTo(48,48); c.lineTo(26,52); c.closePath(); c.fill(); c.stroke();
+      for(const [x,y,r] of [[26,28,5],[40,34,6],[30,42,4],[42,22,3]]){ c.fillStyle='#b0602a'; c.beginPath(); c.ellipse(x,y,r,r*.7,.4,0,7); c.fill(); c.fillStyle='rgba(255,220,170,.55)'; c.beginPath(); c.ellipse(x-1.5,y-1.5,r*.35,r*.25,0,0,7); c.fill(); } }
+    else if(id==='morkeressens'){ // flaska med virvlande skugga
+      softBlob(c,32,36,26,'#7a3aaa',.4); c.fillStyle='#1e1428'; c.strokeStyle=ol; c.lineWidth=2.2;
+      c.beginPath(); c.moveTo(26,14); c.lineTo(38,14); c.lineTo(38,24); c.quadraticCurveTo(50,30,48,42); c.quadraticCurveTo(46,54,32,54); c.quadraticCurveTo(18,54,16,42); c.quadraticCurveTo(14,30,26,24); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle='#b080ff'; c.lineWidth=1.6; c.beginPath(); c.arc(32,40,8,0,4.4); c.stroke(); c.fillStyle='#c9a0ff'; c.beginPath(); c.arc(30,38,2,0,7); c.fill(); c.fillStyle='#8a6a40'; c.fillRect(27,9,10,6); }
     else if(id==='varulvsklo'){ // en lång krökt klo
       softBlob(c,32,34,26,'#c8b48a',.25); const g=c.createLinearGradient(18,14,46,52); g.addColorStop(0,'#fff6e0'); g.addColorStop(.6,'#c8b896'); g.addColorStop(1,'#5a4a36'); c.fillStyle=g;
       c.beginPath(); c.moveTo(20,52); c.quadraticCurveTo(14,26,44,12); c.quadraticCurveTo(30,28,34,52); c.closePath(); c.fill(); c.strokeStyle=ol; c.lineWidth=2.4; c.stroke();
@@ -12474,6 +13260,17 @@ const RECIPES = [
   {id:'a_cb3',   prof:'alch', out:'cbSpd',    n:2, mats:{fjader:5, kattsvans:4}},
   {id:'a_cb4',   prof:'alch', out:'cbCdr',    n:1, mats:{fosfor:3, drakfjall:4, kronblad:4, sjal2:3}, gold:1500},
 ];
+RECIPES.push(   // Trollskogen, Kloakerna och Gruvan
+  {id:'c_troll1', prof:'craft', out:'crCloakVittra',  rar:'rare', mats:{vittrehar:14, irrsken:10, fjader:6}, gold:500},
+  {id:'c_troll2', prof:'craft', out:'crBootTroll',    rar:'rare', mats:{trollmossa:16, vittrehar:6, irrsken:4}, gold:500},
+  {id:'c_klo1',   prof:'craft', out:'crGlovKloak',    rar:'rare', mats:{rattsvans:16, kloakslem:10}, gold:700},
+  {id:'c_klo2',   prof:'craft', out:'crBeltSmugg',    rar:'rare', mats:{smuggelgods:14, rattsvans:8, kloakslem:8}, gold:900},
+  {id:'c_gr1',    prof:'craft', out:'crHatGruva',     rar:'rare', mats:{krut:16, trolltand:10, irrsken:6}, gold:1500},
+  {id:'c_gr2',    prof:'craft', out:'crChestKristall',rar:'rare', mats:{kristall:24, jarnmalm:12, trolltand:8}, gold:3000},
+  {id:'c_wpn6',   prof:'craft', outCls:{skog:'cryxa6',hippie:'crbage6',viskare:'crstav6',psykopat:'crkniv6',gata:'crnave6', lott:'crkanna6'}, rar:'rare', mats:{jarnmalm:20, kristall:16, krut:12}, gold:4000},
+  {id:'c_gr3',    prof:'craft', out:'crCloakMorker',  rar:'epic', mats:{morkeressens:30, kristall:20, jarnmalm:20, malmTitan:2, malmSilver:2}, gold:8000},
+  {id:'c_wpn7',   prof:'craft', outCls:{skog:'cryxa7',hippie:'crbage7',viskare:'crstav7',psykopat:'crkniv7',gata:'crnave7', lott:'crkanna7'}, rar:'epic', mats:{morkeressens:24, jarnmalm:24, kristall:20, smuggelgods:10, malmTitan:3, malmGuld:2, malmSilver:2}, gold:10000},
+);
 const RECIPE = Object.fromEntries(RECIPES.map(r=>[r.id,r]));
 const recOut = r => r.outCls ? r.outCls[(G.ch&&G.ch.cls)||'skog'] : r.out;
 const outName = r => BASES[recOut(r)] ? BASES[recOut(r)].name : CONS[recOut(r)].name;
@@ -12660,7 +13457,7 @@ $('#qlogBody').addEventListener('click',e=>{
   const m=e.target.closest('[data-wm]'); if(m){ G.ui.wmSel=+m.dataset.wm; G.ui.wmIsle=null; openWin('wmap'); return; }
   const q=e.target.closest('[data-cq]'); if(q){ G.ui.questId=q.dataset.cq; G.ui.questNpc=qNpc(q.dataset.cq); openWin('quest'); }
 });
-const npcWhere = id => id===37 ? 'uppe på den stora stenen längst till höger' : id===35 ? 'vid ingången till lyan' : MAPS[id].station ? 'på stationen' : MAPS[id].town ? 'i byn' : terrainOf(id)==='grove' ? 'vid lägret på platån i mitten av banan' : terrainOf(id)==='hunt' ? 'vid lägret på platån i mitten av banan' : 'vid lägret i början av banan';
+const npcWhere = id => id===44 ? 'vid hissarna' : [38,41,42].includes(id) ? 'i början av banan' : id===37 ? 'uppe på den stora stenen längst till höger' : id===35 ? 'vid ingången till lyan' : MAPS[id].station ? 'på stationen' : MAPS[id].town ? 'i byn' : terrainOf(id)==='grove' ? 'vid lägret på platån i mitten av banan' : terrainOf(id)==='hunt' ? 'vid lägret på platån i mitten av banan' : 'vid lägret i början av banan';
 function mapArrivalNote(){
   if(!G.ch) return; questLogKey=null;
   for(const k of npcsOn(G.mapId)){ const id=npcQuest(k); if(id && questState(id)==='offer'){ log(`❗ ${NPCS[k].name} har ett uppdrag åt dig ${npcWhere(G.mapId)}.`,'#ffe066'); break; } }
@@ -12684,6 +13481,9 @@ const WM_POS = {
   16:[.32,.56], 22:[.15,.24], 17:[.64,.28], 32:[.74,.74], 33:[.74,.74],
   // Träskregionen
   25:[.13,.6], 27:[.4,.52], 28:[.42,.15], 29:[.37,.86], 30:[.66,.38], 31:[.87,.24],
+  // Trollskogen (från Stockskogen II) och Underjorden (Kloakerna från Lövbyn, Gruvan från Stenmarken)
+  41:[.3,.62], 42:[.68,.4],
+  38:[.18,.3], 39:[.5,.22], 44:[.22,.72], 45:[.5,.66], 46:[.7,.84], 47:[.86,.52],
 };
 for(const id in WM_POS) if(MAPS[id]) MAPS[id].wm={x:WM_POS[id][0], y:WM_POS[id][1]};
 const wmShown = (id,M) => M.wm && !M.hidden;
@@ -12691,7 +13491,7 @@ function wmDiff(lo){   // färg efter hur svår banan är för din gubbe (som i 
   const d=lo-((G.ch&&G.ch.level)||1);
   return d>=5?'red':d>=2?'orange':d>=-3?'yellow':d>=-9?'green':'grey';
 }
-const ISLES = {lov:{name:'Lövön', icon:'🍁'}, sol:{name:'Solön', icon:'🌻'}, trask:{name:'Träskregionen', icon:'🐸'}};
+const ISLES = {lov:{name:'Lövön', icon:'🍁'}, sol:{name:'Solön', icon:'🌻'}, trask:{name:'Träskregionen', icon:'🐸'}, troll:{name:'Trollskogen', icon:'🌲', sub:'Ingång: längst till höger i Stockskogen II'}, under:{name:'Underjorden', icon:'⛏️', sub:'Ingångar: brunnslocket i Lövbyn · gruvan på Stenmarken'}};
 const isleOf = id => (MAPS[id] && MAPS[id].isle) || 'lov';
 function paintWorld(cv, isle='lov'){
   // Världskarta i MapleStory-stil: en ö i havet med en region per bana, gula stigar mellan portalerna
@@ -12699,20 +13499,21 @@ function paintWorld(cv, isle='lov'){
   const P=Object.entries(MAPS).filter(([id,M])=>wmShown(+id,M) && isleOf(+id)===isle).map(([id,M])=>({id:+id, M, x:M.wm.x*W, y:M.wm.y*H, A:ART[id]||ART[1]}));
   const links=[]; for(const a of P) for(const o of a.M.portals) if(+o.to>a.id){ const b=P.find(q=>q.id===+o.to); if(b) links.push([a,b]); }
   // hav
-  let g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#3a8fc8'); g.addColorStop(1,'#1b5784'); c.fillStyle=g; c.fillRect(0,0,W,H);
-  c.strokeStyle='rgba(255,255,255,.35)'; c.lineWidth=2; c.lineCap='round';
+  const UND=isle==='under';   // Underjorden: berg i stället för hav
+  let g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,UND?'#2a241e':'#3a8fc8'); g.addColorStop(1,UND?'#120e0a':'#1b5784'); c.fillStyle=g; c.fillRect(0,0,W,H);
+  c.strokeStyle=UND?'rgba(255,220,160,.08)':'rgba(255,255,255,.35)'; c.lineWidth=2; c.lineCap='round';
   for(let i=0;i<90;i++){ const x=R()*W, y=R()*H, w=8+R()*14; c.beginPath(); c.arc(x,y,w,Math.PI*1.15,Math.PI*1.85); c.stroke(); }
   // öns form = cirklar runt banorna och längs stigarna
   const blobs=[]; for(const a of P) blobs.push([a.x,a.y,a.M.town?95:120]);
   for(const [a,b] of links) for(let t=.25;t<1;t+=.25) blobs.push([a.x+(b.x-a.x)*t, a.y+(b.y-a.y)*t, 85]);
   const fillBlobs=(extra,col)=>{ c.fillStyle=col; c.beginPath(); for(const [x,y,r] of blobs){ c.moveTo(x+r+extra,y); c.ellipse(x,y,r+extra,(r+extra)*.72,0,0,7); } c.fill(); };
   c.save(); c.beginPath(); c.rect(0,0,W,H); c.clip();
-  fillBlobs(46,'rgba(120,200,230,.45)'); fillBlobs(30,'rgba(150,215,235,.55)');
-  fillBlobs(16,'#ecd9a0'); fillBlobs(10,'#d8c088');
-  const lg=c.createLinearGradient(0,0,0,H); lg.addColorStop(0,'#86c562'); lg.addColorStop(1,'#5a9a40'); fillBlobs(0,lg);
+  fillBlobs(46,UND?'rgba(80,60,40,.45)':'rgba(120,200,230,.45)'); fillBlobs(30,UND?'rgba(100,80,56,.55)':'rgba(150,215,235,.55)');
+  fillBlobs(16,UND?'#6a5a44':'#ecd9a0'); fillBlobs(10,UND?'#4a3e2e':'#d8c088');
+  const lg=c.createLinearGradient(0,0,0,H); lg.addColorStop(0,UND?'#5a5048':isle==='troll'?'#5a8a4a':'#86c562'); lg.addColorStop(1,UND?'#3a322a':isle==='troll'?'#2e5a2a':'#5a9a40'); fillBlobs(0,lg);
   // regionernas färger
   for(const a of P){ const A=a.A, r=a.M.town?100:130;
-    const cols = ['swhouse','jq','croc','croc2'].includes(a.M.terrain) ? ['#7a866a','#4a5a3e'] : a.M.terrain==='sewer' ? ['#6a7068','#3a443c'] : a.M.terrain==='swamp' ? ['#7a866a','#4a5a3e'] : a.M.terrain==='station' ? ['#a8c890','#6a9a5a'] : a.M.terrain==='plaza' ? ['#e8c890','#c8a060'] : a.M.terrain==='cliff' ? ['#9ab8a0','#6a8a70'] : a.M.terrain==='wide' ? ['#c89a5a','#a8743a'] : a.M.terrain==='tower' ? ['#8a8890','#5e5a66'] : a.M.terrain==='stone' ? ['#e6d49a','#9ccf6a'] : a.M.town ? ['#e0a24a','#c8742a'] : [A.grass[0],A.grass[1]];
+    const cols = KLOAK_T(a.M.terrain) ? ['#6a7068','#3a443c'] : a.M.terrain==='mine2' ? ['#5a6a80','#2e3a4a'] : a.M.terrain==='mine3' ? ['#5a4a70','#2e223e'] : MINE_T(a.M.terrain) ? ['#9a8462','#5a4a34'] : a.M.terrain==='troll1'||a.M.terrain==='troll2' ? ['#4a7a4a','#2a4a2a'] : ['swhouse','jq','croc','croc2'].includes(a.M.terrain) ? ['#7a866a','#4a5a3e'] : a.M.terrain==='sewer' ? ['#6a7068','#3a443c'] : a.M.terrain==='swamp' ? ['#7a866a','#4a5a3e'] : a.M.terrain==='station' ? ['#a8c890','#6a9a5a'] : a.M.terrain==='plaza' ? ['#e8c890','#c8a060'] : a.M.terrain==='cliff' ? ['#9ab8a0','#6a8a70'] : a.M.terrain==='wide' ? ['#c89a5a','#a8743a'] : a.M.terrain==='tower' ? ['#8a8890','#5e5a66'] : a.M.terrain==='stone' ? ['#e6d49a','#9ccf6a'] : a.M.town ? ['#e0a24a','#c8742a'] : [A.grass[0],A.grass[1]];
     const rg=c.createRadialGradient(a.x,a.y,10,a.x,a.y,r); rg.addColorStop(0,cols[0]); rg.addColorStop(.6,cols[1]+'cc'); rg.addColorStop(1,cols[1]+'00');
     c.fillStyle=rg; c.beginPath(); c.ellipse(a.x,a.y,r,r*.72,0,0,7); c.fill(); }
   // detaljer per region
@@ -12752,7 +13553,13 @@ function paintWorld(cv, isle='lov'){
       c.strokeStyle='#4a3a22'; c.lineWidth=2; line(c,a.x+20,a.y-62,a.x+20,a.y-40); c.fillStyle='#e83a2a'; c.beginPath(); c.moveTo(a.x+20,a.y-62); c.lineTo(a.x+36,a.y-57); c.lineTo(a.x+20,a.y-52); c.fill();
       for(let i=0;i<10;i++){ const an=R()*6.28, d=60+R()*40; tree(a.x+Math.cos(an)*d, a.y+Math.sin(an)*d*.55, A, false); }
       continue; }
-    if(M.terrain==='sewer'){   // ödlekällaren: en kloakmynning i sten
+    if(MINE_T(M.terrain)){   // gruvan: en gruvöppning med timmerram (Gruvlaven: hissen)
+      const crys=M.terrain==='mine2'?'#7ad8ff':M.terrain==='mine3'?'#c89aff':'#ffcf5a';
+      c.fillStyle='#5a5248'; c.beginPath(); c.ellipse(a.x,a.y+8,50,40,0,Math.PI,0); c.fill(); c.fillStyle='#0a0806'; c.fillRect(a.x-20,a.y-22,40,30);
+      c.fillStyle='#8a6038'; c.fillRect(a.x-26,a.y-26,8,34); c.fillRect(a.x+18,a.y-26,8,34); c.fillRect(a.x-30,a.y-30,60,8);
+      for(let i=0;i<6;i++){ const X=a.x+R()*140-70, Y=a.y+R()*60-20; if(Math.abs(X-a.x)<34 && Y<a.y+12) continue; c.fillStyle=crys; c.beginPath(); c.moveTo(X,Y-12); c.lineTo(X+4,Y); c.lineTo(X-4,Y); c.closePath(); c.fill(); }
+      continue; }
+    if(M.terrain==='sewer' || KLOAK_T(M.terrain)){   // ödlekällaren och Kloakerna: en kloakmynning i sten
       c.save(); c.translate(60,-4); c.fillStyle='#6a6a62'; c.beginPath(); c.ellipse(a.x,a.y+6,46,34,0,Math.PI,0); c.fill(); c.fillStyle='#1e2420'; c.beginPath(); c.ellipse(a.x,a.y+6,30,22,0,Math.PI,0); c.fill();
       c.strokeStyle='#4a4a44'; c.lineWidth=2; for(let k=-2;k<=2;k++) line(c,a.x+k*11,a.y-14+Math.abs(k)*2,a.x+k*11,a.y+6);
       c.fillStyle='rgba(110,170,90,.7)'; ell(c,a.x,a.y+12,34,6); c.restore();
@@ -12791,12 +13598,13 @@ function paintWorld(cv, isle='lov'){
     c.strokeStyle='#ffe27a'; c.lineWidth=3; c.setLineDash([7,6]); c.beginPath(); c.moveTo(a.x,a.y); c.quadraticCurveTo(mx,my,b.x,b.y); c.stroke(); }
   c.setLineDash([]);
   // moln och ett skepp
-  for(const [x,y,s] of [[.04,.08,1],[.36,.06,.8],[.97,.5,.9],[.2,.95,1.1]]){ c.fillStyle='rgba(255,255,255,.75)'; for(const [dx,dy,r] of [[0,0,14],[14,-6,12],[28,0,13],[14,4,12]]) circ(c,x*W+dx*s,y*H+dy*s,r*s); }
-  { const x=W*.04, y=H*.9; c.fillStyle='#6a3a1a'; c.beginPath(); c.moveTo(x-20,y); c.lineTo(x+20,y); c.lineTo(x+14,y+9); c.lineTo(x-14,y+9); c.fill(); c.fillStyle='#f4ecd8'; c.beginPath(); c.moveTo(x,y-26); c.lineTo(x,y-2); c.lineTo(x+16,y-4); c.fill(); c.strokeStyle='#4a2a10'; c.lineWidth=2; line(c,x,y-28,x,y); }
+  if(!UND) for(const [x,y,s] of [[.04,.08,1],[.36,.06,.8],[.97,.5,.9],[.2,.95,1.1]]){ c.fillStyle='rgba(255,255,255,.75)'; for(const [dx,dy,r] of [[0,0,14],[14,-6,12],[28,0,13],[14,4,12]]) circ(c,x*W+dx*s,y*H+dy*s,r*s); }
+  if(!UND){ const x=W*.04, y=H*.9; c.fillStyle='#6a3a1a'; c.beginPath(); c.moveTo(x-20,y); c.lineTo(x+20,y); c.lineTo(x+14,y+9); c.lineTo(x-14,y+9); c.fill(); c.fillStyle='#f4ecd8'; c.beginPath(); c.moveTo(x,y-26); c.lineTo(x,y-2); c.lineTo(x+16,y-4); c.fill(); c.strokeStyle='#4a2a10'; c.lineWidth=2; line(c,x,y-28,x,y); }
   // titel och kompass
   c.font='bold 20px Georgia,serif'; const ttl=ISLES[isle].icon+' '+ISLES[isle].name, tW=c.measureText(ttl).width+28;
   c.fillStyle='rgba(60,35,10,.82)'; rr(c,12,10,tW,34,8); c.fill(); c.strokeStyle='#e8c25a'; c.lineWidth=2; rr(c,12,10,tW,34,8); c.stroke();
   c.fillStyle='#ffe6a0'; c.textAlign='center'; c.fillText(ttl,12+tW/2,34);
+  if(ISLES[isle].sub){ c.font='bold 13px Georgia,serif'; const sw=c.measureText(ISLES[isle].sub).width+18; c.fillStyle='rgba(60,35,10,.75)'; rr(c,12,48,sw,22,6); c.fill(); c.fillStyle='#f4e0b0'; c.fillText(ISLES[isle].sub,12+sw/2,63); }
   // båtleden till den andra ön
   for(const a of P){ if(!a.M.station || a.M.isle!=='trask') continue;   // stocktåget mellan Lövön och Träskregionen
     const lbl=a.M.isle==='trask'?'🚂 Tåg till Skogsrälsen (Lövön)':'🚂 Tåg till Träskregionen', up=a.y>H*.3; c.font='bold 14px Georgia,serif'; const tw=c.measureText(lbl).width+16, ly=up?a.y-70:a.y+56, lx=clamp(a.x,tw/2+10,W-tw/2-10);
@@ -12857,6 +13665,20 @@ $('#wmapBody').addEventListener('click',e=>{ const gt=e.target.closest('[data-gm
 
 /* ---------- Databas: alla uppdrag, kartor och monster (nås från startskärmen, gubbvalet och menyn) ---------- */
 const MOB_SPECIAL = {
+  lyktgubbe:'🔥 Svävar i luften och flyger mot dig när du kommer nära. Flygande monster gör 30 % mindre skada vid beröring.',
+  vittra:'👻 Bleknar bort en halv sekund och dyker sedan upp på andra sidan om dig (på samma plattform).',
+  mossatroll:'🪨 Lyfter en sten och kastar den i en båge mot dig (50 % av beröringsskadan).',
+  bergatroll:'⛰️ Miniboss. Kastar stenar och får stora stenblock att regna ner där du står.',
+  ratta:'🐀 Springer i flock: skadar du en jätteråtta blir alla råttor i närheten arga på dig.',
+  slem:'🟢 Delar sig i två små slemklumpar när den dör.',
+  smugglare:'🔪 Kastar knivar rakt fram var 3:e sekund.',
+  rattkung:'👑 Miniboss. Kallar på jätteråttor och rusar mot dig när den blir skadad.',
+  kobold:'🧨 Tänder en dynamitgubbe och kastar den. Den smäller efter en knapp sekund – gå ut ur den röda ringen!',
+  gruvtroll:'💢 Laddar och slår i marken när du står nära: en dammring som skadar allt inom 150 px.',
+  kspindel:'💎 Lyser upp och skjuter tre kristallskärvor i en solfjäder mot dig.',
+  malmklump:'🛡️ Får ibland taggar: slår du den då tar du själv skada.',
+  morker:'🌑 När den rör vid dig krymper ljuset runt dig i 4 sekunder.',
+  gruvfrun:'💎 Miniboss. Får kristaller att regna ner där du står och kallar på mörkerväsen.',
   odla:'🦎 När den skadas stannar den, darrar och laddar i 1 s – sedan rusar den mot dig med +80 % fart i 5 s (10 s nedkylning).',
   krokodil:'🐊 20 % chans att förgifta dig när den biter dig (beröring): −20 % fart och 30 skada per sekund i 5 s.',
   snigel2:'🐌 Partyquestets nivå 2: snabbare och starkare. Gnager 4 % av solrosens liv var 1,5:e s.',
@@ -13261,6 +14083,78 @@ Object.assign(QUESTS, {
     how:['Ivar följer efter dig. Gå inte för långt i förväg – han är skadad.','Står en fiende i vägen stannar Ivar och slåss. Han har en egen livsmätare – dör han får du börja om här hos honom.','Ni kan bara gå genom en portal när Ivar har hunnit fram till den. Gå Varulvslyan III → II → I → portalen till vänster i Varulvslyan I.','Byter du karta på annat sätt, eller faller, får Ivar ta sig tillbaka till stenen.'],
     goals:{escort_ivar:1}, exp:100, gold:900, pick:[{base:'manring', rar:'rare'}, {base:'varPals', rar:'rare'}]},
 });
+/* ---------- Trollskogen (Sigrid, Vittran Vira och Trollet Tufs), Kloakerna (Alkemisten Algot) och Gruvan (Gruvfogden Gustav) ---------- */
+NPCS.sigrid = {name:'Skogvaktaren Sigrid', map:41, x:420, y:900};
+NPCS.vira   = {name:'Vittran Vira', map:41, x:2680, y:770, mob:'vittra'};
+NPCS.tufs   = {name:'Trollet Tufs', map:42, x:400, y:900, mob:'mossatroll'};
+NPCS.algot  = {name:'Alkemisten Algot', map:38, x:300, y:900};
+NPCS.gustav = {name:'Gruvfogden Gustav', map:44, x:620, y:900};
+Object.assign(QUESTS, {
+  trs1:{npc:'sigrid', name:'Irrbloss i skymningen', lvl:16,
+    text:'Hör du – gå inte efter ljusen! Lyktgubbarna lockar vilsna vandrare djupare in i skogen, och vittrorna skrattar åt dem som går vilse. Fäll 40 lyktgubbar och 30 vittror, så blir det lite tryggare här.',
+    how:['Lyktgubbarna svävar i luften och flyger mot dig när du kommer nära.','Vittrorna bleknar bort och dyker upp på andra sidan om dig – vänd dig om!'],
+    goals:{lyktgubbe:40, vittra:30}, exp:100, gold:600, cons:[['hpPot2',10]]},
+  trv1:{npc:'vira', name:'Trollen trampar', prev:'trs1', excl:'trt1',
+    text:'Psst… du där. Jag är Vira. Trollen trampar sönder våra mossängar och river våra hem. Hjälp oss vittror, så glömmer vi aldrig det. Men tänk på att trollen inte kommer att tycka om dig efteråt – du kan bara hjälpa den ena sidan.',
+    how:['Mossatrollen finns i Trollskogen II (portalen till höger).','De är långsamma men tål mycket, och de kastar stenar.','⚖️ Tar du det här uppdraget kan du inte hjälpa Trollet Tufs.'],
+    goals:{mossatroll:60}, exp:100, gold:900, cons:[['elxStat2',2]]},
+  trv2:{npc:'vira', name:'Bergatrollets fall', prev:'trv1',
+    text:'Det värsta av dem alla är Bergatrollet. När det vaknar skakar hela skogen. Fäll det – då kan vi vittror dansa i månskenet igen. Välj vad du vill ha som tack.',
+    how:['Bergatrollet vaknar ibland i Trollskogen II (20 % chans varje minut).','Det kastar stenar och får stenar att regna ner – håll dig i rörelse.'],
+    goals:{bergatroll:1, mossatroll:20}, exp:100, gold:1400, pick:[{base:'vittreslojan', rar:'rare'}, {base:'irrlykta', rar:'rare'}, {base:'scrAgi4', n:2}]},
+  trt1:{npc:'tufs', name:'Vittrornas fula trick', prev:'trs1', excl:'trv1',
+    text:'Grrm. Tufs inte farlig. Tufs bara vill sova. Men vittrorna knyter ihop Tufs skägg och lyktgubbarna lyser i Tufs ögon hela natten! Du slå dem? Då Tufs visa dig hemlig grotta.',
+    how:['Vittrorna och lyktgubbarna finns i Trollskogen I (och några vittror här).','⚖️ Tar du det här uppdraget kan du inte hjälpa Vittran Vira.'],
+    goals:{vittra:60, lyktgubbe:30}, exp:100, gold:900, cons:[['elxStat2',2]]},
+  trt2:{npc:'tufs', name:'Trollkungens sal', prev:'trt1',
+    text:'Du snäll. Tufs berätta hemlighet: högst upp i skogen finns en grotta. Där bodde gamle Trollkungen. Gå dit och titta – sen kom tillbaka och Tufs ge dig fin sak från kungens skattkista.',
+    how:['Klättra upp till den översta plattformen i Trollskogen II.','Grottöppningen syns inte på kartan – gå in i den och tryck uppåt.','Salen är full av mossatroll. Kom tillbaka till Tufs efteråt.'],
+    goals:{enter_trollsal:1}, exp:100, gold:1400, pick:[{base:'trollpals', rar:'rare'}, {base:'trollkrona', rar:'rare'}, {base:'scrStr4', n:2}]},
+  klo1:{npc:'algot', name:'Råttplågan', lvl:18,
+    text:'Åh, en besökare! Förlåt lukten. Jag brygger mina drycker här nere där ingen stör mig – men råttorna äter upp mina ingredienser! Fäll 60 jätteråttor. Och akta dig: slår du en råtta kommer hela flocken.',
+    how:['Jätteråttorna springer i flock. Skadar du en blir alla i närheten arga på dig.','Ingången till Kloakerna är brunnslocket i Lövbyn.'],
+    goals:{ratta:60}, exp:100, gold:700, cons:[['hpPot3',8]]},
+  klo2:{npc:'algot', name:'Slem till brygden', prev:'klo1',
+    text:'Nu kan jag äntligen brygga igen! Men jag behöver kloakslem – det bästa slemmet i hela riket. Ta med 15 klumpar kloakslem från slemklumparna, så får du smaka på brygden.',
+    how:['Slemklumparna delar sig i två mindre klumpar när de dör.','Slemmet tas ifrån väskan när du lämnar in uppdraget.'],
+    goals:{item_kloakslem:15}, exp:100, gold:600, cons:[['elxExp2',2],['cbDmg',3]]},
+  klo3:{npc:'algot', name:'Smugglarnas gång', prev:'klo2',
+    text:'Längre in i kloakerna har smugglare slagit sig ner. De stjäl mina flaskor och säljer dem till banditerna! Det sägs att de har en hemlig gång ända till banditernas gömda källare. Fäll 50 smugglare och 30 slemklumpar.',
+    how:['Smugglarna finns i Kloakerna II (portalen till höger). De kastar knivar.','Längst till höger i Kloakerna II finns en dörr som leder till Hidden Bandit lair.'],
+    goals:{smugglare:50, slem:30}, exp:100, gold:1200, cons:[['scrGlov',1],['hpPot3',10]]},
+  klo4:{npc:'algot', name:'Råttkungen', prev:'klo3',
+    text:'Hör du det där pipet? Det är Råttkungen! En jättelik råtta med krona som kallar på hela sin armé. Så länge han lever tar råttorna aldrig slut. Fäll honom, så får du välja en belöning.',
+    how:['Råttkungen kryper ibland upp i Kloakerna II (25 % chans varje minut).','Han kallar på jätteråttor och rusar mot dig när han blir arg.'],
+    goals:{rattkung:1}, exp:100, gold:1800, pick:[{base:'rattkrona', rar:'rare'}, {base:'rattring', rar:'rare'}, {base:'scrAtk4', n:2}]},
+  gr1:{npc:'gustav', name:'Kobolder i orten', lvl:21,
+    text:'Välkommen till gruvan, jag är Gruvfogden. Det är kris! Kobolderna har tagit över Övre orten och kastar dynamit på allt som rör sig. Fäll 60 kobolder så att mina gruvarbetare vågar gå ner igen.',
+    how:['Ta hissen längst till vänster i Gruvlaven ner till Övre orten.','Det är mörkt i gruvan – du ser bara det som är nära dig och facklorna.','Kobolderna kastar dynamit som smäller efter en stund. Gå undan från den röda ringen!','⚠️ Gasfickor i marken sväller och smäller ibland. Håll dig undan när de lyser gult.'],
+    goals:{kobold:60}, exp:100, gold:1000, cons:[['hpPot3',10]]},
+  gr2:{npc:'gustav', name:'Försvunna gruvarbetare', prev:'gr1',
+    text:'Fem av mina gruvarbetare flydde när kobolderna kom, och de tappade sina hjälmar. Hjälmarna ligger kvar någonstans i Övre orten. Hitta alla fem – då vet jag att arbetarna kom undan.',
+    how:['Hjälmarna lyser svagt gult i mörkret. Gå fram till dem för att plocka upp dem.','De ligger både på marken och uppe på ställningarna i Övre orten.'],
+    goals:{find_hjalm:5}, exp:100, gold:900, cons:[['elxStat2',2]]},
+  gr3:{npc:'gustav', name:'Gruvtrollen', prev:'gr2',
+    text:'Gruvtrollen i Övre orten blockerar vägen ner till Djupa schaktet. Fäll 70 gruvtroll, så öppnar jag den andra hissen åt dig.',
+    how:['Gruvtrollen laddar och slår i marken – gå undan från dammringen!','Belöning: den mittersta hissen i Gruvlaven öppnas (Djupa schaktet).'],
+    goals:{gruvtroll:70}, exp:100, gold:1500, pick:[{base:'gruvhjalm', rar:'rare'}, {base:'koboldbalte', rar:'rare'}, {base:'scrAtk4', n:1}]},
+  gr4:{npc:'gustav', name:'Kristallspindlar', lvl:30, prev:'gr3',
+    text:'Djupa schaktet är fullt av kristaller – och kristallspindlar. De skjuter vassa kristallskärvor. Fäll 80 av dem, och ta med lite kristaller till din egen hantverkare.',
+    how:['När en spindel lyser upp laddar den – sedan skjuter den tre skärvor i en solfjäder.','Det är ännu mörkare här nere. Duckar du (↓) blir du svårare att träffa.'],
+    goals:{kspindel:80}, exp:100, gold:2000, cons:[['hpPot3',15],['elxExp2',2]]},
+  gr5:{npc:'gustav', name:'Malmjättarna', prev:'gr4',
+    text:'Malmklumparna är levande berg av järnmalm. De vandrar runt i schaktet och river ner stöttorna. Fäll 80 malmklumpar, så öppnar jag den sista hissen – ner till Avgrunden.',
+    how:['Malmklumparna får taggar ibland – då tar du skada när du slår dem. Vänta tills taggarna försvunnit.','Belöning: den högra hissen i Gruvlaven öppnas (Avgrunden).'],
+    goals:{malmklump:80}, exp:100, gold:2500, pick:[{base:'malmvantar', rar:'rare'}, {base:'kristallring', rar:'rare'}, {base:'scrAtk4', n:2}]},
+  gr6:{npc:'gustav', name:'Mörkret i djupet', lvl:39, prev:'gr5',
+    text:'I Avgrunden lever något som inte borde finnas. Mörkerväsen – skuggor som slukar ljuset. Rör de vid dig blir det nästan helt svart. Fäll 100 av dem.',
+    how:['Avgrunden är nästan helt mörk. Håll dig nära facklorna och kristallerna.','När ett mörkerväsen träffar dig krymper ljuset runt dig i 4 sekunder.'],
+    goals:{morker:100}, exp:100, gold:3500, cons:[['elxExp2',3],['scrAtk4',1]]},
+  gr7:{npc:'gustav', name:'Gruvfrun', prev:'gr6',
+    text:'De gamla gruvarbetarna talade om Gruvfrun – bergets härskarinna, vacker och livsfarlig. Det är hon som skickar mörkret upp ur djupet. Fäll henne, så blir gruvan vår igen. Välj din belöning.',
+    how:['Gruvfrun stiger ibland upp ur berget i Avgrunden (20 % chans varje minut).','Hon får kristaller att regna ner och kallar på mörkerväsen.'],
+    goals:{gruvfrun:1}, exp:100, gold:6000, pick:[{base:'gruvfrunring', rar:'epic'}, {base:'morkermantel', rar:'rare'}, {base:'scrAtk4', n:3}]},
+});
 for(const id in QUESTS) QUESTS[id].exp=Math.round(QUESTS[id].exp*1.2*2);   // uppdrag ger 20 % mer EXP – och sedan dubbelt
 /* EXP-kurva för uppdrag från level 8: ungefär lika mycket som 16–60 vanliga monster på uppdragets level (mer jobb = mer EXP),
    precis som de tidiga uppdragen. Uppdragen under level 8 är orörda. */
@@ -13305,6 +14199,13 @@ QUEST_ORDER.push('trj1','trj2','tro1','tro2');   // Myra i Träskhuset
 QUEST_ORDER.push('vlw1','vlesc');
 Object.assign(QUEST_SHORT, {vlw1:'Fäll 20 varulvar i Varulvslyan.', vlesc:'Följ Jägaren Ivar säkert tillbaka till lägret i Jaktmarken III.'});
 QUEST_CHAINS.push({npc:'efterlyst', name:'Varulvslyan: efterlysningen'}, {npc:'ivar', name:'Varulvslyan: Jägaren Ivar'});
+QUEST_ORDER.push('trs1','trv1','trv2','trt1','trt2','klo1','klo2','klo3','klo4','gr1','gr2','gr3','gr4','gr5','gr6','gr7');   // Trollskogen, Kloakerna och Gruvan
+Object.assign(QUEST_SHORT, {trs1:'Fäll 40 lyktgubbar och 30 vittror i Trollskogen.', trv1:'Fäll 60 mossatroll i Trollskogen II. (Då kan du inte hjälpa trollen.)', trv2:'Fäll Bergatrollet och 20 mossatroll.',
+  trt1:'Fäll 60 vittror och 30 lyktgubbar. (Då kan du inte hjälpa vittrorna.)', trt2:'Hitta den gömda grottan högst upp i Trollskogen II.',
+  klo1:'Fäll 60 jätteråttor i Kloakerna.', klo2:'Ta med 15 kloakslem från slemklumparna.', klo3:'Fäll 50 smugglare och 30 slemklumpar.', klo4:'Fäll Råttkungen i Kloakerna II.',
+  gr1:'Fäll 60 kobolder i Övre orten (hissen till vänster).', gr2:'Hitta 5 försvunna gruvhjälmar i Övre orten.', gr3:'Fäll 70 gruvtroll – då öppnas hissen till Djupa schaktet.',
+  gr4:'Fäll 80 kristallspindlar i Djupa schaktet.', gr5:'Fäll 80 malmklumpar – då öppnas hissen till Avgrunden.', gr6:'Fäll 100 mörkerväsen i Avgrunden.', gr7:'Fäll Gruvfrun i Avgrunden.'});
+QUEST_CHAINS.push({npc:'sigrid', name:'Trollskogen: Skogvaktaren Sigrid'}, {npc:'vira', name:'Trollskogen: vittrornas sida'}, {npc:'tufs', name:'Trollskogen: trollens sida'}, {npc:'algot', name:'Kloakerna: Alkemisten Algot'}, {npc:'gustav', name:'Gruvan: Gruvfogden Gustav'});
 const npcVis = k => !NPCS[k].show || NPCS[k].show();
 
 /* ----- Eskort: Ivar hoppar ned från stenen, rullar och går sedan bara på marken. Han slåss mot fiender i vägen och måste hinna fram till portalerna ----- */
@@ -13431,7 +14332,7 @@ function spawnWolfPortal(x, y, send=true, left=WOLF_PORTAL_T){
   if(send && isHostNet()) netToGuests({t:'wportal', x:Math.round(x), y:Math.round(y), s:left});
 }
 function curPortals(){
-  const M=curMap(), t=G.tportal; let a=M.portals.filter(o=>!o.needQ || (G.ch && questState(o.needQ)==='claimed'));
+  const M=curMap(), t=G.tportal; let a=M.portals.filter(o=>!o.needQ || (G.ch && questState(o.needQ)==='claimed')).map(o=>o.lockQ && !(G.ch && questState(o.lockQ)==='claimed') ? {...o, closed:true} : o);   // lockQ: låst (syns) tills uppdraget är inlämnat
   if(t && t.map===G.mapId && t.until>G.time) a=a.concat([t]);
   return a;
 }
@@ -13751,12 +14652,13 @@ function drawMerchProps(id,n){   // Bobs vagn och Solveigs solstånd
 const chainQuests = npc => QUEST_ORDER.filter(id=>QUESTS[id].npc===npc);
 const npcsOn = mapId => Object.keys(NPCS).filter(k=>NPCS[k].map===mapId && npcVis(k));
 const CRAFT_GOAL = {craft_handskar:['par handskar','Gör handskar','par handskar'], craft_hjalm:['mössor','Gör en mössa','mössa'], craft_skor:['par skor','Gör skor','par skor'], craft_vapen:['vapen','Gör ett vapen','vapen'], craft_pot:['drycker eller elixir','Brygg drycker','dryck'], craft_elix:['elixir','Brygg elixir','elixir']};
-const goalName = (t,n) => t==='escort_ivar' ? 'Följ Jägaren Ivar till lägret i Jaktmarken III' : t==='whisky' ? 'Hämta whiskyn hos Krögaren Knut i Lövbyn' : t==='jq_bush' ? `Riv dig på ${n} olika taggbuskar på hoppbanan` : t==='jq_top' ? 'Nå flaggan högst upp på hoppbanan' : t==='sol_eclipse' ? `Fäll ${SOL_N} solstrålar inom ${SOL_N} sekunder${G.solBest?` (bästa: ${G.solBest}/${SOL_N})`:''}` : t==='sol_nohit' ? `Fäll ${n} solstrålar i rad utan att ta skada` : t==='soul_wpn' ? `Ge ditt vapen själ (${n} ${n===1?'nivå':'nivåer'}) i väskan` : t==='jump_bark' ? `Hoppa över ${n} barkskott` : t==='roll_stock' ? `Rulla genom ${n} stockar med Kullerbyttan` : t.startsWith('abil_') ? `Döda ${n} ${MOBS[t.slice(5)].name.toLowerCase()} med förmågor (inte basattack)` : t==='roll_thorn' ? `Rulla genom Holgers törnsnår med Kullerbyttan${n>1?` ${n} gånger`:''}` : t==='use_elix' ? `Drick ${n} elixir` : t.startsWith('buy_') ? `Köp ${n} ${CONS[t.slice(4)].name} i butiken (B)` : t==='scroll_wpn' ? `Använd vapenscrolls på ditt vapen ${n} gånger` : t.startsWith('have_') ? `Samla ${n} ${CONS[t.slice(5)].name}` : t.startsWith('item_') ? `Lämna in ${n} ${CONS[t.slice(5)].name}` : t==='scroll' ? `Använd scrolls ${n} gånger` : CRAFT_GOAL[t] ? `Tillverka ${n} ${n===1?CRAFT_GOAL[t][2]:CRAFT_GOAL[t][0]} (hantverk, H)` : t.startsWith('silver_') ? `Döda ${n} ${RARE_DEFS[t.slice(7)].name}` : `Döda ${n} ${MOBS[t].name}`;
-const goalShort = t => t==='escort_ivar' ? 'Ivar till lägret' : t==='whisky' ? 'Whisky från Lövbyn' : t==='jq_bush' ? 'Olika taggbuskar' : t==='jq_top' ? 'Toppen av hoppbanan' : t==='sol_eclipse' ? 'Solförmörkelse' : t==='sol_nohit' ? 'Solstrålar utan skada' : t==='soul_wpn' ? 'Själ i vapnet' : t==='jump_bark' ? 'Hoppa över bark' : t==='roll_stock' ? 'Rulla genom stockar' : t.startsWith('abil_') ? MOBS[t.slice(5)].name+' (förmåga)' : t==='roll_thorn' ? 'Rulla genom törnet' : t==='use_elix' ? 'Drick elixir' : t.startsWith('buy_') ? 'Köp '+CONS[t.slice(4)].name : t==='scroll_wpn' ? 'Scrolla vapnet' : (t.startsWith('item_')||t.startsWith('have_')) ? CONS[t.slice(5)].name : t==='scroll' ? 'Scrolls' : CRAFT_GOAL[t] ? CRAFT_GOAL[t][1] : t.startsWith('silver_') ? RARE_DEFS[t.slice(7)].name : MOBS[t].name;
+const goalName = (t,n) => t==='find_hjalm' ? `Hitta ${n} försvunna gruvhjälmar i Övre orten` : t==='enter_trollsal' ? 'Hitta Trollkungens sal (grottan högst upp i Trollskogen II)' : t==='escort_ivar' ? 'Följ Jägaren Ivar till lägret i Jaktmarken III' : t==='whisky' ? 'Hämta whiskyn hos Krögaren Knut i Lövbyn' : t==='jq_bush' ? `Riv dig på ${n} olika taggbuskar på hoppbanan` : t==='jq_top' ? 'Nå flaggan högst upp på hoppbanan' : t==='sol_eclipse' ? `Fäll ${SOL_N} solstrålar inom ${SOL_N} sekunder${G.solBest?` (bästa: ${G.solBest}/${SOL_N})`:''}` : t==='sol_nohit' ? `Fäll ${n} solstrålar i rad utan att ta skada` : t==='soul_wpn' ? `Ge ditt vapen själ (${n} ${n===1?'nivå':'nivåer'}) i väskan` : t==='jump_bark' ? `Hoppa över ${n} barkskott` : t==='roll_stock' ? `Rulla genom ${n} stockar med Kullerbyttan` : t.startsWith('abil_') ? `Döda ${n} ${MOBS[t.slice(5)].name.toLowerCase()} med förmågor (inte basattack)` : t==='roll_thorn' ? `Rulla genom Holgers törnsnår med Kullerbyttan${n>1?` ${n} gånger`:''}` : t==='use_elix' ? `Drick ${n} elixir` : t.startsWith('buy_') ? `Köp ${n} ${CONS[t.slice(4)].name} i butiken (B)` : t==='scroll_wpn' ? `Använd vapenscrolls på ditt vapen ${n} gånger` : t.startsWith('have_') ? `Samla ${n} ${CONS[t.slice(5)].name}` : t.startsWith('item_') ? `Lämna in ${n} ${CONS[t.slice(5)].name}` : t==='scroll' ? `Använd scrolls ${n} gånger` : CRAFT_GOAL[t] ? `Tillverka ${n} ${n===1?CRAFT_GOAL[t][2]:CRAFT_GOAL[t][0]} (hantverk, H)` : t.startsWith('silver_') ? `Döda ${n} ${RARE_DEFS[t.slice(7)].name}` : `Döda ${n} ${MOBS[t].name}`;
+const goalShort = t => t==='find_hjalm' ? 'Gruvhjälmar' : t==='enter_trollsal' ? 'Trollkungens sal' : t==='escort_ivar' ? 'Ivar till lägret' : t==='whisky' ? 'Whisky från Lövbyn' : t==='jq_bush' ? 'Olika taggbuskar' : t==='jq_top' ? 'Toppen av hoppbanan' : t==='sol_eclipse' ? 'Solförmörkelse' : t==='sol_nohit' ? 'Solstrålar utan skada' : t==='soul_wpn' ? 'Själ i vapnet' : t==='jump_bark' ? 'Hoppa över bark' : t==='roll_stock' ? 'Rulla genom stockar' : t.startsWith('abil_') ? MOBS[t.slice(5)].name+' (förmåga)' : t==='roll_thorn' ? 'Rulla genom törnet' : t==='use_elix' ? 'Drick elixir' : t.startsWith('buy_') ? 'Köp '+CONS[t.slice(4)].name : t==='scroll_wpn' ? 'Scrolla vapnet' : (t.startsWith('item_')||t.startsWith('have_')) ? CONS[t.slice(5)].name : t==='scroll' ? 'Scrolls' : CRAFT_GOAL[t] ? CRAFT_GOAL[t][1] : t.startsWith('silver_') ? RARE_DEFS[t.slice(7)].name : MOBS[t].name;
 function questState(id, ch=G.ch){
   const q=(ch.quests||{})[id], Q=QUESTS[id];
   if(q) return q.state;
   if(Q.prev && questState(Q.prev, ch)!=='claimed') return 'locked';
+  if(Q.excl && (ch.quests||{})[Q.excl]) return 'locked';   // du har valt den andra sidan
   if(ch.level<(Q.lvl||1)) return 'locked';
   if(Q.needItem && consCount(Q.needItem)<1) return 'locked';   // uppdraget startas av ett föremål
   return 'offer';
@@ -13965,7 +14867,8 @@ function renderQuest(){
     <div style="margin-top:6px;color:#ffe08a">Belöning: ${rewards.join(' + ')}</div>
     ${partyMates().length && Object.keys(Q.goals).some(t=>MOBS[t])?'<div style="color:var(--muted);font-size:11.5px">Monster som ditt party dödar räknas också.</div>':''}</div>`;
   const away = `<div style="color:#ffb86b;font-size:12.5px">Prata med ${npc.name} på ${MAPS[npc.map].name} för att ${st==='complete'?'lämna in':'ta'} uppdraget.</div>`;
-  if(st==='locked') h+= Q.lvl&&G.ch.level<Q.lvl ? `<div class="row"><button class="btn sec" data-qa="later">Stäng</button></div>` : `<div style="color:var(--muted)">Gör de tidigare uppdragen först.</div>`;
+  if(st==='locked' && Q.excl && G.ch.quests[Q.excl]) h+=`<div style="color:#ffb86b">⚖️ Du har redan valt att hjälpa ${NPCS[QUESTS[Q.excl].npc].name}. Den här sidan litar inte på dig.</div>`;
+  else if(st==='locked') h+= Q.lvl&&G.ch.level<Q.lvl ? `<div class="row"><button class="btn sec" data-qa="later">Stäng</button></div>` : `<div style="color:var(--muted)">Gör de tidigare uppdragen först.</div>`;
   else if(st==='offer') h+= here ? `<div class="row"><button class="btn green" data-qa="accept">Acceptera</button><button class="btn sec" data-qa="later">Inte nu</button></div>` : away;
   else if(st==='active') h+=`<div class="row"><button class="btn sec" data-qa="later">Stäng</button>${abandonBtn(id)}</div>`;
   else if(st==='complete'){
@@ -13997,7 +14900,7 @@ function abandonQuest(id){   // som i WoW: uppdraget och dess framsteg försvinn
 function drawNpc(c0, id, n, face){
   const t=G.time;
   c0.fillStyle=art().shadowCol; ell(c0,n.x,n.y,16,4.5);
-  if(n.board) drawWantedBoard(c0,n); else GFX.begin(), spriteFx(n.x,n.y,150,190,16,c=>{ c.scale(face,1); if(GFX.LOOKS[id]) GFX.npc(c,id,t+id.length); else drawChar(c,{look:NPC_LOOK[id], face:1, pose:'stand', t:0, walkT:0});
+  if(n.board) drawWantedBoard(c0,n); else if(n.mob) GFX.begin(), spriteFx(n.x,n.y,170,200,16,c=>{ MOB_DRAW[n.mob](c,{type:n.mob,x:0,y:0,d:MOBS[n.mob],t:t+id.length,state:'stand',dir:face,id:3,ns:true}); },{h:80,hw:18}), GFX.flush(n.x,n.y); else GFX.begin(), spriteFx(n.x,n.y,150,190,16,c=>{ c.scale(face,1); if(GFX.LOOKS[id]) GFX.npc(c,id,t+id.length); else drawChar(c,{look:NPC_LOOK[id], face:1, pose:'stand', t:0, walkT:0});
   },{h:80,hw:18}), GFX.flush(n.x,n.y);
   const c=c0;
   c.font='bold 11px system-ui'; c.textAlign='center';
@@ -14813,7 +15716,7 @@ function netOnData(peer, msg){
       case 'mon':   return applyMonSnap(msg.m);
       case 'heal':  return healPlayer(+msg.v||0);
       case 'lift':  { const m=G.monById[msg.id]; if(m && !m.dead) m.liftAt=G.time; return; }
-      case 'mfire': G.mprojs.push({sid:msg.sid, su:msg.su, x:msg.x, y:msg.y, vx:msg.vx, vy:msg.vy, d:msg.d, life:msg.life||3.5, k:msg.k, g:msg.g, gy:msg.gy, delay:msg.dl, r:msg.r, tx:msg.tx, nr:msg.nr, fi:msg.fi, hr:msg.hr, sv:msg.sv, ring:msg.ring}); return;
+      case 'mfire': G.mprojs.push({sid:msg.sid, su:msg.su, x:msg.x, y:msg.y, vx:msg.vx, vy:msg.vy, d:msg.d, life:msg.life||3.5, k:msg.k, g:msg.g, gy:msg.gy, delay:msg.dl, r:msg.r, tx:msg.tx, nr:msg.nr, fi:msg.fi, hr:msg.hr, sv:msg.sv, ring:msg.ring, v:msg.v}); return;
       case 'arena': return guestArena(msg);
       case 'pq':    return guestPq(msg);
       case 'refl':  if(G.p && !G.p.dead){ G.fx.push({type:'text',x:G.p.x,y:G.p.y-G.p.h-30,text:'Studs!',color:'#d8d0c0',t:0,dur:.7,size:12}); hurtPlayer(+msg.v||0, 1, {noKb:true}); } return;
@@ -15167,7 +16070,7 @@ function update(dt){
   G.time+=dt; if(G.shakeT>0) G.shakeT=Math.max(0,G.shakeT-dt);
   if(G.mode==='game' && G.p){ updatePlayer(dt); checkContact(); }
   G.mprojs=G.mprojs||[];
-  updatePotCd(); updateMonsters(dt); updateEscort(dt); spawnTick(dt); updateProjs(dt); updateMProjs(dt); updateBombs(dt); updateRain(dt); updateHippie(dt); updateRide(dt); updateTrainSmoke(dt); updateDrops(dt); updateFx(dt); netTick(dt); updateCamera(dt);
+  updatePotCd(); updateMonsters(dt); updateEscort(dt); updateGas(); updateHelms(); spawnTick(dt); updateProjs(dt); updateMProjs(dt); updateBombs(dt); updateRain(dt); updateHippie(dt); updateRide(dt); updateTrainSmoke(dt); updateDrops(dt); updateFx(dt); netTick(dt); updateCamera(dt);
   if(G.mode==='game'){ arenaTick(dt); pqTick(dt); hudT-=dt; if(hudT<=0){ hudT=0.1; updateHud(); updateArenaHud(); updatePqHud(); } }
 }
 let last=performance.now();

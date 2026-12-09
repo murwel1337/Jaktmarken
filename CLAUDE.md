@@ -1,6 +1,6 @@
 # Jaktmarken – CLAUDE.md (projektkontext)
 
-> Den här filen ger sammanhanget för varje ny session. Spelet ligger i **en enda fil, `index.html`** (~15 100 rader, ~1,49 MB).
+> Den här filen ger sammanhanget för varje ny session. Spelet ligger i **en enda fil, `index.html`** (~16 100 rader, ~1,6 MB).
 > **Läs inte hela `index.html`.** Sök på namnen i den här filen (`grep -n`) och läs bara de delar som berörs. Radnumren är ungefärliga.
 
 ---
@@ -74,7 +74,9 @@ Kinguin's Android-app (`.well-known/assetlinks.json`) är kopplad till sajtens r
 - **GM:** bara Google-kontot `murwel.k@gmail.com` (`GM_EMAILS`, `isGM()`). GM:n kan klicka på en karta på världskartan för att teleportera dit (`gmTeleport`). På världskartans infopanel finns också knappar till alla dolda kartor. Användarens kontonamn är "Murwel".
 - Användaren har även andra spel, bland annat "Kinguin's Försvar". Det ligger i roten av samma GitHub Pages-sajt och använder samma Supabase-projekt.
 
-### 2.2 Kodens struktur (ungefärliga rader i ~15 100)
+### 2.2 Kodens struktur (ungefärliga rader i ~15 100 – efter 2026-12-09 har allt efter rad ~1850 flyttats ned 100–1 000 rader; sök på namnen)
+
+**Nya zoner (2026-12-09), sök på:** `ZONE_MOBS` (data, ~1873), `TROLL1_PLATS` (kartor, ~2600), `GR_HELMS`, `zoneMobAI`/`updateZoneProj`/`drawZoneProj` (AI, ~5165), `genMineDeco`/`drawMineWall`/`drawDarkness`/`drawGas`/`updateGas`/`drawHelms` (~6570), `drawManhole`/`drawLadderUp`/`drawCrack`/`drawMineEntrance`/`drawLift` (~7400), `lyktN`…`gruvfrunN` i GFX (~10640), `NPCS.sigrid` + uppdragen (~14090).
 
 | Rad | Sektion |
 |---|---|
@@ -351,7 +353,7 @@ Specialfallen sitter direkt i koden: `s4_vral` i Jordskalv-loopen, `b4_stor` i `
 ### 3.4 Monster
 - `mobDefine({lvl, name, speed, w, h, drop, pool, maxRar, map, …})` ger HP, EXP, guld och beröringsskada (`touch`) efter level.
 - **`MOB_ORDER` – nya monster läggs ALLTID SIST**, eftersom snapshots använder indexet:
-  `flugsvamp, blabar, mossa, kissekatt, vildhund, varg, bjorn, skata, hok, pinne, stock, drake, sten, bandit, banditboss, stenappa, jattebar, mossjatte, askdrake, solros, solstrale, eldtunga, stockholm, odla, krokodil, krokoloco, bbandit, krokoman, snigel, snigel2, snigel3, varulv` (`varulv` läggs till med `MOB_ORDER.push('varulv')` direkt efter listan).
+  `flugsvamp, blabar, mossa, kissekatt, vildhund, varg, bjorn, skata, hok, pinne, stock, drake, sten, bandit, banditboss, stenappa, jattebar, mossjatte, askdrake, solros, solstrale, eldtunga, stockholm, odla, krokodil, krokoloco, bbandit, krokoman, snigel, snigel2, snigel3, varulv` (`varulv` läggs till med `MOB_ORDER.push('varulv')` direkt efter listan), sedan `MOB_ORDER.push(...ZONE_MOBS)` = `lyktgubbe, vittra, mossatroll, bergatroll, ratta, slem, slemmini, smugglare, rattkung, kobold, gruvtroll, kspindel, malmklump, morker, gruvfrun`. **Nästa nya monster: lägg det efter den raden.**
 - **Flygande monster** (`fly:true`: skata och hök) gör **30 % mindre beröringsskada** (loop före `MOB_ORDER`, gäller även silver).
 - **Specialflaggor i `MOBS`:** `beam`, `sun`, `bark`, `knife`, `harden`, `boss`, `mini`, `goldOnly`, `fly`, och:
   - `harden` (stenkulor `sten`): taggarna (`m.hardT`/`m.hard`) visas tydligt med `drawThornShell(m)`: röd pulserande taggkrans och skylten "⚠️ TAGGAR".
@@ -367,6 +369,26 @@ Specialfallen sitter direkt i koden: `s4_vral` i Jordskalv-loopen, `b4_stor` i `
   - **Klor:** när en spelare står inom `VL_REACH=84` px framför den klöser den (`vlSwipeVis(m)` styr animationen hos varje klient). Skadan kollas i kontaktloopen för den egna spelaren: `touch × VL_SWIPE_D (0,6)` med `melee:true`.
   - **Rusning:** i strid, med 6–9 s mellan (`m.vlCd`) och när målet är 150–480 px bort på samma höjd: laddar `VL_CHG=0,6` s (`m.rushCh` → `chargeT`) och rusar sedan `VL_RUSH_T=1,3` s med +150 % fart (`VL_RUSH`, delar `slw`-raden med ödlan).
   - Grafik: `varulvN` i GFX (hopkrupen tvåbent varg som en deathclaw, långa armar med stora klor, raggig rygg, borstig svans, trasiga byxor, gula ögon, klösvep), `wrap(…, .54)`. Generisk silverversion.
+- **Zonmonstren (2026-12-09)** definieras med `zoneMob(o,k)` (mobDefine + multiplikatorer; **från level 29 växer EXP och guld +10 %/level** så att EXP-takten följer kurvan) och minibossarna med `zoneMini`. Flaggor (AI i `zoneMobAI`, bara värd/solo):
+
+  | Monster | Lvl | Karta | Flagga och effekt |
+  |---|---|---|---|
+  | `lyktgubbe` Lyktgubbe | 16 | 41 | `fly` (flygare) |
+  | `vittra` Vittra | 17 | 41/42 | `vittra`: laddar 0,5 s (bleknar) och teleporterar till andra sidan om målet på samma plattform, 6–8 s |
+  | `mossatroll` Mossatroll | 19 | 42/43 | `tthrow`: laddar 0,45 s och kastar en sten i båge (`k:'trock'`, 50 %), 3,5–5 s |
+  | `bergatroll` Bergatrollet | 21 | 42 (mini) | `rocks` + `tthrow` |
+  | `ratta` Jätteråtta | 18 | 38/40 | `flock`: skadar du en blir råttor inom 340 px arga (i `hitMonster`) |
+  | `slem` Slemklump | 20 | 38/39 | `split`: delar sig i 2 `slemmini` (egen EXP, kommer inte tillbaka) i `killMonster` → `splitSlime` |
+  | `smugglare` Smugglare | 23 | 39 | `axe` (knivar som banditen, var 3:e s) |
+  | `rattkung` Råttkungen | 24 | 39 (mini) | `summon:'ratta'` (3 st var 12–15 s, `spawnMinion`, max 6) + `rush` |
+  | `kobold` Kobold | 22 | 45 | `dyn`: tänder 0,5 s, kastar `k:'dyn'` som landar och blir `{k:'rock',v:'dyn'}` (smäller efter `DYN_FUSE` 0,9 s, radie 80, 70 %) |
+  | `gruvtroll` Gruvtroll | 26 | 45 | `slam`: inom 140 px laddar 0,8 s → dammring radie 150 (`{k:'rock',v:'slam'}`, 90 %) |
+  | `kspindel` Kristallspindel | 31 | 46 | `kshoot`: laddar 0,5 s → 3 `k:'kshard'` i solfjäder (45 %) |
+  | `malmklump` Malmklump | 35 | 46 | `harden` (taggar som stenkulan) |
+  | `morker` Mörkerväsen | 41 | 47 | `dark`: beröring → `G.darkT` 4 s, ljuset runt dig krymper |
+  | `gruvfrun` Gruvfrun | 45 | 47 (mini) | `crys` (kristallregn `{k:'rock',v:'crys'}`) + `summon:'morker'` |
+
+  Projektilvarianten `v` skickas med i `sendMProj`/`mfire`. Grafik: `lyktN`, `vittraN` (drawPerson `LOOKS.vittra` + kosvans, bleknar vid laddning), `trollN` (palett `TROLL_P` per typ, gruvtroll med hjälmlampa, bergatroll med stenar), `rattN` (kungen med krona/mantel), `slemN`, `smugglare` = drawPerson, `koboldN`, `spindelN`, `malmN`, `morkerN`, `gruvfrunN` (drawPerson + kristallkrona).
 - **Vargportalen:** när en varg (`varg`, inte silver) dör på en karta som inte är dold finns `WOLF_PORTAL_P=1 %` chans till en portal där den föll (`spawnWolfPortal(x,y)`, `G.tportal`). Den står i `WOLF_PORTAL_T=30` s, ritas med `drawWolfPortal` (mörkröd virvel, gula ögon, nedräkning) och leder till Varulvslyan I. Värden skickar `{t:'wportal',x,y,s}` till gästerna.
 - **Sniglarna:** `snigel` Mördarsnigel lvl 20, `snigel2` Rasande mördarsnigel lvl 25 (röd), `snigel3` Svart jättesnigel lvl 29. Samma ritfunktion `snigelN` med palett per typ. De delar material och rare-föremål (högre droprate på högre nivå) – avsteg från checklistan, flaggat för användaren.
 - **Återuppståndelse:** var 8:e s (`RESPAWN_EVERY`).
@@ -402,12 +424,25 @@ Specialfallen sitter direkt i koden: `s4_vral` i Jordskalv-loopen, `b4_stor` i `
 | **35** | **Varulvslyan I** | `vlya1` (`hidden`, `hiddenOf:3`, `VL1_PLATS`, `VL1_ROPES`, 2600 bred) | Mest vargar + några varulvar. Månskensnatt (`ART[35]`). **Efterlysningstavlan** (`NPCS.efterlyst`, x 540). Portaler: vänster (x 70) → Jaktmarken III lägret (1650, 780), höger (x 2530) → 36 |
 | **36** | **Varulvslyan II** | `vlya2` (`VL2_PLATS`, 4200 bred, låga plattformar) | Fler varulvar än vargar. Dyster och dimmig (`ART[36]`). Portaler: vänster → 35, höger (x 4130) → 37 |
 | **37** | **Varulvslyan III** | `vlya3` (`VL3_PLATS`, 3400 bred) | Mest varulvar, några vargar. Blodröd måne (`ART[37]`). Längst till höger: plattformarna `step` och `rock` (`safe:true`) och en stor sten (`drawVlRock`). **Jägaren Ivar** ligger skadad på stenen (x 3190, y 640). Portal vänster → 36 |
+| **41** | **Trollskogen I** | `troll1` (isle `troll`, 3000) | Lyktgubbar och vittror. **Skogvaktaren Sigrid** (x 420), **Vittran Vira** uppe till höger (plattform `c`, x 2680). Portaler: vänster → 18 (Stockskogen II, ny portal längst till höger där), höger → 42 |
+| **42** | **Trollskogen II** | `troll2` (3400) | Mossatroll + vittror, miniboss **Bergatrollet** (x 2300, 20 %). **Trollet Tufs** (x 400, ritas som mossatroll via `NPCS.tufs.mob`). Dold grottöppning på översta plattformen (x 2160, y 480) → 43 |
+| **43** | **Trollkungens sal** | `troll3` (`hidden`, `hiddenOf:42`, `DEN_PLATS(false)`, 1900) | Dold grotta, 27 spawnpunkter mossatroll, gröna kristaller (`genDenDeco`, `drawCaveWall`) |
+| **38** | **Kloakerna I** | `kloak1` (isle `under`, 2800) | Jätteråttor och slemklumpar. **Alkemisten Algot** (x 300). Stege (x 70) → Lövbyn, där **brunnslocket** (`hole:true`, x 2450) leder hit. Höger → 39. Dold spricka på översta plattformen (x 1740, y 480) → 40 |
+| **39** | **Kloakerna II** | `kloak2` (3200) | Smugglare + slem, miniboss **Råttkungen** (x 1700, 25 %). Dold dörr längst till höger (x 3130) ⇄ **Hidden Bandit lair** (dörr x 1890 där) |
+| **40** | **Råttboet** | `kloak3` (`hidden`, `hiddenOf:38`) | Dold, tätt med jätteråttor |
+| **44** | **Gruvlaven** | `mine0` (town, 1900) | Navet. **Gruvfogden Gustav** (x 620). Gruvöppning (`mine:true`) ⇄ **Stenmarken** (x 1530 där). Tre hissar (`lift:true`): x 1180 → 45 (öppen), x 1460 → 46 (`lockQ:'gr3'`), x 1740 → 47 (`lockQ:'gr5'`) |
+| **45** | **Övre orten** | `mine1` (3000, `dark:.55`, 3 gasfickor) | Kobolder + gruvtroll. Gruvhjälmarna (`GR_HELMS`, uppdraget `gr2`) |
+| **46** | **Djupa schaktet** | `mine2` (3200, `dark:.72`, 4 gasfickor) | Kristallspindlar + malmklumpar |
+| **47** | **Avgrunden** | `mine3` (3000, `dark:.86`, inga facklor) | Mörkerväsen, miniboss **Gruvfrun** (x 1600, 20 %) |
 
+- **Gruvans mekanik:** `MAPS[id].dark` = mörker (`drawDarkness` efter `drawAtmos`: svart lager på en kvartsstor canvas med hål runt spelare 230 px (110 med `G.darkT`), andra spelare, facklor, kristaller, portaler och gasfickor). `MAPS[id].gas` = gasfickor (`gasPhase`: var 6:e s pyser → sväller 1,6 s med "⚠️ GAS" → smäller, 8 % max-HP inom 80 px, `noDodge`, kullerbyttan skyddar; `updateGas`/`drawGas`, bara egen spelare).
+- **Nya portaltyper:** `hole` (brunnslock), `ladder` (stege upp), `crack` (spricka, dold), `mine` (gruvöppning), `lift` (hiss). **`lockQ:'id'` + `lockTxt`**: portalen syns men är stängd (`closed`) tills uppdraget är `claimed` (görs i `curPortals`).
+- **Terränghjälpare:** `KLOAK_T`, `MINE_T`, `UNDER_T` (inomhus: inga hängande löv/ormbunkar). Väggar: kloak → `drawSewerWall` (nu med `WORLD.w`), troll3 → `drawCaveWall`, mine → `drawMineWall` (grotta + timmerstöttor `MINE_BEAMS` + räls). Facklor (`drawTorches`) även i gruvan.
 - **Portaler:** `curPortals()` = kartans portaler (de med `needQ` bara om uppdraget är `claimed`) + den tillfälliga vargportalen `G.tportal`. Används av `portalNear`, tryckytan på mobil, ritningen, minikartan och uppdragspilen.
   - Portalflaggor: `hidden` (ingen skylt, inte på minikartan), `door`/`frame:'door'` (dörröppning), `cave` (grottöppning), `wolf` (vargportal), `boat`, `closed`, `needQ`.
 - **Dolda kartor** (`hidden:true`, `hiddenOf:id`) visas **inte** på världskartan (`wmShown`). Om man står på en dold karta markeras föräldern som "du är här". En dold karta med `pq` visas som "🌻 PQ" vid föräldern.
 - **Världskartan** (omgjord 2026-12-06):
-  - Flikarna `ISLES` = Lövön, Solön och Träskregionen (`isle:'trask'`). Positionerna samlas i **`WM_POS`** (andel av bredd/höjd), som skriver över `MAPS[id].wm`.
+  - Flikarna `ISLES` = Lövön, Solön, Träskregionen (`isle:'trask'`), **Trollskogen** (`troll`) och **Underjorden** (`under`, mörk bergsbakgrund i stället för hav, inga moln/båt). `ISLES[x].sub` = en rad om ingången under rubriken. Positionerna samlas i **`WM_POS`** (andel av bredd/höjd), som skriver över `MAPS[id].wm`.
   - Cirkeln visar banans lägsta monsterlevel. Färgen kommer från `wmDiff(lo)` och är relativ till din gubbe: grön lätt, gul lagom, orange svår, röd farlig, grå för lätt. Under cirkeln står bara namnet. Byar 🏠, stationer 🚂 och hoppbanan 🏁 visas med ikon.
   - Teckenstorleken skalas med containerenheter (`cqw`) i `.wm`.
   - **Mobil:** fönstret täcker hela skärmen. Flikarna och förklaringen av färgerna står i en kolumn till vänster, och infopanelen öppnas med **📋 Info** och stängs med **✕ Stäng** (`G.ui.wmInfo`).
@@ -461,6 +496,7 @@ Specialfallen sitter direkt i koden: `s4_vral` i Jordskalv-loopen, `b4_stor` i `
 - **Epic-recept (malm + mycket material + guld):** Guldvävda manteln (24), Titanhjälmen (26), Silverfjällsbrynjan (27) och klassvapen tier 5 `cr*5` (28, t.ex. Titanklyvaren).
 - **Starka Rare-föremål (0,2 %)** för vanliga monster: tassvantar, vargkängor, björnpläd, fjäderhatt, Solkransen m.fl., Barkbältet (pinne/stock), Stenvantarna, Banditens ögonbindel, Ödlesprinters, Strålmanteln, Krokodilskinnsvästen, Krokomans giftring och **Varulvspälsen** (läggs till i blocket före `MOB_ORDER`).
 - **Material från nyare monster** (för Crafting): `krokfjall` Krokodilfjäll (krokodil 9 %, krokoman 4 %), `krokland` Krokodiltand (krokodil 3 %, krokoman 4 %), `giftkortel` Giftkörtel (krokoman 9 %), `solstoft` Solstoft (solstråle 9 %), **`varulvsklo` Varulvsklo (varulv 8 %; varulven droppar även `vargpals` 12 %)**. Ikoner i `drawIcon`.
+- **Zonernas material (2026-12-09):** `irrsken` (lyktgubbe), `vittrehar` (vittra), `trollmossa` (mossatroll), `rattsvans` (råtta), `kloakslem` (slem), `smuggelgods` (smugglare), `krut` (kobold), `trolltand` (gruvtroll), `kristall` (kristallspindel), `jarnmalm` (malmklump), `morkeressens` (mörkerväsen). Ikoner i `drawIcon`. Recept `c_troll1/2`, `c_klo1/2`, `c_gr1/2`, `c_gr3` (epic), klassvapen tier 6 (`cr*6`, lvl 35) och tier 7 (`cr*7`, epic, lvl 42). Utrustningsset via `zoneSet`: `TROLL_POOL` (18), `KLOAK_POOL` (19), `GRUVA1_POOL` (27), `GRUVA2_POOL` (33), `GRUVA3_POOL` (40); looks `troll`, `kloak`, `gruva`, `kristall`, `morker`. Rare 0,2 %: `irrlykta`, `vittreslojan`, `trollpals`, `rattring`, `slemhjalm`, `smuggelkappa`, `koboldbalte`, `gruvhjalm`, `kristallring`, `malmvantar`, `morkermantel`; minibossar: `trollkrona`, `rattkrona`, `gruvfrunring` (epic).
 - **Recept (rare, mycket material, ofta guld):** Draktårshänget (5 draktårar, lvl 22), Solstoftshandskar och Strålbältet (23), Krokodilfjällsrustning och Träskvandrarna (26), Krokomanhuvan (27), klassvapen tier 4 (`cr*4`, 27), **Varulvsklorna (`c_glovvulv`, lvl 10)**. Utseenden i `LW_PAL`/`lookMark`: `tear`, `sunD`, `croc`, `kman`, **`vulv`**.
 - **Butik Bob:** Lövbyn vid jämn level. 2 `scrAtk5` för 500 st, köper material, säljer uncommon/rare-utrustning.
 - **Solveig Solstråle:** Solparken vid udda level. Själar och 2 `scrJew` för 1000.
@@ -505,6 +541,10 @@ Specialfallen sitter direkt i koden: `s4_vral` i Jordskalv-loopen, `b4_stor` i `
   - **Framme:** kartbyte med eskort till karta 3 → `questEvent('escort_ivar')`, eskorten tas bort och Ivar står i lägret.
   - Ritning: `drawEscort()` (efter `drawNpcs()`, med HP-stapel och svärdsvep). `drawIvarHurt` visar 🩹 och "Hjälp… varulvarna…" på stenen. `GFX.LOOKS.ivar`.
   - **Bara lokalt:** andra spelare ser inte Ivar i multiplayer.
+- **Trollskogen (sidval):** `trs1` (Sigrid, lvl 16: 40 lyktgubbar + 30 vittror). Sedan **antingen** Vittran Vira (`trv1` 60 mossatroll → `trv2` Bergatrollet + 20 mossatroll, valfri belöning) **eller** Trollet Tufs (`trt1` 60 vittror + 30 lyktgubbar → `trt2` hitta Trollkungens sal, mål `enter_trollsal`, valfri belöning). Nytt fält **`excl:'id'`**: uppdraget blir `locked` om det andra finns i `ch.quests` (`questState`), och `renderQuest` säger att man valt sida.
+- **Kloakerna:** Algot `klo1` (lvl 18, 60 råttor) → `klo2` (lämna 15 kloakslem) → `klo3` (50 smugglare + 30 slem) → `klo4` (Råttkungen, valfri belöning).
+- **Gruvan:** Gustav `gr1` (lvl 21, 60 kobolder) → `gr2` (hitta 5 hjälmar, mål `find_hjalm`, `q.found`) → `gr3` (70 gruvtroll, **öppnar hissen till 46**) → `gr4` (lvl 30, 80 kristallspindlar) → `gr5` (80 malmklumpar, **öppnar hissen till 47**) → `gr6` (lvl 39, 100 mörkerväsen) → `gr7` (Gruvfrun, valfri: Gruvfruns ring (epic), Mörkermanteln eller 3 `scrAtk4`).
+- NPC med **`mob:'typ'`** ritas som det monstret (Tufs, Vira) i `drawNpc`.
 - Äldre kedjor: Tilda, Berit, Siri, Holger, Ylva (med `vildcr`), Bo, Kerstin, Ruben, Stina, Sunniva, Gösta, Astrid (`solf1`, `solf2`).
 - **Överge uppdrag** (`abandonQuest`). Uppdragsrutan på skärmen kan fällas ihop (`jaktmarken_qcol`, hopfälld på mobil).
 
@@ -627,6 +667,7 @@ Specialfallen sitter direkt i koden: `s4_vral` i Jordskalv-loopen, `b4_stor` i `
 - **Eskorten syns bara för den egna spelaren** i multiplayer (Ivar synkas inte). Gör man eskorten i party ser de andra honom inte.
 - **Vargportalen** placeras på vargens plattform. Dör vargen i en grop hamnar portalen där (inget fel, men den kan vara svår att se).
 - Silvervarianten av varulven är generisk (ingen egen silverdesign).
+- Zonmonstrens silvervarianter är generiska (ingen egen silverdesign). Vittrans teleport syns som en snabb glidning hos gäster i multiplayer.
 - Världskartan: på Lövön på mobil kan några namnskyltar ligga tätt (t.ex. Jaktmarken I och 📍-markeringen) – inget överlapp som döljer något, men det är trångt.
 
 ## 6. Påbörjat men inte klart
@@ -636,7 +677,9 @@ Specialfallen sitter direkt i koden: `s4_vral` i Jordskalv-loopen, `b4_stor` i `
 - Epic-attackscrollen (`scrAtk4`) ger samma som rare (+3). Användaren har fått frågan om den ska ge mer – inget svar.
 - Gigantisk själ finns, men inga monster eller föremål över level 30 finns ännu. Inget Krokoman-uppdrag finns ännu.
 - Förmågor över level 12 saknas.
-- Förslagen om världens layout (se 7) är inte valda eller påbörjade.
+- Förslagen om världens layout (se 7): **Trollskogen, Kloakerna och Gruvan är byggda** (2026-12-09). Resten av förslagen (fler zoner för level 25–50) är inte påbörjade.
+- **Zonernas balans** (monstrens HP/skada/EXP, gasfickornas skada 8 %, mörkrets styrka, hissarnas lås) är startvärden och inte speltestade av användaren.
+- Trinkets för de nya monstren saknas.
 
 ## 7. Idéer och önskemål inför framtiden
 - **Nästa steg (fråga användaren först):** dela upp `index.html` i mindre filer (t.ex. strid, monster, grafik, UI, sparning), så att framtida ändringar kräver mindre läsning.
@@ -649,7 +692,7 @@ Specialfallen sitter direkt i koden: `s4_vral` i Jordskalv-loopen, `b4_stor` i `
   - **Rekommendationen** var en blandning av 1 och 3: en ring av regioner, var och en med en navstad och 4–6 banor runt. Världskartan klarar det redan eftersom den har en flik per region.
 - **Träskregionen fortsätter:** fler banor, NPC:er och uppdrag (de flesta via Myra Rödlund i Träskhuset), troligen fler minibossar och utrustning upp mot level 30. Hoppbanan finjusteras av användaren genom att referera till plattformsnummer.
 - **PQ:** fler PQ:n eller nya belöningar (användaren skrev "random scrolls till att börja med").
-- **Trinkets:** solstrålen, ödlan, krokodilen, Krokoloco och varulven saknar ännu egen trinket.
+- **Trinkets:** de nya zonmonstren (lyktgubbe, vittra, troll, råtta, slem, kobold, spindel, malmklump, mörkerväsen) saknar trinkets. Solstrålen, ödlan, krokodilen, Krokoloco och varulven saknar ännu egen trinket.
 - **Uppdragsidéer som användaren fått men inte valt än:** utforska/hitta gömda föremål, jakt på namngivet elitmonster, utmaning med villkor (t.ex. utan att stå i giftpölar), hantverk/bryggande åt en NPC, flera NPC:er med val, försvar i vågor, dagliga uppdrag, party-uppdrag. Redan byggt: leverans med träffgräns (`wh1`), eskort (`vlesc`), efterlysningstavla (`vlw1`).
 - Möjlig förbättring: synka eskorten i multiplayer.
 - Materialet *Fjäder* (skata/hök, Vindklippan) används inte i något recept än ("kanske användbar för hantverkare i framtiden").
@@ -705,3 +748,6 @@ Specialfallen sitter direkt i koden: `s4_vral` i Jordskalv-loopen, `b4_stor` i `
 
 **2026-12-08:**
 38. Eskorten (`vlesc` aktivt, Varulvslyan I–III): inga silvermonster och 50 % fler monster på marken. Ivar −30 % HP (630) och anfaller 30 % långsammare. Pil mot nästa bana på Gläntan, JM I och JM II när alla uppdrag där är klara. Nytt uppdrag `bar6` (själ i nya vapnet 3 gånger). Whiskyuppdraget tas hos Knut i Lövbyn (nytt `turnIn`-fält) och flaskan försvinner nu efter inlämning. Tålamod ger bara basattacken bonusskada. Aktiv speltid per gubbe visas i väskan.
+
+**2026-12-09:**
+39. **Tre nya zoner** (förslagen från förra rundan): **Trollskogen** (Trollskogen I–II via Stockskogen II, dolda Trollkungens sal; lyktgubbar, vittror som teleporterar, mossatroll som kastar sten, miniboss Bergatrollet; sidval mellan Vittran Vira och Trollet Tufs), **Kloakerna** (via brunnslocket i Lövbyn, Kloakerna I–II, dolda Råttboet, smugglargång till Hidden Bandit lair; jätteråttor i flock, slemklumpar som delar sig, smugglare, miniboss Råttkungen; Alkemisten Algot) och **Gruvan** (via Stenmarken: Gruvlaven med hissar → Övre orten 22–26, Djupa schaktet 31–35, Avgrunden 41–45; mörker, gasfickor, kobolder med dynamit, gruvtroll, kristallspindlar, malmklumpar, mörkerväsen, miniboss Gruvfrun; Gruvfogden Gustav med 7 uppdrag inkl. hjälmjakt och hisslås). 15 nya monster, 11 material, 5 utrustningsset, 14 rare-föremål, 9 recept (inkl. klassvapen tier 6–7), 16 uppdrag och två nya flikar på världskartan.
