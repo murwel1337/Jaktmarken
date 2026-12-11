@@ -56,7 +56,7 @@ Kinguin's Android-app (`.well-known/assetlinks.json`) är kopplad till sajtens r
 |---|---|
 | Live-adress | https://murwel1337.github.io/Jaktmarken/ (GitHub Pages från `main`, roten) |
 | Repo | `murwel1337/Jaktmarken`, filerna ligger i roten |
-| Filer i repot | `index.html`, `manifest.webmanifest`, `sw.js`, `icon-*.png`, `README.md`, `CLAUDE.md`. ⚠️ `privacy.html` (integritetspolicy för Google-inloggningen) nämndes i chatten men **finns inte i repot** (2026-12-06) – kolla med användaren var den ligger. |
+| Filer i repot | `index.html`, **`lang_en.js`** (engelsk ordlista, se 3.17), `manifest.webmanifest`, `sw.js`, `icon-*.png`, `README.md`, `CLAUDE.md`. ⚠️ `privacy.html` (integritetspolicy för Google-inloggningen) nämndes i chatten men **finns inte i repot** (2026-12-06) – kolla med användaren var den ligger. |
 | Supabase | Projektet "Kinguin". URL `https://ihordfvmtouxfsmmboca.supabase.co`. Publishable key i `SUPABASE_KEY` (~rad 875). |
 | Tabeller | **`jaktmarken_saves`** (`SAVE_TABLE`): ett konto per inloggad användare, med RLS. **`jaktmarken_board`** (`BOARD_TABLE`): topplista. **`jaktmarken_accounts`** (`SUPABASE_TABLE`): gamla namnkonton, öppen tabell med nyckeln `name`. |
 | Auth | Supabase Auth med Google (OAuth, PKCE) och anonyma användare. supabase-js laddas från jsdelivr (`Auth.init`). |
@@ -74,7 +74,9 @@ Kinguin's Android-app (`.well-known/assetlinks.json`) är kopplad till sajtens r
 - **GM:** bara Google-kontot `murwel.k@gmail.com` (`GM_EMAILS`, `isGM()`). GM:n kan klicka på en karta på världskartan för att teleportera dit (`gmTeleport`). På världskartans infopanel finns också knappar till alla dolda kartor. Användarens kontonamn är "Murwel".
 - Användaren har även andra spel, bland annat "Kinguin's Försvar". Det ligger i roten av samma GitHub Pages-sajt och använder samma Supabase-projekt.
 
-### 2.2 Kodens struktur (ungefärliga rader i ~15 100 – efter 2026-12-09 har allt efter rad ~1850 flyttats ned 100–1 000 rader; sök på namnen)
+### 2.2 Kodens struktur (ungefärliga rader i ~15 100 – efter 2026-12-09 har allt efter rad ~1850 flyttats ned 100–1 000 rader, och efter 2026-12-11 ligger allt ~150 rader längre ned än i tabellen; sök på namnen)
+
+**Språkmotorn (2026-12-11)** ligger allra först i `<script>` (~rad 864–1010): `LANG`, `LOC`, `setLang`, `FLAG_SE`/`FLAG_GB`, `langPicker()`, `I18N`, `L()`, `jmMissing()`/`jmSeen()`. Laddaren `<script id="langLoader">` står sist i `<head>`. Se 3.17.
 
 **Nya zoner (2026-12-09), sök på:** `ZONE_MOBS` (data, ~1873), `TROLL1_PLATS` (kartor, ~2600), `GR_HELMS`, `zoneMobAI`/`updateZoneProj`/`drawZoneProj` (AI, ~5165), `genMineDeco`/`drawMineWall`/`drawDarkness`/`drawGas`/`updateGas`/`drawHelms` (~6570), `drawManhole`/`drawLadderUp`/`drawCrack`/`drawMineEntrance`/`drawLift` (~7400), `lyktN`…`gruvfrunN` i GFX (~10640), `NPCS.sigrid` + uppdragen (~14090).
 
@@ -583,7 +585,18 @@ Specialfallen sitter direkt i koden: `s4_vral` i Jordskalv-loopen, `b4_stor` i `
 - **NPC-grafik** i `GFX.LOOKS` (`drawPerson`). Banditer ritas med spelarmodellen (`banditN`, `BANDIT_LOOK`, `BOSS_LOOK`, `BB_LOOK`). Håll NPC:er isär, minst ~120 px. `drawNpc(c0,id,n,face)` ritar efterlysningstavlan när `n.board` är satt.
 - Fönster som täcker hela skärmen på mobil (`@media (max-height:520px)`): väskan, världskartan och talangerna.
 
+### 3.17 Språk: svenska (standard) och engelska
+- **Val:** språkväljaren `langPicker()` (🌐 + flaggor ritade i SVG: `FLAG_SE`, `FLAG_GB`) finns i inloggningsrutan (`showLogin`) och överst i **Meny → Inställningar** (`renderSettings`). Valet sparas i `localStorage.jaktmarken_lang` (`'sv'`/`'en'`, saknas = svenska) och gäller hela webbläsaren. Byte → `setLang(l)` sparar spelet och laddar om sidan.
+- **Så fungerar det:** spelet är fortfarande skrivet på svenska i koden. Är engelska valt laddar `<script id="langLoader">` i `<head>` filen **`lang_en.js`** (`window.JM_EN = {svensk text: engelsk text}`, ~3 000 rader, ~215 kB – laddas bara på engelska). `I18N` (först i `<script>`) byter sedan ut texten **där den visas**: `innerHTML`/`insertAdjacentHTML` (bara texten mellan taggar + attributen `title`, `placeholder`, `aria-label`, `alt`, `data-mtip`), `textContent`, `innerText`, `title`, `placeholder`, `setAttribute`, canvasens `fillText`/`strokeText`/`measureText`, `alert`/`confirm`/`prompt`, och texten som redan står i sidans HTML vid start. **Logik, id:n, sparfiler och nätmeddelanden påverkas inte** – bara det som visas. På svenska är motorn helt avstängd (`I18N.on=false`).
+- **Matchning (`I18N.t`):** först hela strängen exakt, annars delas texten i ord/tecken och den kombination av kända fraser som täcker flest bokstäver väljs (dynamisk programmering, längre fraser föredras). Frasen måste börja och sluta på ordgräns. Varianter läggs till automatiskt: `&amp;`/`&`, `"`/`&quot;`, liten begynnelsebokstav, allt i gemener (för `name.toLowerCase()`), `Silver`+namn i gemener (silvermonster), och beskrivningar utan `Använd: `. Genitiv-s: `"Annas party"` → `"Anna's party"` (nyckeln `"s party!"`). Efterputs `polish`: `"Kill 12 Wolf"` → `"Kill 12 Wolves"`, `"Kill 1 The Moss Giant"` → `"Kill the Moss Giant"`.
+- **Nycklarna** i `lang_en.js` är exakt den svenska texten **utan inledande/avslutande mellanslag**, uppdelad där koden delar den: vid HTML-taggar och vid `${…}`/`+`. Exempel: `` `Döda ${n} ${namn} med förmågor (inte basattack)` `` behöver `"Döda"` och `"med förmågor (inte basattack)"` (namnet har en egen nyckel). Hela meningar översätts bäst – skriv gärna ny text så att de fasta delarna är hela meningar.
+- **⚠️ Ny svensk text i spelet = lägg till engelsk text i `lang_en.js` i samma ändring** (ny rad `"svensk": "engelsk",` i objektet, ordningen spelar ingen roll). Det gäller namn på föremål, monster, kartor, NPC:er, uppdrag, talanger, toasts, fönstertexter – allt som syns. Saknas en rad visas den svenska texten (inget går sönder).
+- **Hitta det som saknas:** öppna spelet med `?i18ndebug=1` och engelska valt, spela/öppna fönstren, kör `jmMissing()` i konsolen (texter där svenska ord blev kvar efter översättningen) eller `jmSeen()` (allt som visats). I test: `localStorage.setItem('jaktmarken_lang','en')` via `addInitScript` före `goto`.
+- **Ordlista för namn (håll den konsekvent):** Jaktmarken I–IV = Hunting Grounds I–IV (spelets namn "Jaktmarken" behålls), Lövön/Lövbyn = Leaf Isle/Leafton, Solön = Sun Isle, Träskregionen = The Swamp Region, Underjorden = The Underground, Nybörjargläntan = Beginner's Glade, Drakslätten = Dragon Plains, Bandittornet = Bandit Tower, Stenmarken = Stonelands, Vindklippan = Windy Cliff, Pinnskogen = Stick Woods, Stockskogen = Log Forest, Solparken/Solrosängen/Solstrålehöjden/Solrosbacken/Solrosfältet = Sun Park/Sunflower Meadow/Sunbeam Heights/Sunflower Hill/Sunflower Field, Skogsrälsen = Forest Railway, Stocktåget = The Log Train, Träskhuset = The Swamp House, Hoppbanan = The Jump Course, Ödlekällaren = The Lizard Cellar, Krokodilträsket = Crocodile Swamp, Björngrottan = The Bear Cave, Varulvslyan = Werewolf Den, Trollskogen = Troll Forest, Kloakerna = The Sewers, Råttboet = The Rat Nest, Gruvlaven = Mine Head, Övre orten = Upper Drift, Djupa schaktet = The Deep Shaft, Avgrunden = The Abyss. Klasser: Skogshuggare = Lumberjack, Hippie, Viskare = Whisperer, Psykopat = Psycho, Gatuslagskämpe = Street Brawler, Kolonilottare = Gardener. NPC-titlar översätts, namnen behålls: Jägaren Berit = Hunter Berit, Krögaren Knut = Innkeeper Knut, Spårerskan Ylva = Tracker Ylva, Butik Bob = Shopkeeper Bob, Gruvfogden Gustav = Mine Foreman Gustav osv. Termer: nedkylning = cooldown, basattack = basic attack, snabbfält = hotbar, själ = soul, gubbe = character, Potionär = Potioneer, Kullerbytta = Roll, laddning = charge, silvermonster = silver monster.
+- **Tal:** `LOC` (`'en-US'`/`'sv-SE'`) används i `toLocaleString` (`fmtSv`, `pct`, sparklockan). Fasta texter med decimalkomma (”0,5 s”) är översatta till decimalpunkt i ordlistan.
+
 ### 3.16 Checklistor för nytt innehåll
+- **Gäller allt nytt innehåll:** lägg till den engelska texten i `lang_en.js` (se 3.17).
 - **Ny klass:** `CLASSES`, `SPELLS`, `TREES`, `ABIL_USE`, vapentyp (se 3.3, `WT_ALL` m.fl.), läge i `calcStats`, `ACCT_BONUS`, `LOOK`/`DEF_APP`/`HAT_NAME`/`CLS_RIM`/`TORSO`, `TAG` och `apps` i skaparskärmen, ikon i `drawIcon`, vapen i handen (`drawWeapon`), ljud i `SFX.skill`. Testa skapande, porträtt, mobilknappar, uppdrag med `classWpn` och nät.
 - **Ny förmåga eller talang:** `SPELLS` eller `TREES` (`active:true` för förmåga) → `ABIL` → `ABIL_USE` → effekt och nätverks-fx → beskrivning `d` → tooltip → mobilknapparna. Laddningar: `abilMaxChg`. T4-liknande passiva effekter: lägg dem i `t4*`-hookarna om det går.
 - **Ny talang med krav:** `need:['id',n]`. Tänk på gamla poäng och att `tv(id)` ger värdet för nuvarande nivå.
@@ -637,6 +650,7 @@ Specialfallen sitter direkt i koden: `s4_vral` i Jordskalv-loopen, `b4_stor` i `
   - Googles **Client secret** hör bara hemma i Supabase. Det ska aldrig in i spelet eller till Claude.
   - Metered-nyckeln för TURN får ligga i klienten.
 - Allt ska fungera solo, som värd och som gäst, med gamla och nya sparfiler.
+- **Spelet ska vara fullt spelbart på engelska:** all ny text som syns får en engelsk rad i `lang_en.js` (se 3.17).
 - `MOB_ORDER`: nya monster alltid sist (snapshot-index).
 - Dolda kartor (hidden maps) ska vara **något mindre** än vanliga kartor och ha **extra många spawnpunkter** (MapleStory-stil).
 
@@ -669,6 +683,8 @@ Specialfallen sitter direkt i koden: `s4_vral` i Jordskalv-loopen, `b4_stor` i `
 - Silvervarianten av varulven är generisk (ingen egen silverdesign).
 - Zonmonstrens silvervarianter är generiska (ingen egen silverdesign). Vittrans teleport syns som en snabb glidning hos gäster i multiplayer.
 - Världskartan: på Lövön på mobil kan några namnskyltar ligga tätt (t.ex. Jaktmarken I och 📍-markeringen) – inget överlapp som döljer något, men det är trångt.
+
+- **Engelska (2026-12-11):** några dynamiskt ihopsatta meningar får svensk ordföljd eller fel plural på engelska (t.ex. "Kill 30 walking stick with abilities"). En spelare som heter som ett svenskt ord (t.ex. "Varg") visas översatt ("Wolf") för den som spelar på engelska. Små skyltar på canvas (efterlysningstavlan) kan bli trånga med längre engelska ord.
 
 ## 6. Påbörjat men inte klart
 - **`visk_c`** (Viskarens tredje träd) är en tom platshållare – inga talanger och inga T4.
@@ -751,3 +767,6 @@ Specialfallen sitter direkt i koden: `s4_vral` i Jordskalv-loopen, `b4_stor` i `
 
 **2026-12-09:**
 39. **Tre nya zoner** (förslagen från förra rundan): **Trollskogen** (Trollskogen I–II via Stockskogen II, dolda Trollkungens sal; lyktgubbar, vittror som teleporterar, mossatroll som kastar sten, miniboss Bergatrollet; sidval mellan Vittran Vira och Trollet Tufs), **Kloakerna** (via brunnslocket i Lövbyn, Kloakerna I–II, dolda Råttboet, smugglargång till Hidden Bandit lair; jätteråttor i flock, slemklumpar som delar sig, smugglare, miniboss Råttkungen; Alkemisten Algot) och **Gruvan** (via Stenmarken: Gruvlaven med hissar → Övre orten 22–26, Djupa schaktet 31–35, Avgrunden 41–45; mörker, gasfickor, kobolder med dynamit, gruvtroll, kristallspindlar, malmklumpar, mörkerväsen, miniboss Gruvfrun; Gruvfogden Gustav med 7 uppdrag inkl. hjälmjakt och hisslås). 15 nya monster, 11 material, 5 utrustningsset, 14 rare-föremål, 9 recept (inkl. klassvapen tier 6–7), 16 uppdrag och två nya flikar på världskartan.
+
+**2026-12-11:**
+40. **Engelska som språkval:** språkväljare med 🌐 och svensk/brittisk flagga i inloggningen och i Inställningar. Engelska gör hela spelet engelskt (≈3 000 texter: föremål, monster, kartor, NPC:er med engelska titlar som Hunter Berit, uppdrag, talanger, förmågor, fönster, toasts, databasen, världskartan, hjälptexter). Ny fil `lang_en.js` och språkmotorn `I18N` som översätter det som visas (logik och sparfiler orörda). Testat: alla 6 klasser, alla fönster, alla uppdrag i alla lägen, alla föremål, databasen, världskartans alla flikar, 1280×720, 915×412, 740×360 och multiplayer med en svensk och en engelsk spelare.

@@ -730,7 +730,13 @@ html,body{background:#1a120c}
 @media (max-width:700px){ body.touch .bar{width:96px} }
 body.touch .dk{display:none}
 .volrow{display:flex;align-items:center;gap:10px}.volrow input[type=range]{flex:1;accent-color:#ffd23f;min-width:90px}.volrow .volv{min-width:40px;text-align:right;font-weight:700}
+.langsel{display:flex;justify-content:center;align-items:center;gap:6px;margin:8px 0 2px}.langico{font-size:18px;line-height:1}
+.langbtn{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;border:1px solid rgba(214,170,98,.45);background:rgba(0,0,0,.25);color:#f4e6c8;font-weight:700;font-size:13px;opacity:.72}
+.langbtn:hover{opacity:1}.langbtn.on{opacity:1;border-color:#ffd25a;box-shadow:0 0 0 2px rgba(255,210,90,.3);background:rgba(255,210,90,.14);color:#fff}
+.flag{width:24px;height:15px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.45);flex:none}
+@media (max-height:520px){ .langsel{margin:4px 0 0} .langbtn{padding:3px 8px;font-size:12px} .flag{width:20px;height:13px} }
 </style>
+<script id="langLoader">try{ if(localStorage.getItem('jaktmarken_lang')==='en') document.write('<script src="lang_en.js?v=1"><\/script>'); }catch(e){}</script>
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -862,6 +868,158 @@ body.touch .dk{display:none}
 <script>
 'use strict';
 /* =====================================================================
+   SPRÅK: svenska (standard) eller engelska.
+   Spelet är skrivet på svenska. När engelska är valt laddas lang_en.js
+   (i <head>, före det här skriptet) med ordlistan window.JM_EN = {svensk text: engelsk text}.
+   All text som visas byts ut där den hamnar på skärmen: innerHTML, textContent,
+   title/placeholder, canvas fillText/measureText och alert/confirm/prompt.
+   Spelets logik och sparfiler påverkas inte – bara det som visas.
+   Ny svensk text i spelet => lägg till en rad i lang_en.js (se CLAUDE.md 3.17).
+   ===================================================================== */
+const LANG = (()=>{ try{ return localStorage.getItem('jaktmarken_lang')==='en' ? 'en' : 'sv'; }catch(e){ return 'sv'; } })();
+const LOC = LANG==='en' ? 'en-US' : 'sv-SE';
+function setLang(l){ try{ localStorage.setItem('jaktmarken_lang', l==='en'?'en':'sv'); }catch(e){} try{ if(typeof G!=='undefined' && G.ch && typeof saveNow==='function') saveNow(); }catch(e){} setTimeout(()=>location.reload(), 150); }
+const FLAG_SE = '<svg class="flag" viewBox="0 0 16 10" aria-hidden="true"><rect width="16" height="10" fill="#006AA7"/><rect x="5" width="2" height="10" fill="#FECC00"/><rect y="4" width="16" height="2" fill="#FECC00"/></svg>';
+const FLAG_GB = '<svg class="flag" viewBox="0 0 60 30" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L30,15 M60,30 L30,15 M60,0 L30,15 M0,30 L30,15" stroke="#C8102E" stroke-width="2.4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg>';
+/* Språkväljaren (inloggningen och Inställningar). Texterna Svenska/English översätts inte. */
+function langPicker(){
+  return `<div class="langsel"><span class="langico" title="Språk / Language">🌐</span>`+
+    `<button class="langbtn ${LANG==='sv'?'on':''}" data-lang="sv" lang="sv">${FLAG_SE}<span>Svenska</span></button>`+
+    `<button class="langbtn ${LANG==='en'?'on':''}" data-lang="en" lang="en">${FLAG_GB}<span>English</span></button></div>`;
+}
+document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-lang]'); if(b && b.dataset.lang!==LANG) setLang(b.dataset.lang); }, true);
+
+const I18N = (()=>{
+  const D = LANG==='en' && window.JM_EN;
+  const id = s=>s;
+  if(!D){ if(LANG==='en') console.warn('lang_en.js saknas – spelet visas på svenska'); return {on:false, t:id, h:id, miss:new Set()}; }
+  try{ document.documentElement.lang='en'; }catch(e){}
+  const WC = /[0-9A-Za-zÀ-ÖØ-öø-ÿ]/;
+  const map = new Map(), idx = new Map(), outs = new Set(), miss = new Set(), seen = new Set();
+  const add = (k,v)=>{
+    if(!k || !v || map.has(k)) return;
+    map.set(k,v); outs.add(v);
+    const m = k.match(/^[0-9A-Za-zÀ-ÖØ-öø-ÿ]+/), key = m ? m[0] : k[0];
+    let a = idx.get(key); if(!a) idx.set(key, a=[]); a.push(k);
+  };
+  const keys = Object.keys(D);
+  for(const k of keys) add(k, D[k]);
+  for(const k of keys){   // varianter: &amp; som &, liten begynnelsebokstav, allt i gemener (t.ex. name.toLowerCase())
+    const v = D[k];
+    if(k.includes('&amp;')) add(k.replace(/&amp;/g,'&'), v.replace(/&amp;/g,'&'));
+    if(k.includes('"')) add(k.replace(/"/g,'&quot;'), v.replace(/"/g,'&quot;'));
+    if(k.startsWith('Använd: ')) add(k.slice(8), v.replace(/^Use: /,''));
+    if(/^[A-ZÅÄÖ]/.test(k)){
+      add(k[0].toLowerCase()+k.slice(1), /^(The|A|An) /.test(v) ? v[0].toLowerCase()+v.slice(1) : (/^[A-Z][a-z]/.test(v) ? v[0].toLowerCase()+v.slice(1) : v));
+      if(k.split(' ').length<=4) add(k.toLowerCase(), v.toLowerCase());
+      if(k.split(' ').length<=3 && !k.startsWith('Silver')) add('Silver'+k.toLowerCase(), 'Silver '+v.replace(/^The /,''));   // silvermonster: 'Silver'+namn i gemener
+    }
+  }
+  for(const a of idx.values()) a.sort((x,y)=>y.length-x.length);
+  // Felsökning (?i18ndebug=1): hitta svenska ord som blev kvar efter översättningen
+  const DBG = /i18ndebug/.test(location.search);
+  let SVO=null;
+  if(DBG){ const sw=new Set(), ew=new Set(), wr=/[A-Za-zÀ-ÖØ-öø-ÿ]{3,}/g;
+    for(const k of keys){ for(const w of k.match(wr)||[]) sw.add(w.toLowerCase()); for(const w of (D[k].match(wr)||[])) ew.add(w.toLowerCase()); }
+    SVO=new Set([...sw].filter(w=>!ew.has(w))); }
+  const isMiss = r => { for(const w of r.match(/[A-Za-zÀ-ÖØ-öø-ÿ]{3,}/g)||[]) if(SVO.has(w.toLowerCase())) return true; return false; };
+  const isW = c => c!==undefined && WC.test(c);
+  const LET = /[A-Za-zÅÄÖåäö]{2}/;
+  // Delar upp texten i ord/tecken och väljer den kombination av kända fraser som täcker flest bokstäver (dynamisk programmering).
+  const LTR = /[A-Za-zÀ-ÖØ-öø-ÿ]/;
+  function scan(s){
+    const n=s.length, st=[], at=new Map();
+    for(let i=0;i<n;){ let j=i+1; if(isW(s[i])) while(j<n && isW(s[j])) j++; at.set(i,st.length); st.push([i,j]); i=j; }
+    st.push([n,n]); at.set(n,st.length-1);
+    const T=st.length-1, cost=new Array(T+1), segs=new Array(T+1), nxt=new Array(T+1), how=new Array(T+1);
+    cost[T]=0; segs[T]=0;
+    const letters=(i,j)=>{ let c=0; for(let k=i;k<j;k++) if(LTR.test(s[k])) c++; return c; };
+    for(let t=T-1;t>=0;t--){
+      const [i,j]=st[t], word=s.slice(i,j);
+      let bc=letters(i,j)+cost[t+1], bs=segs[t+1], bn=t+1, bh=null;
+      const cands=idx.get(word);
+      if(cands) for(const k of cands){
+        if(!s.startsWith(k,i)) continue; const e=i+k.length;
+        if(isW(k[k.length-1]) && isW(s[e])) continue;
+        const te=at.get(e); if(te===undefined) continue;
+        const c=cost[te], sg=segs[te]+1;
+        if(c<bc || (c===bc && sg<bs)){ bc=c; bs=sg; bn=te; bh=[k,0]; }
+      }
+      if(isW(s[i]) && word.length>2 && word.endsWith('s')){   // genitiv: "Annas party" -> "Anna's party"
+        const sc=idx.get('s');
+        if(sc) for(const k of sc){ if(k[1]!==' ' || !s.startsWith(k,j-1)) continue; const e=j-1+k.length;
+          if(isW(k[k.length-1]) && isW(s[e])) continue; const te=at.get(e); if(te===undefined) continue;
+          const c=cost[te], sg=segs[te]+1; if(c<bc || (c===bc && sg<bs)){ bc=c; bs=sg; bn=te; bh=[k,1]; } }
+      }
+      cost[t]=bc; segs[t]=bs; nxt[t]=bn; how[t]=bh;
+    }
+    let out='';
+    for(let t=0;t<T;){ const h=how[t], [i,j]=st[t];
+      if(!h) out+=s.slice(i,j); else if(h[1]) out+=s.slice(i,j-1)+map.get(h[0]); else out+=map.get(h[0]);
+      t=nxt[t]; }
+    return out;
+  }
+  // Engelsk efterputs: plural efter antal ("Kill 12 Wolf" -> "Kill 12 Wolves", "Kill 1 The Moss Giant" -> "Kill the Moss Giant")
+  const IRR = {Wolf:'Wolves', wolf:'wolves', Man:'Men', man:'men', Mouse:'Mice', Elf:'Elves', Thief:'Thieves', Knife:'Knives', knife:'knives', Fish:'Fish', Sheep:'Sheep', Staff:'Staves'};
+  const UNC = /^(Moss|Slime|Dust|Contraband|Powder|Ore|Essence|Gold|Loot|Phosphorus|Fur|Hair|Moss)$/;
+  const plur = w => IRR[w] || (UNC.test(w) ? w : (/[^aeiou]y$/.test(w) ? w.slice(0,-1)+'ies' : /(s|sh|ch|x|z)$/.test(w) ? w+'es' : /s$/.test(w) ? w : w+'s'));
+  function polish(s){
+    if(!/(Kill|Take down|Collect|Hand in|Buy|Make|Craft) /.test(s)) return s;
+    return s.replace(/\b(Kill|Take down|Collect|Hand in|Buy|Craft) (\d+) (The |the )?((?:[A-Z][\w'-]*)(?: (?:[A-Z][\w'-]*|of))*)/g, (m,vb,num,the,name)=>{
+      if(+num===1 && the) return `${vb} the ${name}`;
+      if(+num===1) return m;
+      const ws=name.split(' '); const k=ws.findIndex(x=>x==='of'); const at = k>0 ? k-1 : ws.length-1;
+      ws[at]=plur(ws[at]); return `${vb} ${num} ${ws.join(' ')}`;
+    });
+  }
+  const cache = new Map();
+  function t(s){
+    if(typeof s!=='string' || s.length<2) return s;
+    let r = cache.get(s); if(r!==undefined) return r;
+    if(!LET.test(s) || outs.has(s)) r=s;
+    else { r = map.get(s) || polish(scan(s)); if(DBG && miss.size<5000 && isMiss(r)) miss.add(r.trim());  }
+    if(DBG && seen.size<60000) seen.add(r);
+    if(cache.size>40000) cache.clear();
+    cache.set(s,r); return r;
+  }
+  const hcache = new Map();
+  const trAttr = tag => tag.replace(/\b(title|placeholder|aria-label|alt|data-mtip)="([^"]*)"/g, (m,a,v)=>`${a}="${t(v)}"`);
+  function h(html){
+    if(typeof html!=='string' || !LET.test(html)) return html;
+    let r = hcache.get(html); if(r!==undefined) return r;
+    r = html.replace(/(<[^>]*>)|([^<]+)/g, (m,tag,txt)=> tag ? trAttr(tag) : t(txt));
+    if(hcache.size>8000) hcache.clear();
+    hcache.set(html,r); return r;
+  }
+  return {on:true, t, h, miss, map, seen};
+})();
+const L = I18N.t;   // L('svensk text') -> text på valt språk (används där texten inte går via DOM/canvas)
+
+if(I18N.on){
+  const hook=(proto,prop,fn)=>{ const d=Object.getOwnPropertyDescriptor(proto,prop); if(!d||!d.set) return;
+    Object.defineProperty(proto,prop,{configurable:true, enumerable:d.enumerable, get:d.get, set(v){ d.set.call(this, fn.call(this,v)); }}); };
+  const SKIP = el => el && (el.tagName==='STYLE' || el.tagName==='SCRIPT' || el.tagName==='TEXTAREA');
+  hook(Element.prototype,'innerHTML',function(v){ return SKIP(this) ? v : I18N.h(v); });
+  hook(Node.prototype,'textContent',function(v){ return (this.nodeType===1 && SKIP(this)) ? v : I18N.t(v); });
+  hook(HTMLElement.prototype,'innerText',function(v){ return I18N.t(v); });
+  hook(HTMLElement.prototype,'title',function(v){ return I18N.t(v); });
+  hook(HTMLInputElement.prototype,'placeholder',function(v){ return I18N.t(v); });
+  const iah=Element.prototype.insertAdjacentHTML; Element.prototype.insertAdjacentHTML=function(p,v){ return iah.call(this,p,I18N.h(v)); };
+  const sa=Element.prototype.setAttribute; Element.prototype.setAttribute=function(n,v){ if(n==='title'||n==='placeholder'||n==='aria-label') v=I18N.t(String(v)); return sa.call(this,n,v); };
+  const C=CanvasRenderingContext2D.prototype;
+  for(const f of ['fillText','strokeText','measureText']){ const o=C[f]; C[f]=function(s,...a){ return o.call(this, typeof s==='string'?I18N.t(s):s, ...a); }; }
+  for(const f of ['alert','confirm','prompt']){ const o=window[f]; window[f]=function(s,...a){ return o.call(window, I18N.t(String(s)), ...a); }; }
+  // Det som redan står i sidan (fönsterrubriker, knappar, tooltips)
+  const w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for(let n=w.nextNode(); n; n=w.nextNode()){ if(!SKIP(n.parentElement)) n.nodeValue=I18N.t(n.nodeValue); }
+  document.querySelectorAll('[title],[placeholder],[aria-label]').forEach(el=>{ for(const a of ['title','placeholder','aria-label']) if(el.hasAttribute(a)) sa.call(el,a,I18N.t(el.getAttribute(a))); });
+}
+/* Felsökning: i konsolen, kör jmMissing() för att se svensk text som visats utan översättning. */
+function jmMissing(){ return [...I18N.miss]; }
+function jmSeen(){ return I18N.seen ? [...I18N.seen] : []; }
+function jmSeen(){ return I18N.seen ? [...I18N.seen] : []; }
+
+/* =====================================================================
    JAKTMARKEN – MapleStory-inspirerat 2D-spel (grundversion)
    ===================================================================== */
 
@@ -893,7 +1051,7 @@ const uid = () => Math.random().toString(36).slice(2,9)+Date.now().toString(36).
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt1 = v => { const r = Math.round(v*10)/10; return Number.isInteger(r) ? String(r) : r.toFixed(1); };
 const fmtExp = v => { const r = Math.round(v*100)/100; return Number.isInteger(r) ? String(r) : String(r); };
-const fmtSv = v => (Math.round(v*100)/100).toLocaleString('sv-SE',{maximumFractionDigits:2});
+const fmtSv = v => (Math.round(v*100)/100).toLocaleString(LOC,{maximumFractionDigits:2});
 function seeded(s){ return () => { s = (s*16807) % 2147483647; return (s-1)/2147483646; }; }
 function hexA(hex,a){ const n=parseInt(hex.slice(1),16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; }
 function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
@@ -3019,7 +3177,7 @@ async function saveNow(keepalive){
 }
 let saveStateTxt = '';
 function setSaveState(s, extra){
-  saveStateTxt = {local:'💾 Sparat lokalt i webbläsaren', saving:'☁️ Sparar…', ok:'☁️ Sparat i molnet '+new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}), err:'⚠️ Molnsparning misslyckades – sparat lokalt'}[s] || '';
+  saveStateTxt = {local:'💾 Sparat lokalt i webbläsaren', saving:'☁️ Sparar…', ok:'☁️ Sparat i molnet '+new Date().toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'}), err:'⚠️ Molnsparning misslyckades – sparat lokalt'}[s] || '';
   if(s==='err' && extra) saveStateTxt += ` (${extra.slice(0,80)})`;
   const el = $('#saveTxt'); if(el) el.textContent = saveStateTxt;
 }
@@ -12244,7 +12402,7 @@ function renderBuffs(p){
   if(key!==hudBuffs){ hudBuffs=key; box.innerHTML=L.map(b=>`<div class="buff ${b.max?'':'perm'}" data-b="${b.id}" title="${esc(b.name)}"><span class="bi">${b.ic}</span><i class="bsw"></i>${b.max?'<span class="bbar"><span></span></span>':''}<b class="bt"></b></div>`).join(''); }
   for(const b of L){
     const el=box.querySelector(`[data-b="${b.id}"]`); if(!el) continue;
-    el.querySelector('.bt').textContent = b.txt || (b.t>=60 ? Math.ceil(b.t/60)+'m' : (b.t<9.95 ? b.t.toFixed(1).replace('.',',') : Math.ceil(b.t))+' s');
+    el.querySelector('.bt').textContent = b.txt || (b.t>=60 ? Math.ceil(b.t/60)+'m' : (b.t<9.95 ? (LANG==='en'?b.t.toFixed(1):b.t.toFixed(1).replace('.',',')) : Math.ceil(b.t))+' s');
     if(b.max){ const k=clamp(b.t/b.max,0,1); el.querySelector('.bsw').style.background=`conic-gradient(rgba(0,0,0,.6) ${(1-k)*360}deg, transparent 0)`; el.querySelector('.bbar span').style.width=(k*100)+'%'; el.classList.toggle('ending', b.t<1.5); }
   }
 }
@@ -13111,7 +13269,7 @@ $('#abilBody').addEventListener('click',e=>{ const as=e.target.closest('[data-as
 /* ---------- Inställningar ---------- */
 function renderSettings(){
   if(!G.ch) return;
-  let h=`<div class="setsec"><b>⌨️ Tangenter för snabbfältet</b>`;
+  let h=`<div class="setsec"><b>🌐 Språk / Language</b>${langPicker()}</div><div class="setsec"><b>⌨️ Tangenter för snabbfältet</b>`;
   if(G.touch) h+=`<div class="hintx">På mobil använder du knapparna på skärmen. Tangentbindningarna gäller när du spelar på dator.</div>`;
   h+=`<div class="hintx">Klicka på <b>Ändra</b> och tryck sedan på den tangent du vill använda (Esc avbryter). W, A, S, D, piltangenterna, mellanslag och Ctrl styr gubben och kan inte användas. Väljer du en tangent som öppnar ett fönster (t.ex. I) används den till snabbfältet istället.</div><div class="kbgrid">`;
   for(let i=0;i<9;i++){ const id=G.ch.hotbar[i], wait=G.ui.bindSlot===i;
@@ -15006,7 +15164,7 @@ function drawPortalArrow(){   // uppdrag med arrow:{map,to}: pil mot portalen di
 function npcAt(wx,wy){ for(const [id,n] of Object.entries(NPCS)) if(n.map===G.mapId && Math.abs(wx-n.x)<22 && wy>n.y-80 && wy<n.y+8) return id; return null; }
 
 /* ---------- Monsterbok ---------- */
-const pct = v => v.toLocaleString('sv-SE',{maximumFractionDigits:2});
+const pct = v => v.toLocaleString(LOC,{maximumFractionDigits:2});
 function drawMobPortrait(cnv, type, silhouette, sc){
   const c=cnv.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,cnv.width,cnv.height);
   const k=sc ? Math.min(sc, (cnv.height-8)/(MOBS[type].h*1.25), (cnv.width-6)/(MOBS[type].w*1.6)) : Math.min(2.7, (cnv.height-24)/(MOBS[type].h*1.3), (cnv.width-6)/(MOBS[type].w*1.5));   // stora bossar skalas ned så de får plats
@@ -15181,6 +15339,7 @@ function showLogin(msg, hiG){
   showScreen(`<div class="card narrow">
     <div class="logo">Jaktmarken</div>
     <div class="sub">Blåbär, mossbollar och äventyr · speltestversion</div>
+    ${langPicker()}
     <label for="inName">Ditt användarnamn</label>
     <input id="inName" class="inp" maxlength="20" placeholder="Skriv ett namn" autocomplete="off" value="${esc(last)}">
     <label for="inPin">Pinkod (4 siffror)</label>
