@@ -770,3 +770,6 @@ Specialfallen sitter direkt i koden: `s4_vral` i Jordskalv-loopen, `b4_stor` i `
 
 **2026-12-11:**
 40. **Engelska som språkval:** språkväljare med 🌐 och svensk/brittisk flagga i inloggningen och i Inställningar. Engelska gör hela spelet engelskt (≈3 000 texter: föremål, monster, kartor, NPC:er med engelska titlar som Hunter Berit, uppdrag, talanger, förmågor, fönster, toasts, databasen, världskartan, hjälptexter). Ny fil `lang_en.js` och språkmotorn `I18N` som översätter det som visas (logik och sparfiler orörda). Testat: alla 6 klasser, alla fönster, alla uppdrag i alla lägen, alla föremål, databasen, världskartans alla flikar, 1280×720, 915×412, 740×360 och multiplayer med en svensk och en engelsk spelare.
+
+**2026-12-14:**
+41. **Discord-länk** till servern "Simply Complicated Games" (delas med de andra spelen). Konstanten `DISCORD_URL` och hjälpfunktionen `discordBtn(txt,cls)` ligger först i `<script>`. Knappen finns på inloggningsskärmen (under Databas/Topplista), på Välj gubbe (i knappraden) och i Menyn (Esc, ovanför Logga ut). Stil `.btn.discord` sist i `<style>`. Engelska: "Gå med i vår Discord" → "Join our Discord" i `lang_en.js`.

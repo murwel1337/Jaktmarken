@@ -735,6 +735,11 @@ body.touch .dk{display:none}
 .langbtn:hover{opacity:1}.langbtn.on{opacity:1;border-color:#ffd25a;box-shadow:0 0 0 2px rgba(255,210,90,.3);background:rgba(255,210,90,.14);color:#fff}
 .flag{width:24px;height:15px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.45);flex:none}
 @media (max-height:520px){ .langsel{margin:4px 0 0} .langbtn{padding:3px 8px;font-size:12px} .flag{width:20px;height:13px} }
+/* Discord-länk (Simply Complicated Games) */
+a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+.btn.discord{background:#5865F2;border-color:#9aa1f8;box-shadow:0 2px 0 #2f3699,inset 0 1px 0 rgba(255,255,255,.2);color:#fff;gap:8px}
+.btn.discord:hover,.btn.discord:focus-visible{background:#4752C4;outline:none}
+.btn.discord .dcl{width:20px;height:20px;flex:none}
 </style>
 <script id="langLoader">try{ if(localStorage.getItem('jaktmarken_lang')==='en') document.write('<script src="lang_en.js?v=1"><\/script>'); }catch(e){}</script>
 </head>
@@ -867,6 +872,9 @@ body.touch .dk{display:none}
 
 <script>
 'use strict';
+/* Discord-länken (Simply Complicated Games). Byt bara den här raden om länken ändras. */
+const DISCORD_URL='https://discord.gg/VgfZyTfAPS';
+const discordBtn=(txt,cls)=>`<a class="btn discord ${cls||''}" href="${DISCORD_URL}" target="_blank" rel="noopener"><svg class="dcl" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg><span>${txt}</span></a>`;
 /* =====================================================================
    SPRÅK: svenska (standard) eller engelska.
    Spelet är skrivet på svenska. När engelska är valt laddas lang_en.js
@@ -15248,6 +15256,7 @@ function renderMenu(){
     <button class="btn sec" data-m="db">📚 Databas</button>
     <button class="btn sec" data-m="switch">👥 Byt gubbe</button>
     ${Auth.anon&&G.acctMode==='auth'?'<button class="btn gbtn" data-m="link"><span class="gG">G</span> Spara konto med Google</button>':''}${G.acctMode==='name'&&Auth.sb?'<button class="btn gbtn" data-m="protect"><span class="gG">G</span> Skydda kontot med Google</button>':''}
+    ${discordBtn('Gå med i vår Discord')}
     <button class="btn sec" data-m="logout">🚪 Logga ut</button>
     <button class="btn sec ${canInstall()?'':'hidden'}" data-m="install" data-install="1">📲 Installera som app</button>
     <details ${G.ch.level<=2?'open':''}><summary>Kontroller</summary>${controlsHtml()}</details>`;
@@ -15350,6 +15359,7 @@ function showLogin(msg, hiG){
     <button class="btn wide gbtn ${hiG?'hl':''}" id="btnGoogle" ${Auth.sb?'':'disabled'}><span class="gG">G</span> Logga in med Google</button>
     <div class="hintx" style="font-size:12px;margin-top:4px">För konton som är skyddade med Google.</div>
     <div class="row" style="margin-top:8px"><button class="btn sec" id="btnDb">📚 Databas</button><button class="btn sec" id="btnTop">🏆 Topplista</button></div>
+    ${discordBtn('Gå med i vår Discord','wide')}
     <div class="msg" id="loginMsg">${msg||''}</div>
     <button class="btn sec wide ${canInstall()?'':'hidden'}" id="btnInstall" data-install="1" style="margin-top:10px">📲 Installera som app</button>
   </div>`);
@@ -15499,7 +15509,7 @@ function showSelect(){
     <div class="rowb"><h2>Hej${a.name&&a.name!=='Gäst'?', '+esc(a.name):''}!</h2><span class="pill" title="Kontobonus: din högsta gubbe i varje klass ger en bonus till alla gubbar från level 10 (ökar var 5:e level).">🌍 ${acctBonusShort(a).join(' · ')||'Kontobonus från level 10'}</span></div>
     <div style="color:var(--muted);font-size:13px">${a.chars.length?'Välj en gubbe att spela med.':'Du har inga gubbar än – skapa din första!'}</div>
     <div class="chars">${a.chars.map((c,i)=>`<div class="ccard" data-ci="${i}"><button class="del" data-del="${i}" title="Ta bort">🗑</button><button class="edit" data-edit="${i}" title="Ändra utseende">✏️</button><canvas width="200" height="220"></canvas><div class="cn">${esc(c.name)}</div><div class="cl">${CLASSES[c.cls].name} · Lv. ${c.level}</div></div>`).join('')}</div>
-    <div class="row"><button class="btn gold" id="btnNew">+ Ny gubbe</button><button class="btn sec" id="btnDb">📚 Databas</button><button class="btn sec" id="btnTop">🏆 Topplista</button><button class="btn sec" id="btnOut">🚪 Logga ut</button></div>
+    <div class="row"><button class="btn gold" id="btnNew">+ Ny gubbe</button><button class="btn sec" id="btnDb">📚 Databas</button><button class="btn sec" id="btnTop">🏆 Topplista</button>${discordBtn('Discord')}<button class="btn sec" id="btnOut">🚪 Logga ut</button></div>
     ${acctStatusHtml()}
   </div>`);
   $$('.ccard').forEach(el=>{ const c=a.chars[+el.dataset.ci]; drawPortrait(el.querySelector('canvas'),c.cls,c.eq,2.6,c.app); });

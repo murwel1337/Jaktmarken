@@ -1,6 +1,7 @@
 /* Jaktmarken – engelsk ordlista: svensk text -> engelsk text. Laddas bara när engelska är valt.
    Nycklarna är exakt den svenska texten i index.html (utan inledande/avslutande mellanslag). */
 window.JM_EN={
+"Gå med i vår Discord": "Join our Discord",
 "% (från": "% (from",
 "% EXP från": "% EXP from",
 "% EXP från monster": "% EXP from monsters",
